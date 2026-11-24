@@ -1,0 +1,2 @@
+// ResultCard
+export {};

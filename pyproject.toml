@@ -1,0 +1,19 @@
+[project]
+name = "soibill"
+version = "0.1.0"
+description = "Soi bill chuyển khoản giả bằng AI: đối soát trước, pháp y sau"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest", "hypothesis", "ruff"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

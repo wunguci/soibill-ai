@@ -1,0 +1,2 @@
+// Calls POST /check
+export {};
