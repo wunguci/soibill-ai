@@ -1,93 +1,90 @@
 #!/usr/bin/env python
-"""Extract images and masks from DocTamper LMDB database."""
+"""Extract a seeded sample of images and masks from a DocTamper LMDB.
 
-import lmdb
+LMDB layout (see https://github.com/qcf-568/DocTamper/blob/main/vizlmdb.py):
+  image-%09d  encoded image bytes (JPEG/PNG)
+  label-%09d  encoded mask image, decode as grayscale
+  num-samples (optional)
+
+Images are written byte-for-byte as stored. Re-encoding a JPEG would destroy
+the compression traces that forensic models rely on. Masks are decoded and
+saved as lossless PNG with their raw pixel values; the thresholds in
+data/raw/doctamper/README.md apply to those values.
+
+Usage:
+  python scripts/extract-doctamper.py [--subset DocTamperV1-FCD] [--n 2000]
+"""
+
+import argparse
 import os
-import io
+import random
+import sys
 from pathlib import Path
-from PIL import Image
 
-def extract_doctamper(max_images=20000, subset='DocTamperV1-FCD'):
-    """Extract images and masks from DocTamper LMDB to filesystem."""
-    
-    doctamper_path = Path('data/raw/doctamper') / subset
-    output_dir = Path('data/doctamper-extracted')
-    
-    if not doctamper_path.exists():
-        print(f"Path not found: {doctamper_path}")
-        return
-    
-    # Create output directories
-    img_dir = output_dir / 'images'
-    mask_dir = output_dir / 'masks'
+import cv2
+import lmdb
+import numpy as np
+
+SEED = int(os.environ.get("GLOBAL_SEED", "42"))
+
+
+def image_ext(buf: bytes) -> str:
+    if buf[:3] == b"\xff\xd8\xff":
+        return "jpg"
+    if buf[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    return "bin"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--subset", default="DocTamperV1-FCD")
+    parser.add_argument("--n", type=int, default=2000, help="number of samples to extract")
+    parser.add_argument("--src", default="data/raw/doctamper")
+    parser.add_argument("--out", default="data/doctamper-extracted")
+    args = parser.parse_args()
+
+    src = Path(args.src) / args.subset
+    if not (src / "data.mdb").exists():
+        print(f"Không thấy {src / 'data.mdb'}. Giải nén DocTamper vào {Path(args.src)} trước.")
+        return 1
+
+    img_dir = Path(args.out) / "images"
+    mask_dir = Path(args.out) / "masks"
     img_dir.mkdir(parents=True, exist_ok=True)
     mask_dir.mkdir(parents=True, exist_ok=True)
-    
-    print(f"=== Extracting {subset} ===")
-    print(f"Output: {output_dir.absolute()}\n")
-    
-    # Open LMDB
-    env = lmdb.open(str(doctamper_path), readonly=True)
-    txn = env.begin()
-    
-    img_count = 0
-    mask_count = 0
-    
-    # Iterate through LMDB entries
-    cursor = txn.cursor()
-    for key, value in cursor:
-        key_str = key.decode('utf-8')
-        
-        # Key format: typically 'image_<id>' or 'mask_<id>'
-        # Extract based on key pattern
-        
-        try:
-            if 'image' in key_str:
-                img_id = key_str.replace('image_', '').replace('image', '')
-                if not img_id:
-                    img_id = str(img_count)
-                
-                # Try to load as image
-                try:
-                    img = Image.open(io.BytesIO(value))
-                    img_path = img_dir / f'{img_id}.jpg'
-                    img.save(img_path, 'JPEG')
-                    img_count += 1
-                except:
-                    # If not image, save as binary
-                    img_path = img_dir / f'{img_id}.bin'
-                    with open(img_path, 'wb') as f:
-                        f.write(value)
-                    img_count += 1
-                
-                if img_count % 1000 == 0:
-                    print(f'  Extracted {img_count} images...')
-                
-                if img_count >= max_images:
-                    break
-            
-            elif 'mask' in key_str or 'label' in key_str:
-                mask_id = key_str.replace('mask_', '').replace('label_', '').replace('mask', '').replace('label', '')
-                if not mask_id:
-                    mask_id = str(mask_count)
-                
-                # Save mask as binary
-                mask_path = mask_dir / f'{mask_id}.bin'
-                with open(mask_path, 'wb') as f:
-                    f.write(value)
-                mask_count += 1
-        
-        except Exception as e:
-            print(f"  Warning: Failed to process {key_str}: {e}")
-            continue
-    
-    txn.abort()
-    env.close()
-    
-    print(f"\nDone!")
-    print(f"  Images extracted: {img_count}")
-    print(f"  Masks extracted: {mask_count}")
-    print(f"  Output directory: {output_dir.absolute()}")
 
-if __name__ == '__main__':
-    extract_doctamper(max_images=20000, subset='DocTamperV1-FCD')
+    env = lmdb.open(str(src), readonly=True, lock=False, readahead=False, meminit=False)
+    with env.begin(write=False) as txn:
+        raw = txn.get(b"num-samples")
+        total = int(raw) if raw else env.stat()["entries"] // 2
+        indices = list(range(total))
+        random.Random(SEED).shuffle(indices)
+        indices = sorted(indices[: args.n])
+
+        done = skipped = 0
+        for idx in indices:
+            img_buf = txn.get(f"image-{idx:09d}".encode())
+            lbl_buf = txn.get(f"label-{idx:09d}".encode())
+            if img_buf is None or lbl_buf is None:
+                skipped += 1
+                continue
+            mask = cv2.imdecode(np.frombuffer(lbl_buf, dtype=np.uint8), 0)
+            if mask is None:
+                skipped += 1
+                continue
+            name = f"{idx:09d}"
+            (img_dir / f"{name}.{image_ext(img_buf)}").write_bytes(img_buf)
+            cv2.imwrite(str(mask_dir / f"{name}.png"), mask)
+            done += 1
+            if done % 500 == 0:
+                print(f"  {done} mẫu...")
+    env.close()
+
+    print(f"Xong: {done} mẫu, bỏ qua {skipped}, tổng trong LMDB {total}, seed {SEED}")
+    print(f"Ảnh: {img_dir.resolve()}\nMask: {mask_dir.resolve()}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

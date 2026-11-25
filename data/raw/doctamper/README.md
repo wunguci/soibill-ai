@@ -8,27 +8,28 @@ Repo: https://github.com/qcf-568/DocTamper
 
 ## Datasets
 
-- **DocTamperV1-FCD**: Financial/Receipt documents (dùng cho SoiBill) - 4.001 ảnh
-- **DocTamperV1-SCD**: Scene document - 3.000+ ảnh
+- **DocTamperV1-FCD**: Financial/Receipt documents (use to SoiBill) - 4.001 images
+- **DocTamperV1-SCD**: Scene document - 3.000+ images
 - **DocTamperV1-TestingSet**: Testing set
 - **DocTamperV1-TrainingSet**: Training set
 
 ## Extracted Data
 
-Extracted images: `../../doctamper-extracted/images/` (2.000 ảnh, JPG)
-Extracted masks: `../../doctamper-extracted/masks/` (2.000 mask, binary)
+Extracted images: `../../doctamper-extracted/images/` (2.000 images, keep original bytes)
+Extracted masks: `../../doctamper-extracted/masks/` (2.000 mask, PNG lossless)
+Seed: `GLOBAL_SEED=42` (randomly select 2,000 indices)
 
 Command: `python scripts/extract-doctamper.py`
 
 ## Usage
 
-Visualize ảnh:
+Visualize images:
 ```bash
 cd /d/workspace/techday_momo/DocTamper
 python vizlmdb.py --input /d/workspace/techday_momo/soibill-ai/data/raw/doctamper/DocTamperV1-FCD --i 0
 ```
 
-Load extracted data trong Python:
+Load extracted data in Python:
 ```python
 from pathlib import Path
 import cv2
@@ -36,10 +37,9 @@ import cv2
 img_dir = Path('data/doctamper-extracted/images')
 mask_dir = Path('data/doctamper-extracted/masks')
 
-for img_file in sorted(img_dir.glob('*.jpg'))[:10]:
+for img_file in sorted(img_dir.iterdir())[:10]:
     img = cv2.imread(str(img_file))
-    mask_id = img_file.stem
-    mask = cv2.imread(str(mask_dir / f'{mask_id}.bin'), 0)
+    mask = cv2.imread(str(mask_dir / f'{img_file.stem}.png'), 0)
 ```
 
 Dataloader: https://github.com/qcf-568/DocTamper/blob/main/models/eval_dtd.py
