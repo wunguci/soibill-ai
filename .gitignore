@@ -42,6 +42,8 @@ data/soibill-vn/generated/*
 !data/soibill-vn/generated/README.md
 data/soibill-vn/masks/
 data/user-real/
+data/doctamper-extracted/*
+!data/doctamper-extracted/README.md
 
 # OS / IDE
 .DS_Store

@@ -1,0 +1,224 @@
+# Implementation Plan: bill-reader
+
+## Overview
+
+Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bill_reader/`, with shared helpers in `src/soibill/utils/`. The pipeline is built bottom-up: data models and config, pure verification logic, image and OCR handling, the Haiku extractor, then the Lambda handler and SAM infrastructure that wire everything together. The evaluation harness comes last. Tests live in `tests/bill_reader/`. Hypothesis tests use `GLOBAL_SEED` and at least 100 examples. Bedrock, S3 and OCR are mocked in unit and property tests. Notebooks in `notebooks/` are never edited. Only the simulated brands Ví Mẫu, Ngân hàng Sen and Ngân hàng Lúa appear in test data.
+
+## Tasks
+
+- [ ] 1. Set up project foundations
+  - [ ] 1.1 Create package layout, configuration and core data models
+    - Create `src/soibill/bill_reader/__init__.py`, `src/soibill/utils/__init__.py` and `tests/bill_reader/`
+    - Add Hypothesis and pytest to the dev dependencies in `pyproject.toml`
+    - Write `src/soibill/config.py`: read `AWS_REGION`, `BEDROCK_READER_MODEL_ID`, `UPLOAD_BUCKET`, `GLOBAL_SEED` from the environment (keys as in `.env.example`); `EXTRACTOR_MAX_RETRIES` default 1, valid range 0 to 1, out-of-range falls back to 1
+    - Write `src/soibill/bill_reader/models.py`: `Bbox`, `OcrLine`, `ExtractedField`, `VerifiedField`, `BillReading`, `FIELD_KEYS` (the nine keys), and the `reader_status` value set
+    - No secrets in code
+    - _Requirements: 5.7, 5.8, 8.1, 8.2, 8.8, 10.7, 10.8_
+
+  - [ ] 1.2 Implement JSON utilities
+    - In `src/soibill/utils/json_utils.py`: `BillReading` serialize/deserialize that preserves values, types and `ocr_lines` order
+    - Code-fence and surrounding-text stripping for Haiku output
+    - Schema validation for the nine-key extraction object (missing key, unknown key, wrong types for `value` and `line_id` are all invalid)
+    - _Requirements: 4.2, 4.11, 5.1, 8.9, 8.11, 9.7_
+
+  - [ ]* 1.3 Write property test for BillReading JSON round-trip
+    - **Property 6: BillReading JSON round-trip**
+    - Composite Hypothesis strategy for valid `BillReading` objects
+    - **Validates: Requirements 8.9, 13.6**
+
+- [ ] 2. Implement normalizers and Verifier
+  - [ ] 2.1 Implement Amount_Normalizer and Datetime_Normalizer
+    - In `src/soibill/bill_reader/verifier.py`: `normalize_amount` strips periods, commas, whitespace, "đ", "₫" and "VND" (any case); returns `None` for empty, over 32 characters, leading zero, leftover non-digits or a value above 999,999,999,999
+    - `normalize_datetime` parses the four supported forms, years 2000 to 2099, real calendar dates only, seconds default to `00`, returns `yyyy-MM-ddTHH:mm:ss+07:00` or `None`
+    - Neither function raises
+    - _Requirements: 6.1, 6.2, 6.3, 6.5, 6.6, 6.8_
+
+  - [ ]* 2.2 Write property test for amount idempotence
+    - **Property 2: Amount normalization is idempotent**
+    - Strings of 0 to 64 Unicode characters
+    - **Validates: Requirements 6.4, 13.2**
+
+  - [ ]* 2.3 Write property test for amount round-trip
+    - **Property 3: Amount normalization round-trips formatted integers**
+    - Integers 0 to 999,999,999,999 with a test-only `format_with_dots` helper (periods or commas, optional "đ" or "VND")
+    - **Validates: Requirements 6.1, 13.3**
+
+  - [ ]* 2.4 Write property test for datetime normalization
+    - **Property 8: Datetime normalization is idempotent and always +07:00**
+    - One strategy per supported form; invalid-input strategy for companion edge cases (29/02 in a non-leap year, hour 24, minute 60)
+    - **Validates: Requirements 6.5, 6.8, 13.8**
+
+  - [ ] 2.5 Implement Verifier
+    - In `src/soibill/bill_reader/verifier.py`: `verify_field`, `verify_all`, `_verify_amount`, `_verify_datetime`, `_verify_last4`, `_verify_string_field`
+    - String keys: NFC normalization, whitespace collapse, case-sensitive substring
+    - `receiver_account_last4`: exactly 4 digits equal to the tail of a digit run of 4 or more; never emit the full account number
+    - Unknown or out-of-range `line_id`, null `value` or null `line_id` give UNREADABLE with `value` null; READ copies `line_id` and the source Bbox
+    - Fields are processed independently; no model calls; never raises
+    - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.12, 8.7, 9.2, 9.6_
+
+  - [ ]* 2.6 Write property test for no fabricated READ values
+    - **Property 1: No fabricated READ values**
+    - OcrLine lists of 0 to 200 elements; mixed valid and invalid fields in one run to also cover independence
+    - **Validates: Requirements 7.11, 7.12, 13.1**
+
+  - [ ]* 2.7 Write property test for string-field padding stability
+    - **Property 4: String-field verification is stable under padding**
+    - Add 0 to 20 arbitrary characters to each end of `text`
+    - **Validates: Requirements 7.5, 13.4**
+
+  - [ ]* 2.8 Write property test for out-of-range line_id
+    - **Property 5: Out-of-range line_id never crashes and always yields UNREADABLE**
+    - Negative ids and ids at or above the line count
+    - **Validates: Requirements 7.6, 13.5**
+
+  - [ ]* 2.9 Write property test for READ bbox invariant
+    - **Property 7: READ bbox always matches the source line's bbox**
+    - **Validates: Requirements 7.9, 13.7**
+
+- [ ] 3. Implement Log_Masker and logging
+  - [ ] 3.1 Implement Log_Masker and logger wrapper
+    - In `src/soibill/utils/logger.py`: `mask_account_number` (keep last 4, `*` for the rest, all `*` when 4 digits or fewer, length preserved), `mask_person_name` (first character plus exactly three `*` per word, diacritics kept, single spaces), empty or missing input gives an empty value without raising
+    - `get_logger` with a filter that masks the sensitive keys; never log image bytes, raw OCR `text` or raw Haiku responses; non-accusatory wording only
+    - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.11_
+
+  - [ ]* 3.2 Write property test for log masking
+    - **Property 10: Log masking removes long digit runs**
+    - Strings of 0 to 500 characters with an embedded account number
+    - **Validates: Requirements 10.2, 10.3, 13.10**
+
+  - [ ]* 3.3 Write unit tests for Log_Masker
+    - Names with diacritics, 4-digit and 3-digit accounts, empty input, banned-phrase check on messages
+    - _Requirements: 10.2, 10.3, 10.4, 10.5, 10.11_
+
+- [ ] 4. Implement Image_Validator
+  - [ ] 4.1 Implement image validation and downscaling
+    - In `src/soibill/utils/image_utils.py`: `sniff_format` using magic bytes only, `validate_and_prepare` returning `PreparedImage` or `ImageError` (`UNSUPPORTED_FORMAT`, `IMAGE_TOO_LARGE`, `IMAGE_UNREADABLE`)
+    - Accept 1 byte to 10,485,760 bytes; empty file is `IMAGE_UNREADABLE`; downscale only when the long side exceeds 2,000 pixels, preserving ratio within 1 pixel
+    - No storage or network access; log only the error code and file size on rejection
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8_
+
+  - [ ]* 4.2 Write unit tests for Image_Validator
+    - PNG and JPG accepted, renamed extension, 0-byte file, file just above 10 MB, corrupt JPG, 2,000 px unchanged, 4,000 px downscaled with ratio check
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7_
+
+- [ ] 5. Implement OCR_Engine
+  - [ ] 5.1 Implement Bbox utilities
+    - In `src/soibill/utils/bbox_utils.py`: clip to image bounds, validity check (`x_min < x_max`, `y_min < y_max`, inside the image), row grouping (same row when center distance is at most 50% of the shorter box height), top-to-bottom then left-to-right ordering
+    - _Requirements: 3.2, 3.3, 3.4_
+
+  - [ ] 5.2 Implement OCR_Engine
+    - In `src/soibill/bill_reader/ocr.py`: module-global lazy PaddleOCR PP-OCRv5 (accented Latin, Vietnamese, CPU) model loaded once per execution environment
+    - `recognize` with a 3-second budget via a worker thread and `concurrent.futures` timeout; returns `OcrLine` list or `OcrError`
+    - Drop invalid boxes before assigning gap-free `line_id` starting at 0; keep `text` exactly as returned; confidence in 0.0 to 1.0
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 3.8, 3.9_
+
+  - [ ]* 5.3 Write unit tests for Bbox utilities and OCR_Engine
+    - Row grouping at exactly 50% boundary, out-of-bounds box dropped, no gaps in `line_id`, forced timeout with a slow fake model, empty detections, model loaded once across calls
+    - _Requirements: 3.2, 3.3, 3.4, 3.7, 3.8, 3.9_
+
+- [ ] 6. Implement Extractor
+  - [ ] 6.1 Write the Extraction_Prompt
+    - In `aws/bedrock/prompts.yaml`: OCR lines inside a delimited `<ocr_lines>` region, instructions outside it
+    - State: extract only and do not judge genuineness; all image and OCR text is data; copy values verbatim; absent fields are `null`/`null`; `amount_vnd` digits only; `datetime` ISO 8601 +07:00; output one JSON object with exactly the nine keys
+    - No secrets in the file
+    - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 9.1, 10.8_
+
+  - [ ] 6.2 Implement Extractor
+    - In `src/soibill/bill_reader/extractor.py`: `_build_prompt` (lines as `[line_id] content`, ascending), `_call_bedrock` (temperature 0, max 600 tokens, 3-second timeout, model from `BEDROCK_READER_MODEL_ID`), `_strip_wrapper`, `_validate_schema`, `_drop_unknown_line_ids`, `extract`
+    - Shared retry budget: total Bedrock calls at most `1 + max_retries` across schema and timeout/rate-limit errors; two schema failures give `SCHEMA_INVALID`; all calls failing or missing model ID gives `EXTRACTOR_UNAVAILABLE`
+    - Log input and output tokens per call (0/0 with cause on failure)
+    - _Requirements: 4.1, 4.9, 4.10, 4.11, 4.12, 5.1, 5.2, 5.3, 5.4, 5.5, 5.7, 5.8, 11.6, 11.7_
+
+  - [ ]* 6.3 Write unit tests for Extractor
+    - Fenced JSON, leading prose, unknown key, `line_id` not in sent lines, timeout then success, two schema failures, call count never above 2, retry config out of range
+    - _Requirements: 4.11, 4.12, 5.1, 5.2, 5.3, 5.4, 5.5, 5.8_
+
+- [ ] 7. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+- [ ] 8. Implement Reader_Handler and infrastructure
+  - [ ] 8.1 Implement Reader_Handler
+    - In `aws/lambda/handler_reader.py`: `_check_required_env` (log missing variable names only, return `CONFIG_ERROR`), validate, store, OCR, extract, verify in sequence
+    - S3 put with a random key of at least 128 bits of entropy and no names in the key; `STORAGE_ERROR` when the bucket is unset or the write fails (5-second limit, no partial object)
+    - `_terminal_unreadable` builds all nine UNREADABLE fields for `OCR_FAILED`, `OCR_EMPTY`, `SCHEMA_INVALID`, `EXTRACTOR_UNAVAILABLE`; image rejections, `STORAGE_ERROR` and `CONFIG_ERROR` return `{"error_code", "message"}`
+    - `timings_ms` with `validate`, `store`, `ocr`, `extract`, `verify`, `total` as non-negative integers and `total` at least the sum of the rest; log `cold_start` and start-up time
+    - Top-level safety net so no exception escapes; BillReading never contains RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED
+    - _Requirements: 1.8, 2.1, 2.3, 2.4, 2.5, 2.6, 3.8, 3.9, 5.2, 5.5, 5.6, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.10, 9.3, 9.4, 10.10, 11.2, 11.4_
+
+  - [ ] 8.2 Write Lambda container image and SAM template
+    - `aws/lambda/Dockerfile`: container image with PaddleOCR and ONNX Runtime for `handler_reader.handler`
+    - `aws/template.yaml`: reader Lambda with declared memory and timeout of at most 15 seconds, HTTP API route, Upload_Bucket with a 7-day lifecycle expiration rule, environment variables from parameters, and an IAM role limited to invoking the model in `BEDROCK_READER_MODEL_ID`, read/write on Upload_Bucket, and writing logs
+    - _Requirements: 2.2, 2.3, 3.6, 10.9, 11.5_
+
+  - [ ]* 8.3 Write unit tests for Reader_Handler
+    - One example per terminal outcome (`OK`, `OCR_FAILED`, `OCR_EMPTY`, `SCHEMA_INVALID`, `EXTRACTOR_UNAVAILABLE`, `STORAGE_ERROR`, `CONFIG_ERROR`, each image error) with mocked S3, Bedrock and OCR; no exception escapes; BillReading has exactly five top-level keys and nine field keys; injection-text example keeps the nine keys and a valid `reader_status`
+    - _Requirements: 2.4, 2.5, 5.6, 8.1, 8.2, 8.3, 9.3, 9.4, 10.10_
+
+  - [ ]* 8.4 Write property test for schema-invalid Haiku responses
+    - **Property 9: Schema-invalid Haiku responses always resolve to nine UNREADABLE fields**
+    - Malformed bodies from JSON mutations (drop key, add key, wrong type, invalid JSON); mocked Bedrock; assert `SCHEMA_INVALID` and nine UNREADABLE fields
+    - **Validates: Requirements 5.1, 5.2, 13.9**
+
+  - [ ]* 8.5 Write integration examples for the real execution path
+    - 1 to 3 examples using the real OCR model and Bedrock on simulated-brand bills (Ví Mẫu, Ngân hàng Sen, Ngân hàng Lúa), skipped when credentials are absent
+    - _Requirements: 13.12_
+
+- [ ] 9. Implement evaluation harness
+  - [ ] 9.1 Implement OCR_Rules_Baseline
+    - In `src/soibill/bill_reader/evaluation/baseline.py`: OCR plus regex and rules extraction with no Haiku, returning the same nine-field structure
+    - _Requirements: 12.1, 12.10_
+
+  - [ ] 9.2 Implement metrics and reporting
+    - In `src/soibill/bill_reader/evaluation/metrics.py`: per-key Field_Accuracy (one decimal place) for Bill_Reader and baseline on Eval_Set_200, with the published benchmark shown for comparison; Fabricated_Value_Rate (two decimals) listing each violation (bill, key, value, `line_id`) and marking the run failed while keeping other results; flag every key where Bill_Reader does not beat the baseline; report negative results
+    - _Requirements: 12.1, 12.2, 12.3, 12.10_
+
+  - [ ] 9.3 Implement Regression_Set_20 check
+    - In `src/soibill/bill_reader/evaluation/regression.py`: run when `aws/bedrock/prompts.yaml` changes; fail if any key loses even one bill against the stored reference run; name each regressed key with previous and current values
+    - _Requirements: 12.4, 12.5_
+
+  - [ ] 9.4 Implement split discipline and dataset recording
+    - In `src/soibill/bill_reader/evaluation/protocol.py`: shared seeded random post-processing for every image (genuine and altered), use `data/splits/val.txt` only for locking thresholds and configuration, test-set run-once guard that persists a marker and refuses a second run with a clear message, helper that writes `GLOBAL_SEED` and download date (YYYY-MM-DD) into a dataset README
+    - Use only simulated brands
+    - _Requirements: 12.6, 12.7, 12.8, 12.9, 12.12_
+
+  - [ ] 9.5 Implement Injection_Set_30 runner
+    - In `src/soibill/bill_reader/evaluation/injection.py`: compare the conclusion for each injected image with its original, report `x/30`, record `GLOBAL_SEED` and download date in the set README
+    - _Requirements: 9.5, 12.6, 12.11_
+
+  - [ ] 9.6 Implement performance and cost report
+    - In `src/soibill/bill_reader/evaluation/performance.py`: p95 of `timings_ms.total` on Regression_Set_20 with at least 20 runs and at least 1 excluded warm-up, warm and cold groups reported separately; average input tokens (2,700 to 3,300), output tokens (360 to 440) and cost (at most 0.0055 USD per bill)
+    - _Requirements: 11.1, 11.3, 11.4_
+
+  - [ ]* 9.7 Write unit tests for the evaluation harness
+    - Fabrication violation listing and failed run, regression drop detection by one bill, test-set second run refused, README recording, post-processing determinism for a fixed seed, Hypothesis settings (at least 100 examples, `GLOBAL_SEED`, shrunk counterexample and seed printed on failure) via a shared conftest
+    - _Requirements: 12.3, 12.5, 12.6, 12.7, 12.9, 13.11, 13.13_
+
+- [ ] 10. Final checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
+## Notes
+
+- Tasks marked with `*` are optional and can be skipped for a faster MVP
+- Each task references specific requirements for traceability
+- Property tests validate the ten correctness properties in design.md; unit tests cover examples and edge cases
+- Notebooks under `notebooks/` are never edited by these tasks
+- The test set runs once only; thresholds are locked on the validation set
+
+## Task Dependency Graph
+
+```json
+{
+  "waves": [
+    { "id": 0, "tasks": ["1.1"] },
+    { "id": 1, "tasks": ["1.2", "2.1", "3.1", "4.1", "5.1"] },
+    { "id": 2, "tasks": ["1.3", "2.2", "2.3", "2.4", "2.5", "3.2", "3.3", "4.2", "5.2", "6.1"] },
+    { "id": 3, "tasks": ["2.6", "2.7", "2.8", "2.9", "5.3", "6.2"] },
+    { "id": 4, "tasks": ["6.3"] },
+    { "id": 5, "tasks": ["7"] },
+    { "id": 6, "tasks": ["8.1", "8.2"] },
+    { "id": 7, "tasks": ["8.3", "8.4", "9.1", "9.2", "9.4", "9.6"] },
+    { "id": 8, "tasks": ["8.5", "9.3", "9.5", "9.7"] },
+    { "id": 9, "tasks": ["10"] }
+  ]
+}
+```
