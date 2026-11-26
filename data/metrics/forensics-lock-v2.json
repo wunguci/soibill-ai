@@ -1,0 +1,129 @@
+{
+  "locked_on": "2026-11-27",
+  "global_seed": 42,
+  "model": {
+    "name": "soibill-forensics-v2",
+    "checkpoint": "best.pt (epoch 7)",
+    "onnx": "model.onnx",
+    "trained_by": "notebook 04b",
+    "training_result": "data/metrics/forensics-training-v2.json"
+  },
+  "image_score": "agg_top0_5",
+  "field_score": "agg_field",
+  "aggregation_note": "H1 not supported on val (field-level <= whole-image); whole-image top-0.5% mean kept as image score",
+  "thresholds": {
+    "soibill_vn_synthetic": {
+      "image_threshold": 0.9872,
+      "field_threshold": 0.9943,
+      "pixel_threshold": 0.7
+    },
+    "document_scan": {
+      "image_threshold": 0.9884,
+      "field_threshold": 0.9997,
+      "pixel_threshold": 0.8
+    },
+    "real_phone_screenshot": {
+      "image_threshold": 0.9872,
+      "field_threshold": 0.9943,
+      "pixel_threshold": 0.7
+    }
+  },
+  "provisional": {
+    "real_phone_screenshot": "copied from soibill_vn_synthetic; no real phone bills in val. Do not lower it after looking at the 50 member bills."
+  },
+  "val_report": {
+    "soibill_vn_synthetic": {
+      "n_authentic": 112,
+      "n_forged": 50,
+      "image_auc": 0.8279,
+      "at_image_threshold": {
+        "fpr": 0.0089,
+        "n_false_alarm": 1,
+        "catch": 0.54,
+        "n_caught": 27
+      },
+      "at_field_threshold": {
+        "fpr": 0.0089,
+        "n_false_alarm": 1,
+        "catch": 0.48,
+        "n_caught": 24
+      },
+      "at_0_5": {
+        "fpr": 0.3214,
+        "n_false_alarm": 36,
+        "catch": 0.76,
+        "n_caught": 38
+      }
+    },
+    "document_scan": {
+      "n_authentic": 252,
+      "n_forged": 253,
+      "image_auc": 0.9077,
+      "at_image_threshold": {
+        "fpr": 0.0079,
+        "n_false_alarm": 2,
+        "catch": 0.5929,
+        "n_caught": 150
+      },
+      "at_field_threshold": {
+        "fpr": 0.0079,
+        "n_false_alarm": 2,
+        "catch": 0.5731,
+        "n_caught": 145
+      },
+      "at_0_5": {
+        "fpr": 0.2222,
+        "n_false_alarm": 56,
+        "catch": 0.8775,
+        "n_caught": 222
+      }
+    },
+    "f3_at_soibill_threshold": {
+      "n": 33,
+      "n_flagged": 0,
+      "share_flagged": 0.0
+    }
+  },
+  "threshold_stability": {
+    "soibill_vn_synthetic": {
+      "threshold_ci95": [
+        0.9745,
+        0.9887
+      ],
+      "catch_ci95": [
+        0.36,
+        0.74
+      ],
+      "false_alarm_on_fresh_sample_mean": 0.0134,
+      "false_alarm_on_fresh_sample_ci95": [
+        0.0,
+        0.0536
+      ]
+    },
+    "document_scan": {
+      "threshold_ci95": [
+        0.9356,
+        0.9978
+      ],
+      "catch_ci95": [
+        0.5178,
+        0.6798
+      ],
+      "false_alarm_on_fresh_sample_mean": 0.0101,
+      "false_alarm_on_fresh_sample_ci95": [
+        0.0,
+        0.0317
+      ]
+    }
+  },
+  "inputs": {
+    "scores_file": "data/metrics/forensics-val-scores-v2-all.csv",
+    "scores_sha256": "6b767e8c132d1850482b25205d6bb70815ef59aad7e4975c47dd1e22f0d5a0b1",
+    "milestone2_file": "data/metrics/milestone2-val-v2.json",
+    "milestone2_sha256": "ab50874b053082f7dea8ea46af8b82733613d3d060352e5b6157a8194d8c8556"
+  },
+  "rules": [
+    "Do not change model, aggregation or thresholds after this date.",
+    "Run the test split once; report catch rate at these thresholds and at the test-optimal threshold (K2)."
+  ]
+}
