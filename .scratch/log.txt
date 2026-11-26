@@ -1,420 +1,153 @@
-
-===== cell 3 (exec 1): RUN_MODE = "full"            # "smoke" de chay thu, "full" d
-2026-11-26 | mode full | torch 2.11.0+cu130 | Tesla T4
-epochs 10 x 4000 mau, batch 8, crop 512
-
-===== cell 5 (exec 2): def find_one(pattern, what):
+05b files: ['notebooks\\05b-milestone2-v2.ipynb']
+--- cell 3
+2026-11-26 | seed 42 | torch 2.11.0+cu130 | Tesla T4
+--- cell 5
 notebook 01: /kaggle/input/notebooks/penguinguci/soibill-01-data-preparation/soibill-data-v1
 notebook 02: /kaggle/input/notebooks/penguinguci/soibill-02-generate-soibill-vn/soibill-vn
-file anh thieu: 0
-label                0     1
-domain     split            
-aiforge    train  2306  2304
-           val     252   253
-doctamper  train     0  5000
-soibill_vn train   680   237
-           val     145    50
-anh that co hop cho mau am kho: {'aiforge': 1131, 'soibill_vn': 680} / {'aiforge': 2306, 'soibill_vn': 680}
-
-===== cell 7 (exec 3): from torch.utils.data import Dataset, DataLoader, WeightedRa
-batch: (8, 3, 512, 512) (8, 1, 512, 512) | ti le diem anh bi sua: 0.0155
-
-===== cell 9 (exec 4): from transformers import SegformerForSemanticSegmentation
+notebook 04: /kaggle/input/notebooks/penguinguci/soibill-04b-forensics-training-v2/soibill-forensics-v2
+notebook 04: 2026-11-26 | mode full | epochs 10
+val notebook 04: {"aiforge": {"n": 505, "n_pos": 253, "image_auc": 0.9076949620427881, "image_ap": 0.9266422079423597, "catch_at_fpr1": 0.5928853754940712, "neg_score_median": 0.24258479475975037, "pixel_f1_at_0_5": 0.8062242798466468}, "soibill_vn": {"n": 195, "n_pos": 50, "image_auc": 0.8292413793103448, "image_ap": 0.7918426199238117, "catch_at_fpr1": 0.54, "neg_score_median": 0.16446977853775024, "pixel_f1_at_0_5": 0.810202980259838}}
+--- cell 7
+AIForge val: 505 anh, chuan bi xong sau 3.9 phut
+label                     0    1
+domain     source               
+aiforge    cord          59   59
+           sroie         61   61
+           unknown       13    0
+           wildreceipt   93  107
+           xfund         26   26
+soibill_vn soibill_vn   145   50
+canh dai lon nhat: 2000
+--- cell 9
+tesseract 5.3.4
+OCR: 505 anh, da co 0, can chay 505, 4 luong
+  50/505  0.1 phut
+  100/505  0.4 phut
+  150/505  0.5 phut
+  200/505  0.7 phut
+  250/505  1.0 phut
+  300/505  1.2 phut
+  350/505  1.4 phut
+  400/505  1.6 phut
+  450/505  1.7 phut
+  500/505  2.0 phut
+  505/505  2.1 phut
+{
+ "minutes": 2.1,
+ "lines_median": 17,
+ "images_without_lines": 52,
+ "forged_mask_covered_median": 0.701,
+ "forged_mask_covered_ge_50pct": 0.553,
+ "forged_mask_covered_zero": 0.356
+}
+--- cell 13
+TruFor commit ae54475df6f41a491d7615100feb19263dec13f7 | MD5 ok
+--- cell 15
+dung lai ket qua TruFor tu /kaggle/input/notebooks/penguinguci/soibill-05-field-aggregation-h1-h2/soibill-milestone2/trufor_val.jsonl
+TruFor: can chay 0
+TruFor xong 700/700 sau 0.2 phut | thu nho: 0
+--- cell 17
 [transformers] You passed `num_labels=1` which is incompatible to the `id2label` map of length `1000`.
-[transformers] [1mSegformerForSemanticSegmentation [load report cut]
-thay lop dau: segformer.stages.0.patch_embeddings.proj
-logits: (2, 1, 512, 512)
-27.4M tham so
+--- cell 17
+[transformers] [1mSegformerForSemanticSegmentation 
+--- cell 17
+<All keys matched successfully>
+  100/700  0.5 phut
+  200/700  0.8 phut
+  300/700  1.2 phut
+  400/700  1.6 phut
+  500/700  2.0 phut
+  600/700  2.5 phut
+  700/700  3.1 phut
+tai lap so voi notebook 04: khop 700/700 anh, chenh lech max 0.0000, trung vi 0.00000
+--- cell 21
+ours/aiforge           agg_mean=0.6932  agg_max=0.9462  agg_top0_5=0.9077  agg_top5=0.8176  agg_field=0.7618
+                       H1 KHONG duoc ung ho | truong - toan anh tot nhat (agg_max) = -0.1844 CI95 [-0.2305, -0.1401] | thay the do thieu truong: 52
+ours/soibill_vn        agg_mean=0.8236  agg_max=0.8139  agg_top0_5=0.8292  agg_top5=0.8269  agg_field=0.8228  agg_allfields=0.8228
+                       H1 KHONG duoc ung ho | truong - toan anh tot nhat (agg_top0_5) = -0.0064 CI95 [-0.0199, 0.0051] | thay the do thieu truong: 0
+trufor/aiforge         agg_mean=0.5306  agg_max=0.5204  agg_top0_5=0.534  agg_top5=0.5283  agg_field=0.5513  trufor_score=0.5386
+                       H1 DUOC UNG HO | truong - toan anh tot nhat (agg_top0_5) = 0.0173 CI95 [-0.0453, 0.0806] | thay the do thieu truong: 52
+trufor/soibill_vn      agg_mean=0.5225  agg_max=0.5634  agg_top0_5=0.596  agg_top5=0.5266  agg_field=0.5246  agg_allfields=0.5521  trufor_score=0.5557
+                       H1 KHONG duoc ung ho | truong - toan anh tot nhat (agg_top0_5) = -0.0714 CI95 [-0.1857, 0.043] | thay the do thieu truong: 0
+--- cell 25
 
-===== cell 11 (exec 5): from sklearn.metrics import roc_auc_score, average_precision
+--- theo nhom anh ---
+  f1                 n= 33 | ours toan anh trung vi 0.974 | p90 0.997 | ours theo truong trung vi 0.991 | p90 0.998 | TruFor trung vi 0.294 | p90 0.471
+  f3_error           n= 16 | ours toan anh trung vi 0.000 | p90 0.753 | ours theo truong trung vi 0.000 | p90 0.940 | TruFor trung vi 0.303 | p90 0.481
+  f3_perfect         n= 17 | ours toan anh trung vi 0.303 | p90 0.966 | ours theo truong trung vi 0.497 | p90 0.983 | TruFor trung vi 0.237 | p90 0.349
+  f4                 n= 17 | ours toan anh trung vi 0.988 | p90 0.995 | ours theo truong trung vi 0.994 | p90 0.997 | TruFor trung vi 0.276 | p90 0.409
+  genuine            n=112 | ours toan anh trung vi 0.262 | p90 0.938 | ours theo truong trung vi 0.394 | p90 0.991 | TruFor trung vi 0.277 | p90 0.463
 
-===== cell 13 (exec 6): def loss_fn(lg, y):
-ep0 buoc 0/500 loss 1.6015
-ep0 buoc 100/500 loss 1.4963
-ep0 buoc 200/500 loss 1.3575
-ep0 buoc 300/500 loss 1.2656
-ep0 buoc 400/500 loss 1.2126
-  df = df.groupby("domain", group_keys=False).apply(
-{
- "epoch": 0,
- "train_loss": 1.1697956480979919,
- "train_min": 6.990049346288045,
- "val": {
-  "aiforge": {
-   "n": 150,
-   "n_pos": 76,
-   "image_auc": 0.7972972972972974,
-   "image_ap": 0.8471430436026253,
-   "catch_at_fpr1": 0.5,
-   "neg_score_median": 0.8017423152923584,
-   "pixel_f1_at_0_5": 0.5260794955925837
-  },
-  "soibill_vn": {
-   "n": 150,
-   "n_pos": 37,
-   "image_auc": 0.6424300406601292,
-   "image_ap": 0.3410669789806249,
-   "catch_at_fpr1": 0.0,
-   "neg_score_median": 0.9733397364616394,
-   "pixel_f1_at_0_5": 0.617513057537905
-  }
- }
-}
-  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.720)
-ep1 buoc 0/500 loss 1.0663
-ep1 buoc 100/500 loss 0.9906
-ep1 buoc 200/500 loss 0.9771
-ep1 buoc 300/500 loss 0.9775
-ep1 buoc 400/500 loss 0.9663
-  df = df.groupby("domain", group_keys=False).apply(
-{
- "epoch": 1,
- "train_loss": 0.9611742342710495,
- "train_min": 5.79530694882075,
- "val": {
-  "aiforge": {
-   "n": 150,
-   "n_pos": 76,
-   "image_auc": 0.8963371266002846,
-   "image_ap": 0.9202102597702663,
-   "catch_at_fpr1": 0.6052631578947368,
-   "neg_score_median": 0.49879810214042664,
-   "pixel_f1_at_0_5": 0.6812723680819996
-  },
-  "soibill_vn": {
-   "n": 150,
-   "n_pos": 37,
-   "image_auc": 0.7201626405166228,
-   "image_ap": 0.6302386875526951,
-   "catch_at_fpr1": 0.35135135135135137,
-   "neg_score_median": 0.9086735248565674,
-   "pixel_f1_at_0_5": 0.6716181459976861
-  }
- }
-}
-  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.808)
-ep2 buoc 0/500 loss 0.8449
-ep2 buoc 100/500 loss 0.9081
-ep2 buoc 200/500 loss 0.9133
-ep2 buoc 300/500 loss 0.9126
-ep2 buoc 400/500 loss 0.9096
-  df = df.groupby("domain", group_keys=False).apply(
-{
- "epoch": 2,
- "train_loss": 0.9079546562433243,
- "train_min": 5.4640734116236365,
- "val": {
-  "aiforge": {
-   "n": 150,
-   "n_pos": 76,
-   "image_auc": 0.893136557610242,
-   "image_ap": 0.9137422794323818,
-   "catch_at_fpr1": 0.5526315789473685,
-   "neg_score_median": 0.4182172864675522,
-   "pixel_f1_at_0_5": 0.7330414312194405
-  },
-  "soibill_vn": {
-   "n": 150,
-   "n_pos": 37,
-   "image_auc": 0.7553216933747907,
-   "image_ap": 0.62296727858144,
-   "catch_at_fpr1": 0.35135135135135137,
-   "neg_score_median": 0.49417468905448914,
-   "pixel_f1_at_0_5": 0.6467490431209437
-  }
- }
-}
-  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.824)
-ep3 buoc 0/500 loss 0.6233
-ep3 buoc 100/500 loss 0.9022
-ep3 buoc 200/500 loss 0.8962
-ep3 buoc 300/500 loss 0.8940
-ep3 buoc 400/500 loss 0.8887
-  df = df.groupby("domain", group_keys=False).apply(
-{
- "epoch": 3,
- "train_loss": 0.887212682723999,
- "train_min": 5.42274333635966,
- "val": {
-  "aiforge": {
-   "n": 150,
-   "n_pos": 76,
-   "image_auc": 0.9155405405405406,
-   "image_ap": 0.9342668209441012,
-   "catch_at_fpr1": 0.5526315789473685,
-   "neg_score_median": 0.21331362426280975,
-   "pixel_f1_at_0_5": 0.7780873522933691
-  },
-  "soibill_vn": {
-   "n": 150,
-   "n_pos": 37,
-   "image_auc": 0.7892848600813203,
-   "image_ap": 0.7216033006836269,
-   "catch_at_fpr1": 0.4594594594594595,
-   "neg_score_median": 0.4401550590991974,
-   "pixel_f1_at_0_5": 0.7512321721710443
-  }
- }
-}
-  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.852)
-ep4 buoc 0/500 loss 0.7984
-ep4 buoc 100/500 loss 0.8685
-ep4 buoc 200/500 loss 0.8765
-ep4 buoc 300/500 loss 0.8668
-ep4 buoc 400/500 loss 0.8658
-  df = df.groupby("domain", group_keys=False).apply(
-{
- "epoch": 4,
- "train_loss": 0.8733189523816108,
- "train_min": 5.539176420370738,
- "val": {
-  "aiforge": {
-   "n": 150,
-   "n_pos": 76,
-   "image_auc": 0.8991820768136557,
-   "image_ap": 0.9220444994799082,
-   "catch_at_fpr1": 0.5526315789473685,
-   "neg_score_median": 0.3329053819179535,
-   "pixel_f1_at_0_5": 0.7903309403630567
-  },
-  "soibill_vn": {
-   "n": 150,
-   "n_pos": 37,
-   "image_auc": 0.8280315713944033,
-   "image_ap": 0.7803891356158104,
-   "catch_at_fpr1": 0.5945945945945946,
-   "neg_score_median": 0.4268985688686371,
-   "pixel_f1_at_0_5": 0.7658280937334504
-  }
- }
-}
-  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.864)
-ep5 buoc 0/500 loss 0.8049
-ep5 buoc 100/500 loss 0.8510
-ep5 buoc 200/500 loss 0.8650
-ep5 buoc 300/500 loss 0.8581
-ep5 buoc 400/500 loss 0.8536
-  df = df.groupby("domain", group_keys=False).apply(
-{
- "epoch": 5,
- "train_loss": 0.8534924986958504,
- "train_min": 5.3821196476618445,
- "val": {
-  "aiforge": {
-   "n": 150,
-   "n_pos": 76,
-   "image_auc": 0.8885135135135136,
-   "image_ap": 0.9100975188805065,
-   "catch_at_fpr1": 0.5394736842105263,
-   "neg_score_median": 0.35079436004161835,
-   "pixel_f1_at_0_5": 0.7784514353447689
-  },
-  "soibill_vn": {
-   "n": 150,
-   "n_pos": 37,
-   "image_auc": 0.8246830901698159,
-   "image_ap": 0.7698081867477156,
-   "catch_at_fpr1": 0.5405405405405406,
-   "neg_score_median": 0.1409103125333786,
-   "pixel_f1_at_0_5": 0.7810752203774189
-  }
- }
-}
-ep6 buoc 0/500 loss 0.9280
-ep6 buoc 100/500 loss 0.8331
-ep6 buoc 200/500 loss 0.7987
-ep6 buoc 300/500 loss 0.7762
-ep6 buoc 400/500 loss 0.7533
-  df = df.groupby("domain", group_keys=False).apply(
-{
- "epoch": 6,
- "train_loss": 0.7435451245903969,
- "train_min": 5.3650105714797975,
- "val": {
-  "aiforge": {
-   "n": 150,
-   "n_pos": 76,
-   "image_auc": 0.9228307254623044,
-   "image_ap": 0.9395224580891143,
-   "catch_at_fpr1": 0.5526315789473685,
-   "neg_score_median": 0.21386532485485077,
-   "pixel_f1_at_0_5": 0.830340804846945
-  },
-  "soibill_vn": {
-   "n": 150,
-   "n_pos": 37,
-   "image_auc": 0.8057880889739297,
-   "image_ap": 0.7670825440031857,
-   "catch_at_fpr1": 0.5945945945945946,
-   "neg_score_median": 0.003359138732776046,
-   "pixel_f1_at_0_5": 0.800065865615326
-  }
- }
-}
-  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.864)
-ep7 buoc 0/500 loss 0.6056
-ep7 buoc 100/500 loss 0.6299
-ep7 buoc 200/500 loss 0.6332
-ep7 buoc 300/500 loss 0.6267
-ep7 buoc 400/500 loss 0.6238
-  df = df.groupby("domain", group_keys=False).apply(
-{
- "epoch": 7,
- "train_loss": 0.6223645907342434,
- "train_min": 5.414473656813303,
- "val": {
-  "aiforge": {
-   "n": 150,
-   "n_pos": 76,
-   "image_auc": 0.9157183499288762,
-   "image_ap": 0.9320368056197521,
-   "catch_at_fpr1": 0.5526315789473685,
-   "neg_score_median": 0.243372842669487,
-   "pixel_f1_at_0_5": 0.805289601709052
-  },
-  "soibill_vn": {
-   "n": 150,
-   "n_pos": 37,
-   "image_auc": 0.8423822052140637,
-   "image_ap": 0.8086989617431934,
-   "catch_at_fpr1": 0.6216216216216216,
-   "neg_score_median": 0.20098809897899628,
-   "pixel_f1_at_0_5": 0.8009425431243113
-  }
- }
-}
-  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.879)
-ep8 buoc 0/500 loss 0.3564
-ep8 buoc 100/500 loss 0.6043
-ep8 buoc 200/500 loss 0.6039
-ep8 buoc 300/500 loss 0.5871
-ep8 buoc 400/500 loss 0.5679
-  df = df.groupby("domain", group_keys=False).apply(
-{
- "epoch": 8,
- "train_loss": 0.5737453200221062,
- "train_min": 5.313882851600647,
- "val": {
-  "aiforge": {
-   "n": 150,
-   "n_pos": 76,
-   "image_auc": 0.909850640113798,
-   "image_ap": 0.9306217723103394,
-   "catch_at_fpr1": 0.5657894736842105,
-   "neg_score_median": 0.19073467701673508,
-   "pixel_f1_at_0_5": 0.8006152530331561
-  },
-  "soibill_vn": {
-   "n": 150,
-   "n_pos": 37,
-   "image_auc": 0.8344893566132505,
-   "image_ap": 0.801388670236905,
-   "catch_at_fpr1": 0.5675675675675675,
-   "neg_score_median": 2.7803826014860533e-06,
-   "pixel_f1_at_0_5": 0.7890305793996386
-  }
- }
-}
-ep9 buoc 0/500 loss 0.3039
-ep9 buoc 100/500 loss 0.6182
-ep9 buoc 200/500 loss 0.5855
-ep9 buoc 300/500 loss 0.5823
-ep9 buoc 400/500 loss 0.5856
-  df = df.groupby("domain", group_keys=False).apply(
-{
- "epoch": 9,
- "train_loss": 0.588477563560009,
- "train_min": 5.388220465183258,
- "val": {
-  "aiforge": {
-   "n": 150,
-   "n_pos": 76,
-   "image_auc": 0.9013157894736842,
-   "image_ap": 0.9251806117714227,
-   "catch_at_fpr1": 0.5657894736842105,
-   "neg_score_median": 0.1900617703795433,
-   "pixel_f1_at_0_5": 0.7979433735278967
-  },
-  "soibill_vn": {
-   "n": 150,
-   "n_pos": 37,
-   "image_auc": 0.8397512556804594,
-   "image_ap": 0.8083118258151609,
-   "catch_at_fpr1": 0.5945945945945946,
-   "neg_score_median": 7.639941031811759e-06,
-   "pixel_f1_at_0_5": 0.7922651077809115
-  }
- }
-}
-huan luyen xong sau 56.1 phut, best trung binh AUC val (tap con) 0.879
+--- theo brand (chi bill that, label 0, tru F3) ---
+  ngan_hang_sen      n= 52 | ours toan anh trung vi 0.369 | p90 0.936 | ours theo truong trung vi 0.461 | p90 0.993 | TruFor trung vi 0.322 | p90 0.497
+  vi_mau             n= 60 | ours toan anh trung vi 0.000 | p90 0.928 | ours theo truong trung vi 0.000 | p90 0.
+...
+urs toan anh trung vi 0.637 | p90 0.966 | ours theo truong trung vi 0.926 | p90 0.992 | TruFor trung vi 0.266 | p90 0.457
 
-===== cell 15 (exec 7): net.load_state_dict(torch.load(f"{OUT}/best.pt", map_locatio
-{
- "aiforge": {
-  "n": 505,
-  "n_pos": 253,
-  "image_auc": 0.9076949620427881,
-  "image_ap": 0.9266422079423597,
-  "catch_at_fpr1": 0.5928853754940712,
-  "neg_score_median": 0.24258479475975037,
-  "pixel_f1_at_0_5": 0.8062242798466468
- },
- "soibill_vn": {
-  "n": 195,
-  "n_pos": 50,
-  "image_auc": 0.8292413793103448,
-  "image_ap": 0.7918426199238117,
-  "catch_at_fpr1": 0.54,
-  "neg_score_median": 0.16446977853775024,
-  "pixel_f1_at_0_5": 0.810202980259838
- }
-}
-danh gia day du sau 4.7 phut
+--- theo fmt (chi bill that, label 0, tru F3) ---
+  jpg                n=100 | ours toan anh trung vi 0.225 | p90 0.917 | ours theo truong trung vi 0.375 | p90 0.991 | TruFor trung vi 0.288 | p90 0.467
+  png                n= 12 | ours toan anh trung vi 0.326 | p90 0.970 | ours theo truong trung vi 0.465 | p90 0.993 | TruFor trung vi 0.234 | p90 0.274
 
-===== cell 17 (exec 8): import subprocess
-max |onnx - torch| = 2.67e-05 | 110 MB | CPU 0.99 s/tile (Kaggle CPU, Lambda co the khac)
+--- theo recapture (chi bill that, label 0, tru F3) ---
+  False              n= 91 | ours toan anh trung vi 0.363 | p90 0.940 | ours theo truong trung vi 0.465 | p90 0.991 | TruFor trung vi 0.272 | p90 0.403
+  True               n= 21 | ours toan anh trung vi 0.000 | p90 0.912 | ours theo truong trung vi 0.000 | p90 0.990 | TruFor trung vi 0.374 | p90 0.501
 
-===== cell 19 (exec 9): import matplotlib.pyplot as plt
-<Figure size 1500x2500 with 15 Axes>
+Ti le 0,5% diem anh cao nhat theo vung (bill that, mo hinh nhom):
+  amount_vnd               0.721
+  other                    0.169
+  datetime                 0.026
+  txn_id                   0.026
+  footer                   0.024
+  status_bar_time          0.014
+  sender_name              0.007
+  receiver_account_last4   0.006
+  message                  0.003
+  status_text              0.002
+  receiver_name            0.002
+  app_name                 0.001
+--- cell 29
+155M	/kaggle/working/soibill-milestone2-v2
+MOC 2: {'passed': True, 'clearly_better': True, 'rule': 'ours image AUC > TruFor image AUC on AIForge-Doc val, same images, same postprocess seed', 'caveat': 'best.pt was selected on a 150-image subset of this val split; ours AUC is slightly optimistic'}
 
-===== cell 21 (exec 10): contract = {
-best.pt 110 MB
-last.pt 110 MB
-314M	/kaggle/working/soibill-forensics-v2
-{
- "aiforge": {
-  "n": 505,
-  "n_pos": 253,
-  "image_auc": 0.9076949620427881,
-  "image_ap": 0.9266422079423597,
-  "catch_at_fpr1": 0.5928853754940712,
-  "neg_score_median": 0.24258479475975037,
-  "pixel_f1_at_0_5": 0.8062242798466468
- },
- "soibill_vn": {
-  "n": 195,
-  "n_pos": 50,
-  "image_auc": 0.8292413793103448,
-  "image_ap": 0.7918426199238117,
-  "catch_at_fpr1": 0.54,
-  "neg_score_median": 0.16446977853775024,
-  "pixel_f1_at_0_5": 0.810202980259838
- }
-}
-
-#### training-v2 json: 2026-11-26 full v2: hard-negative crops around key fields of authentic images (p=0.7), domain weights 0.45/0.15/0.40 | epochs 10 | test used False
-val_full_best: {"aiforge": {"n": 505, "n_pos": 253, "image_auc": 0.9076949620427881, "image_ap": 0.9266422079423597, "catch_at_fpr1": 0.5928853754940712, "neg_score_median": 0.24258479475975037, "pixel_f1_at_0_5": 0.8062242798466468}, "soibill_vn": {"n": 195, "n_pos": 50, "image_auc": 0.8292413793103448, "image_ap": 0.7918426199238117, "catch_at_fpr1": 0.54, "neg_score_median": 0.16446977853775024, "pixel_f1_at_0_5": 0.810202980259838}}
-onnx: {'max_abs_diff': 2.6702880859375e-05, 'size_mb': 109.92214, 'cpu_seconds_per_tile_kaggle': 0.9896117051442465}
-contract: {"model": "model.onnx", "input": {"name": "image", "shape": ["n", 3, 512, 512], "dtype": "float32", "range": "RGB 0..1, no normalization (done inside the model)"}, "output": {"name": "logits", "shape": ["n", 1, 512, 512], "apply": "sigmoid"}, "tiling": {"tile": 512, "overlap": 64, "pad": "zero pad right/bottom to at least one tile", "merge": "mean over overlaps"}, "image_score": {"method": "mean of top fraction of pixel probabilities", "top_fraction": 0.005}, "input_image": "long side capped at 2000 px before inference (same as postprocess)"}
-
-rows v1 700 v2 700 same img set: True
-
---- v1
-  aiforge     AUC 0.9209 | bat @1% 0.589 @5% 0.743 @10% 0.830 | that trung vi 0.000 p95 0.628 | sua trung vi 0.999
-  soibill_vn  AUC 0.8087 | bat @1% 0.400 @5% 0.500 @10% 0.580 | that trung vi 0.737 p95 0.977 | sua trung vi 0.978
-  theo nguon: {'cord': 0.854, 'sroie': 0.989, 'wildreceipt': 0.958, 'xfund': 0.595}
-
---- v2
-  aiforge     AUC 0.9077 | bat @1% 0.593 @5% 0.684 @10% 0.735 | that trung vi 0.243 p95 0.868 | sua trung vi 0.999
-  soibill_vn  AUC 0.8292 | bat @1% 0.540 @5% 0.640 @10% 0.700 | that trung vi 0.164 p95 0.974 | sua trung vi 0.988
-  theo nguon: {'cord': 0.836, 'sroie': 0.981, 'wildreceipt': 0.968, 'xfund': 0.553}
+#### inputs v2: /kaggle/input/notebooks/penguinguci/soibill-04b-forensics-training-v2/soibill-forensics-v2 | repro {'max_abs_diff': 0.0, 'median_abs_diff': 0.0} | trufor resized 0
+aiforge_val     ours_auc               v1 0.9209  v2 0.9077
+aiforge_val     ours_auc_ci95          v1 [0.8938, 0.9446]  v2 [0.8818, 0.9325]
+aiforge_val     trufor_auc             v1 0.5386  v2 0.5386
+aiforge_val     diff_ci95              v1 [0.3218, 0.439]  v2 [0.3109, 0.4249]
+aiforge_val     ours_catch_at_fpr1     v1 0.5889  v2 0.5929
+aiforge_val     ours_catch_at_fpr5     v1 0.7431  v2 0.6838
+aiforge_val     trufor_catch_at_fpr1   v1 0.0079  v2 0.0079
+soibill_vn_val  ours_auc               v1 0.8087  v2 0.8292
+soibill_vn_val  ours_auc_ci95          v1 [0.7281, 0.8843]  v2 [0.7482, 0.9059]
+soibill_vn_val  trufor_auc             v1 0.5557  v2 0.5557
+soibill_vn_val  diff_ci95              v1 [0.1412, 0.3668]  v2 [0.156, 0.3945]
+soibill_vn_val  ours_catch_at_fpr1     v1 0.4  v2 0.54
+soibill_vn_val  ours_catch_at_fpr5     v1 0.5  v2 0.64
+soibill_vn_val  trufor_catch_at_fpr1   v1 0.0  v2 0.0
+milestone v2: {'passed': True, 'clearly_better': True, 'rule': 'ours image AUC > TruFor image AUC on AIForge-Doc val, same images, same postprocess seed', 'caveat': 'best.pt was selected on a 150-image subset of this val split; ours AUC is slightly optimistic'}
+by source v2: {'wildreceipt': {'n_forged': 107, 'n_authentic': 93, 'ours_auc': 0.968, 'trufor_auc': 0.5896}, 'cord': {'n_forged': 59, 'n_authentic': 59, 'ours_auc': 0.8357, 'trufor_auc': 0.4266}, 'sroie': {'n_forged': 61, 'n_authentic': 61, 'ours_auc': 0.9815, 'trufor_auc': 0.5851}, 'xfund': {'n_forged': 26, 'n_authentic': 26, 'ours_auc': 0.5533, 'trufor_auc': 0.4393}}
+by tool v2: {'gemini-nano': {'n_forged': 231, 'ours_auc': 0.9252, 'trufor_auc': 0.549}, 'qwen-inpaint': {'n_forged': 22, 'ours_auc': 0.7242, 'trufor_auc': 0.4293}}
+H1 ours/aiforge     v1: {'agg_mean': 0.9027, 'agg_max': 0.9323, 'agg_top0_5': 0.9209, 'agg_top5': 0.906, 'agg_field': 0.8677} | catch1: {'agg_mean': 0.1146, 'agg_max': 0.7628, 'agg_top0_5': 0.5889, 'agg_top5': 0.3597, 'agg_field': 0.5534} | supported False | field-best -0.0646 [-0.0869, -0.0446]
+H1 ours/aiforge     v2: {'agg_mean': 0.6932, 'agg_max': 0.9462, 'agg_top0_5': 0.9077, 'agg_top5': 0.8176, 'agg_field': 0.7618} | catch1: {'agg_mean': 0.083, 'agg_max': 0.7352, 'agg_top0_5': 0.5929, 'agg_top5': 0.1225, 'agg_field': 0.5771} | supported False | field-best -0.1844 [-0.2305, -0.1401]
+H1 ours/soibill_vn  v1: {'agg_mean': 0.8018, 'agg_max': 0.769, 'agg_top0_5': 0.8087, 'agg_top5': 0.8043, 'agg_field': 0.7721, 'agg_allfields': 0.7721} | catch1: {'agg_mean': 0.32, 'agg_max': 0.16, 'agg_top0_5': 0.4, 'agg_top5': 0.3, 'agg_field': 0.26, 'agg_allfields': 0.26} | supported False | field-best -0.0366 [-0.0674, -0.0103]
+H1 ours/soibill_vn  v2: {'agg_mean': 0.8236, 'agg_max': 0.8139, 'agg_top0_5': 0.8292, 'agg_top5': 0.8269, 'agg_field': 0.8228, 'agg_allfields': 0.8228} | catch1: {'agg_mean': 0.5, 'agg_max': 0.18, 'agg_top0_5': 0.54, 'agg_top5': 0.5, 'agg_field': 0.48, 'agg_allfields': 0.48} | supported False | field-best -0.0064 [-0.0199, 0.0051]
+pixel v2: {'n_images': 253, 'pixel_f1_at_0_5': 0.8062, 'best_threshold': 0.8, 'pixel_f1_at_best': 0.8202, 'pixel_auc': 0.9857} {'n_images': 50, 'pixel_f1_at_0_5': 0.8102, 'best_threshold': 0.7, 'pixel_f1_at_best': 0.8165, 'pixel_auc': 0.9093}
+region v1: [('amount_vnd', 0.9786), ('other', 0.0206), ('status_text', 0.0007), ('app_name', 0.0), ('datetime', 0.0)]
+region v2: [('amount_vnd', 0.7208), ('other', 0.1687), ('datetime', 0.0265), ('txn_id', 0.0259), ('footer', 0.0244), ('status_bar_time', 0.014)]
+diag kind: v1 {'f1': 0.9676, 'f3_error': 0.7252, 'f3_perfect': 0.6805, 'f4': 0.9807, 'genuine': 0.743} | v2 {'f1': (0.974, 0.9905), 'f3_error': (0.0, 0.0), 'f3_perfect': (0.3026, 0.4973), 'f4': (0.9882, 0.9943), 'genuine': (0.2618, 0.3943)}
+diag brand: v1 {'ngan_hang_sen': 0.7301, 'vi_mau': 0.7615} | v2 {'ngan_hang_sen': (0.3689, 0.4609), 'vi_mau': (0.0, 0.0)}
+diag theme: v1 {'dark': 0.856, 'light': 0.7235} | v2 {'dark': (0.4502, 0.4976), 'light': (0.0604, 0.1412)}
+diag fmt: v1 {'jpg': 0.7615, 'png': 0.6144} | v2 {'jpg': (0.2248, 0.3748), 'png': (0.3261, 0.4648)}
+diag recapture: v1 {'False': 0.7494, 'True': 0.7235} | v2 {'False': (0.3634, 0.4652), 'True': (0.0, 0.0)}
+trufor v1 vs v2 csv: rows 700 700 max diff 0.0
+top genuine v2:                 id          brand  theme  fmt  ours_agg_top0_5  ours_agg_field
+576  svn__vn_00462  ngan_hang_sen  light  jpg         0.988620        0.994199
+563  svn__vn_00395         vi_mau  light  jpg         0.987139        0.992129
+600  svn__vn_00585  ngan_hang_sen   dark  png         0.976830        0.994264
+519  svn__vn_00098         vi_mau  light  jpg         0.975671        0.990681
+610  svn__vn_00649  ngan_hang_sen  light  png         0.974451        0.993119
+534  svn__vn_00220         vi_mau   dark  jpg         0.974436        0.991662
+598  svn__vn_00577  ngan_hang_sen  light  jpg         0.968991        0.991255
+515  svn__vn_00060         vi_mau   dark  jpg         0.964187        0.987381
+genuine score quantiles v2: [0.262 0.714 0.938 0.971 0.986]
+n genuine >0.9: 18 / 112 | region of these: {'amount_vnd': 1.0}
