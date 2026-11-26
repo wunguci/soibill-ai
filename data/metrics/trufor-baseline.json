@@ -1,1 +1,133 @@
-{}
+{
+  "run_date": "2026-11-26",
+  "global_seed": 42,
+  "dataset": "AIForge-Doc v1 TestingSet (soibill-data-v1, set == test)",
+  "aiforge_downloaded": "2026-11-26",
+  "postprocess": "none (reproduction of the published number)",
+  "n_forged": 812,
+  "n_authentic": 812,
+  "n_missing": 0,
+  "device_counts": {
+    "gpu": 1170,
+    "gpu_max2000": 454
+  },
+  "image_auc": 0.7552923815186003,
+  "image_auc_ci95": [
+    0.7311630840718124,
+    0.7784785981544331
+  ],
+  "image_ap": 0.7111675035876636,
+  "n_bootstrap": 2000,
+  "by_source": {
+    "cord": {
+      "auc": 0.5142410714285715,
+      "n_forged": 200,
+      "n_authentic": 168
+    },
+    "xfund": {
+      "auc": 0.47237368229734644,
+      "n_forged": 84,
+      "n_authentic": 262
+    }
+  },
+  "by_tool": {
+    "gemini-nano": {
+      "auc": 0.7823068348906702,
+      "n_forged": 727
+    },
+    "qwen-inpaint": {
+      "auc": 0.524239350912779,
+      "n_forged": 85
+    }
+  },
+  "pixel": {
+    "pixel_auc": 0.9286036753261242,
+    "f1_at_0_5": 0.43100512773712113,
+    "f1_max_with_inverse": 0.4327105385004368,
+    "iou_at_0_5": 0.35582100553652063,
+    "n_images": 812,
+    "note": "approximation: balanced pixel sampling, no border exclusion"
+  },
+  "published": {
+    "trufor_auc": 0.751,
+    "trufor_auc_ci95": [
+      0.726,
+      0.776
+    ],
+    "trufor_ap": 0.709,
+    "trufor_pixel_auc": 0.916,
+    "trufor_f1": 0.434,
+    "trufor_iou": 0.358,
+    "doctamper_auc": 0.563,
+    "gpt4o_auc": 0.509
+  },
+  "milestone_1": {
+    "gate": [
+      0.72,
+      0.78
+    ],
+    "passed": true
+  },
+  "trufor_commit": "ae54475df6f41a491d7615100feb19263dec13f7",
+  "weights_md5": "7bee48f3476c75616c3c5721ab256ff8",
+  "config": "trufor_ph3",
+  "torch": "2.11.0+cu130",
+  "image_auc_full_res_only": 0.7509869370294013,
+  "by_source_corrected": {
+    "method": "authentic source inferred from file name prefix (cord_, wildreceipt_, sroie/X5..., xfund/lang_); forged source from metadata",
+    "computed_from": "data/metrics/trufor-scores-test.csv",
+    "computed_on": "2026-11-26",
+    "sources": {
+      "cord": {
+        "n_forged": 200,
+        "n_authentic": 168,
+        "auc": 0.5142,
+        "auc_ci95": [
+          0.4523,
+          0.5722
+        ]
+      },
+      "sroie": {
+        "n_forged": 189,
+        "n_authentic": 0,
+        "auc": null,
+        "note": "no authentic images of this source in the test set, AUC undefined"
+      },
+      "wildreceipt": {
+        "n_forged": 339,
+        "n_authentic": 382,
+        "auc": 0.8926,
+        "auc_ci95": [
+          0.8685,
+          0.915
+        ]
+      },
+      "xfund": {
+        "n_forged": 84,
+        "n_authentic": 262,
+        "auc": 0.4724,
+        "auc_ci95": [
+          0.3928,
+          0.5487
+        ]
+      }
+    },
+    "auc_excluding_sroie": {
+      "auc": 0.7547,
+      "auc_ci95": [
+        0.729,
+        0.7817
+      ],
+      "n_forged": 623,
+      "n_authentic": 812
+    },
+    "resized_to_2000_by_source": {
+      "xfund": 346,
+      "cord": 44,
+      "wildreceipt": 38,
+      "sroie": 26
+    },
+    "caveat": "The test set has 189 forged SROIE images and 0 authentic SROIE images. Dropping SROIE leaves the AUC almost unchanged (0.7547 vs 0.7553), so SROIE does not inflate the overall number. Performance is concentrated on WildReceipt; CORD and XFUND are near chance."
+  },
+  "by_source_superseded_note": "by_source was computed with a file-name rule that missed wildreceipt_ names; use by_source_corrected"
+}
