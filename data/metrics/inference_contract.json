@@ -1,0 +1,35 @@
+{
+ "model": "model.onnx",
+ "input": {
+  "name": "image",
+  "shape": [
+   "n",
+   3,
+   512,
+   512
+  ],
+  "dtype": "float32",
+  "range": "RGB 0..1, no normalization (done inside the model)"
+ },
+ "output": {
+  "name": "logits",
+  "shape": [
+   "n",
+   1,
+   512,
+   512
+  ],
+  "apply": "sigmoid"
+ },
+ "tiling": {
+  "tile": 512,
+  "overlap": 64,
+  "pad": "zero pad right/bottom to at least one tile",
+  "merge": "mean over overlaps"
+ },
+ "image_score": {
+  "method": "mean of top fraction of pixel probabilities",
+  "top_fraction": 0.005
+ },
+ "input_image": "long side capped at 2000 px before inference (same as postprocess)"
+}

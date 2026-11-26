@@ -1,0 +1,63 @@
+{
+ "run_date": "2026-11-26",
+ "global_seed": 42,
+ "run_mode": "full",
+ "model": "SegFormer-B2 (nvidia/mit-b2) + SRM residual, 6 input channels (v2)",
+ "data": {
+  "aiforge_from": "/kaggle/input/notebooks/penguinguci/soibill-01-data-preparation/soibill-data-v1",
+  "soibill_vn_from": "/kaggle/input/notebooks/penguinguci/soibill-02-generate-soibill-vn/soibill-vn",
+  "train_counts": {
+   "doctamper": 5000,
+   "aiforge": 4610,
+   "soibill_vn": 917
+  },
+  "val_counts": {
+   "aiforge": 505,
+   "soibill_vn": 195
+  },
+  "domain_weights": {
+   "aiforge": 0.45,
+   "doctamper": 0.15,
+   "soibill_vn": 0.4
+  }
+ },
+ "train": {
+  "epochs_done": 10,
+  "samples_per_epoch": 4000,
+  "batch": 8,
+  "crop": 512,
+  "lr": 6e-05,
+  "weight_decay": 0.01,
+  "loss": "BCE(pos_weight=8) + Dice"
+ },
+ "selection": "best mean of AIForge-Doc and SoiBill-VN image AUC on a val subset per epoch",
+ "version": "v2: hard-negative crops around key fields of authentic images (p=0.7), domain weights 0.45/0.15/0.40",
+ "val_full_best": {
+  "aiforge": {
+   "n": 505,
+   "n_pos": 253,
+   "image_auc": 0.9076949620427881,
+   "image_ap": 0.9266422079423597,
+   "catch_at_fpr1": 0.5928853754940712,
+   "neg_score_median": 0.24258479475975037,
+   "pixel_f1_at_0_5": 0.8062242798466468
+  },
+  "soibill_vn": {
+   "n": 195,
+   "n_pos": 50,
+   "image_auc": 0.8292413793103448,
+   "image_ap": 0.7918426199238117,
+   "catch_at_fpr1": 0.54,
+   "neg_score_median": 0.16446977853775024,
+   "pixel_f1_at_0_5": 0.810202980259838
+  }
+ },
+ "onnx": {
+  "max_abs_diff": 2.6702880859375e-05,
+  "size_mb": 109.92214,
+  "cpu_seconds_per_tile_kaggle": 0.9896117051442465
+ },
+ "val_postprocess_seed": "f'{GLOBAL_SEED}-valpp-<relative image path>' (AIForge-Doc val); SoiBill-VN val already postprocessed",
+ "test_split_used": false,
+ "note": "compare with TruFor on the same val images in notebook 05 (milestone 2); 0.751 is a test-set number"
+}

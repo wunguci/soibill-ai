@@ -1,0 +1,420 @@
+
+===== cell 3 (exec 1): RUN_MODE = "full"            # "smoke" de chay thu, "full" d
+2026-11-26 | mode full | torch 2.11.0+cu130 | Tesla T4
+epochs 10 x 4000 mau, batch 8, crop 512
+
+===== cell 5 (exec 2): def find_one(pattern, what):
+notebook 01: /kaggle/input/notebooks/penguinguci/soibill-01-data-preparation/soibill-data-v1
+notebook 02: /kaggle/input/notebooks/penguinguci/soibill-02-generate-soibill-vn/soibill-vn
+file anh thieu: 0
+label                0     1
+domain     split            
+aiforge    train  2306  2304
+           val     252   253
+doctamper  train     0  5000
+soibill_vn train   680   237
+           val     145    50
+anh that co hop cho mau am kho: {'aiforge': 1131, 'soibill_vn': 680} / {'aiforge': 2306, 'soibill_vn': 680}
+
+===== cell 7 (exec 3): from torch.utils.data import Dataset, DataLoader, WeightedRa
+batch: (8, 3, 512, 512) (8, 1, 512, 512) | ti le diem anh bi sua: 0.0155
+
+===== cell 9 (exec 4): from transformers import SegformerForSemanticSegmentation
+[transformers] You passed `num_labels=1` which is incompatible to the `id2label` map of length `1000`.
+[transformers] [1mSegformerForSemanticSegmentation [load report cut]
+thay lop dau: segformer.stages.0.patch_embeddings.proj
+logits: (2, 1, 512, 512)
+27.4M tham so
+
+===== cell 11 (exec 5): from sklearn.metrics import roc_auc_score, average_precision
+
+===== cell 13 (exec 6): def loss_fn(lg, y):
+ep0 buoc 0/500 loss 1.6015
+ep0 buoc 100/500 loss 1.4963
+ep0 buoc 200/500 loss 1.3575
+ep0 buoc 300/500 loss 1.2656
+ep0 buoc 400/500 loss 1.2126
+  df = df.groupby("domain", group_keys=False).apply(
+{
+ "epoch": 0,
+ "train_loss": 1.1697956480979919,
+ "train_min": 6.990049346288045,
+ "val": {
+  "aiforge": {
+   "n": 150,
+   "n_pos": 76,
+   "image_auc": 0.7972972972972974,
+   "image_ap": 0.8471430436026253,
+   "catch_at_fpr1": 0.5,
+   "neg_score_median": 0.8017423152923584,
+   "pixel_f1_at_0_5": 0.5260794955925837
+  },
+  "soibill_vn": {
+   "n": 150,
+   "n_pos": 37,
+   "image_auc": 0.6424300406601292,
+   "image_ap": 0.3410669789806249,
+   "catch_at_fpr1": 0.0,
+   "neg_score_median": 0.9733397364616394,
+   "pixel_f1_at_0_5": 0.617513057537905
+  }
+ }
+}
+  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.720)
+ep1 buoc 0/500 loss 1.0663
+ep1 buoc 100/500 loss 0.9906
+ep1 buoc 200/500 loss 0.9771
+ep1 buoc 300/500 loss 0.9775
+ep1 buoc 400/500 loss 0.9663
+  df = df.groupby("domain", group_keys=False).apply(
+{
+ "epoch": 1,
+ "train_loss": 0.9611742342710495,
+ "train_min": 5.79530694882075,
+ "val": {
+  "aiforge": {
+   "n": 150,
+   "n_pos": 76,
+   "image_auc": 0.8963371266002846,
+   "image_ap": 0.9202102597702663,
+   "catch_at_fpr1": 0.6052631578947368,
+   "neg_score_median": 0.49879810214042664,
+   "pixel_f1_at_0_5": 0.6812723680819996
+  },
+  "soibill_vn": {
+   "n": 150,
+   "n_pos": 37,
+   "image_auc": 0.7201626405166228,
+   "image_ap": 0.6302386875526951,
+   "catch_at_fpr1": 0.35135135135135137,
+   "neg_score_median": 0.9086735248565674,
+   "pixel_f1_at_0_5": 0.6716181459976861
+  }
+ }
+}
+  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.808)
+ep2 buoc 0/500 loss 0.8449
+ep2 buoc 100/500 loss 0.9081
+ep2 buoc 200/500 loss 0.9133
+ep2 buoc 300/500 loss 0.9126
+ep2 buoc 400/500 loss 0.9096
+  df = df.groupby("domain", group_keys=False).apply(
+{
+ "epoch": 2,
+ "train_loss": 0.9079546562433243,
+ "train_min": 5.4640734116236365,
+ "val": {
+  "aiforge": {
+   "n": 150,
+   "n_pos": 76,
+   "image_auc": 0.893136557610242,
+   "image_ap": 0.9137422794323818,
+   "catch_at_fpr1": 0.5526315789473685,
+   "neg_score_median": 0.4182172864675522,
+   "pixel_f1_at_0_5": 0.7330414312194405
+  },
+  "soibill_vn": {
+   "n": 150,
+   "n_pos": 37,
+   "image_auc": 0.7553216933747907,
+   "image_ap": 0.62296727858144,
+   "catch_at_fpr1": 0.35135135135135137,
+   "neg_score_median": 0.49417468905448914,
+   "pixel_f1_at_0_5": 0.6467490431209437
+  }
+ }
+}
+  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.824)
+ep3 buoc 0/500 loss 0.6233
+ep3 buoc 100/500 loss 0.9022
+ep3 buoc 200/500 loss 0.8962
+ep3 buoc 300/500 loss 0.8940
+ep3 buoc 400/500 loss 0.8887
+  df = df.groupby("domain", group_keys=False).apply(
+{
+ "epoch": 3,
+ "train_loss": 0.887212682723999,
+ "train_min": 5.42274333635966,
+ "val": {
+  "aiforge": {
+   "n": 150,
+   "n_pos": 76,
+   "image_auc": 0.9155405405405406,
+   "image_ap": 0.9342668209441012,
+   "catch_at_fpr1": 0.5526315789473685,
+   "neg_score_median": 0.21331362426280975,
+   "pixel_f1_at_0_5": 0.7780873522933691
+  },
+  "soibill_vn": {
+   "n": 150,
+   "n_pos": 37,
+   "image_auc": 0.7892848600813203,
+   "image_ap": 0.7216033006836269,
+   "catch_at_fpr1": 0.4594594594594595,
+   "neg_score_median": 0.4401550590991974,
+   "pixel_f1_at_0_5": 0.7512321721710443
+  }
+ }
+}
+  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.852)
+ep4 buoc 0/500 loss 0.7984
+ep4 buoc 100/500 loss 0.8685
+ep4 buoc 200/500 loss 0.8765
+ep4 buoc 300/500 loss 0.8668
+ep4 buoc 400/500 loss 0.8658
+  df = df.groupby("domain", group_keys=False).apply(
+{
+ "epoch": 4,
+ "train_loss": 0.8733189523816108,
+ "train_min": 5.539176420370738,
+ "val": {
+  "aiforge": {
+   "n": 150,
+   "n_pos": 76,
+   "image_auc": 0.8991820768136557,
+   "image_ap": 0.9220444994799082,
+   "catch_at_fpr1": 0.5526315789473685,
+   "neg_score_median": 0.3329053819179535,
+   "pixel_f1_at_0_5": 0.7903309403630567
+  },
+  "soibill_vn": {
+   "n": 150,
+   "n_pos": 37,
+   "image_auc": 0.8280315713944033,
+   "image_ap": 0.7803891356158104,
+   "catch_at_fpr1": 0.5945945945945946,
+   "neg_score_median": 0.4268985688686371,
+   "pixel_f1_at_0_5": 0.7658280937334504
+  }
+ }
+}
+  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.864)
+ep5 buoc 0/500 loss 0.8049
+ep5 buoc 100/500 loss 0.8510
+ep5 buoc 200/500 loss 0.8650
+ep5 buoc 300/500 loss 0.8581
+ep5 buoc 400/500 loss 0.8536
+  df = df.groupby("domain", group_keys=False).apply(
+{
+ "epoch": 5,
+ "train_loss": 0.8534924986958504,
+ "train_min": 5.3821196476618445,
+ "val": {
+  "aiforge": {
+   "n": 150,
+   "n_pos": 76,
+   "image_auc": 0.8885135135135136,
+   "image_ap": 0.9100975188805065,
+   "catch_at_fpr1": 0.5394736842105263,
+   "neg_score_median": 0.35079436004161835,
+   "pixel_f1_at_0_5": 0.7784514353447689
+  },
+  "soibill_vn": {
+   "n": 150,
+   "n_pos": 37,
+   "image_auc": 0.8246830901698159,
+   "image_ap": 0.7698081867477156,
+   "catch_at_fpr1": 0.5405405405405406,
+   "neg_score_median": 0.1409103125333786,
+   "pixel_f1_at_0_5": 0.7810752203774189
+  }
+ }
+}
+ep6 buoc 0/500 loss 0.9280
+ep6 buoc 100/500 loss 0.8331
+ep6 buoc 200/500 loss 0.7987
+ep6 buoc 300/500 loss 0.7762
+ep6 buoc 400/500 loss 0.7533
+  df = df.groupby("domain", group_keys=False).apply(
+{
+ "epoch": 6,
+ "train_loss": 0.7435451245903969,
+ "train_min": 5.3650105714797975,
+ "val": {
+  "aiforge": {
+   "n": 150,
+   "n_pos": 76,
+   "image_auc": 0.9228307254623044,
+   "image_ap": 0.9395224580891143,
+   "catch_at_fpr1": 0.5526315789473685,
+   "neg_score_median": 0.21386532485485077,
+   "pixel_f1_at_0_5": 0.830340804846945
+  },
+  "soibill_vn": {
+   "n": 150,
+   "n_pos": 37,
+   "image_auc": 0.8057880889739297,
+   "image_ap": 0.7670825440031857,
+   "catch_at_fpr1": 0.5945945945945946,
+   "neg_score_median": 0.003359138732776046,
+   "pixel_f1_at_0_5": 0.800065865615326
+  }
+ }
+}
+  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.864)
+ep7 buoc 0/500 loss 0.6056
+ep7 buoc 100/500 loss 0.6299
+ep7 buoc 200/500 loss 0.6332
+ep7 buoc 300/500 loss 0.6267
+ep7 buoc 400/500 loss 0.6238
+  df = df.groupby("domain", group_keys=False).apply(
+{
+ "epoch": 7,
+ "train_loss": 0.6223645907342434,
+ "train_min": 5.414473656813303,
+ "val": {
+  "aiforge": {
+   "n": 150,
+   "n_pos": 76,
+   "image_auc": 0.9157183499288762,
+   "image_ap": 0.9320368056197521,
+   "catch_at_fpr1": 0.5526315789473685,
+   "neg_score_median": 0.243372842669487,
+   "pixel_f1_at_0_5": 0.805289601709052
+  },
+  "soibill_vn": {
+   "n": 150,
+   "n_pos": 37,
+   "image_auc": 0.8423822052140637,
+   "image_ap": 0.8086989617431934,
+   "catch_at_fpr1": 0.6216216216216216,
+   "neg_score_median": 0.20098809897899628,
+   "pixel_f1_at_0_5": 0.8009425431243113
+  }
+ }
+}
+  -> best.pt (trung binh AUC val AIForge + SoiBill-VN 0.879)
+ep8 buoc 0/500 loss 0.3564
+ep8 buoc 100/500 loss 0.6043
+ep8 buoc 200/500 loss 0.6039
+ep8 buoc 300/500 loss 0.5871
+ep8 buoc 400/500 loss 0.5679
+  df = df.groupby("domain", group_keys=False).apply(
+{
+ "epoch": 8,
+ "train_loss": 0.5737453200221062,
+ "train_min": 5.313882851600647,
+ "val": {
+  "aiforge": {
+   "n": 150,
+   "n_pos": 76,
+   "image_auc": 0.909850640113798,
+   "image_ap": 0.9306217723103394,
+   "catch_at_fpr1": 0.5657894736842105,
+   "neg_score_median": 0.19073467701673508,
+   "pixel_f1_at_0_5": 0.8006152530331561
+  },
+  "soibill_vn": {
+   "n": 150,
+   "n_pos": 37,
+   "image_auc": 0.8344893566132505,
+   "image_ap": 0.801388670236905,
+   "catch_at_fpr1": 0.5675675675675675,
+   "neg_score_median": 2.7803826014860533e-06,
+   "pixel_f1_at_0_5": 0.7890305793996386
+  }
+ }
+}
+ep9 buoc 0/500 loss 0.3039
+ep9 buoc 100/500 loss 0.6182
+ep9 buoc 200/500 loss 0.5855
+ep9 buoc 300/500 loss 0.5823
+ep9 buoc 400/500 loss 0.5856
+  df = df.groupby("domain", group_keys=False).apply(
+{
+ "epoch": 9,
+ "train_loss": 0.588477563560009,
+ "train_min": 5.388220465183258,
+ "val": {
+  "aiforge": {
+   "n": 150,
+   "n_pos": 76,
+   "image_auc": 0.9013157894736842,
+   "image_ap": 0.9251806117714227,
+   "catch_at_fpr1": 0.5657894736842105,
+   "neg_score_median": 0.1900617703795433,
+   "pixel_f1_at_0_5": 0.7979433735278967
+  },
+  "soibill_vn": {
+   "n": 150,
+   "n_pos": 37,
+   "image_auc": 0.8397512556804594,
+   "image_ap": 0.8083118258151609,
+   "catch_at_fpr1": 0.5945945945945946,
+   "neg_score_median": 7.639941031811759e-06,
+   "pixel_f1_at_0_5": 0.7922651077809115
+  }
+ }
+}
+huan luyen xong sau 56.1 phut, best trung binh AUC val (tap con) 0.879
+
+===== cell 15 (exec 7): net.load_state_dict(torch.load(f"{OUT}/best.pt", map_locatio
+{
+ "aiforge": {
+  "n": 505,
+  "n_pos": 253,
+  "image_auc": 0.9076949620427881,
+  "image_ap": 0.9266422079423597,
+  "catch_at_fpr1": 0.5928853754940712,
+  "neg_score_median": 0.24258479475975037,
+  "pixel_f1_at_0_5": 0.8062242798466468
+ },
+ "soibill_vn": {
+  "n": 195,
+  "n_pos": 50,
+  "image_auc": 0.8292413793103448,
+  "image_ap": 0.7918426199238117,
+  "catch_at_fpr1": 0.54,
+  "neg_score_median": 0.16446977853775024,
+  "pixel_f1_at_0_5": 0.810202980259838
+ }
+}
+danh gia day du sau 4.7 phut
+
+===== cell 17 (exec 8): import subprocess
+max |onnx - torch| = 2.67e-05 | 110 MB | CPU 0.99 s/tile (Kaggle CPU, Lambda co the khac)
+
+===== cell 19 (exec 9): import matplotlib.pyplot as plt
+<Figure size 1500x2500 with 15 Axes>
+
+===== cell 21 (exec 10): contract = {
+best.pt 110 MB
+last.pt 110 MB
+314M	/kaggle/working/soibill-forensics-v2
+{
+ "aiforge": {
+  "n": 505,
+  "n_pos": 253,
+  "image_auc": 0.9076949620427881,
+  "image_ap": 0.9266422079423597,
+  "catch_at_fpr1": 0.5928853754940712,
+  "neg_score_median": 0.24258479475975037,
+  "pixel_f1_at_0_5": 0.8062242798466468
+ },
+ "soibill_vn": {
+  "n": 195,
+  "n_pos": 50,
+  "image_auc": 0.8292413793103448,
+  "image_ap": 0.7918426199238117,
+  "catch_at_fpr1": 0.54,
+  "neg_score_median": 0.16446977853775024,
+  "pixel_f1_at_0_5": 0.810202980259838
+ }
+}
+
+#### training-v2 json: 2026-11-26 full v2: hard-negative crops around key fields of authentic images (p=0.7), domain weights 0.45/0.15/0.40 | epochs 10 | test used False
+val_full_best: {"aiforge": {"n": 505, "n_pos": 253, "image_auc": 0.9076949620427881, "image_ap": 0.9266422079423597, "catch_at_fpr1": 0.5928853754940712, "neg_score_median": 0.24258479475975037, "pixel_f1_at_0_5": 0.8062242798466468}, "soibill_vn": {"n": 195, "n_pos": 50, "image_auc": 0.8292413793103448, "image_ap": 0.7918426199238117, "catch_at_fpr1": 0.54, "neg_score_median": 0.16446977853775024, "pixel_f1_at_0_5": 0.810202980259838}}
+onnx: {'max_abs_diff': 2.6702880859375e-05, 'size_mb': 109.92214, 'cpu_seconds_per_tile_kaggle': 0.9896117051442465}
+contract: {"model": "model.onnx", "input": {"name": "image", "shape": ["n", 3, 512, 512], "dtype": "float32", "range": "RGB 0..1, no normalization (done inside the model)"}, "output": {"name": "logits", "shape": ["n", 1, 512, 512], "apply": "sigmoid"}, "tiling": {"tile": 512, "overlap": 64, "pad": "zero pad right/bottom to at least one tile", "merge": "mean over overlaps"}, "image_score": {"method": "mean of top fraction of pixel probabilities", "top_fraction": 0.005}, "input_image": "long side capped at 2000 px before inference (same as postprocess)"}
+
+rows v1 700 v2 700 same img set: True
+
+--- v1
+  aiforge     AUC 0.9209 | bat @1% 0.589 @5% 0.743 @10% 0.830 | that trung vi 0.000 p95 0.628 | sua trung vi 0.999
+  soibill_vn  AUC 0.8087 | bat @1% 0.400 @5% 0.500 @10% 0.580 | that trung vi 0.737 p95 0.977 | sua trung vi 0.978
+  theo nguon: {'cord': 0.854, 'sroie': 0.989, 'wildreceipt': 0.958, 'xfund': 0.595}
+
+--- v2
+  aiforge     AUC 0.9077 | bat @1% 0.593 @5% 0.684 @10% 0.735 | that trung vi 0.243 p95 0.868 | sua trung vi 0.999
+  soibill_vn  AUC 0.8292 | bat @1% 0.540 @5% 0.640 @10% 0.700 | that trung vi 0.164 p95 0.974 | sua trung vi 0.988
+  theo nguon: {'cord': 0.836, 'sroie': 0.981, 'wildreceipt': 0.968, 'xfund': 0.553}
