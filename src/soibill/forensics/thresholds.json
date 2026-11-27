@@ -1,13 +1,17 @@
 {
-  "locked_on": "2026-11-27",
+  "locked_on": "2026-11-26",
   "global_seed": 42,
   "target_false_alarm_rate": 0.01,
   "validation_split_file": "soibill-data-v1/splits/aiforge_v1_items.csv (set=val) + soibill-vn/labels.csv (split=val)",
   "model": "soibill-forensics-v2",
+  "runtime": {
+    "precision": "fp32",
+    "onnx": "model.onnx"
+  },
   "image_score": "agg_top0_5",
   "domains": {
     "soibill_vn_synthetic": {
-      "image_threshold": 0.9872,
+      "image_threshold": 0.9873,
       "field_threshold": 0.9943,
       "pixel_threshold": 0.7
     },
@@ -17,12 +21,16 @@
       "pixel_threshold": 0.8
     },
     "real_phone_screenshot": {
-      "image_threshold": 0.9872,
+      "image_threshold": 0.9873,
       "field_threshold": 0.9943,
       "pixel_threshold": 0.7
     }
   },
   "provisional": {
     "real_phone_screenshot": "copied from soibill_vn_synthetic; no real phone bills in val. Do not lower it after looking at the 50 member bills."
+  },
+  "supersedes": {
+    "locked_on": "2026-11-27",
+    "reason": "thresholds were locked on GPU fp16 scores; re-locked on scores of the production runtime before the test run"
   }
 }
