@@ -1,0 +1,286 @@
+{
+  "locked_on": "2026-11-27",
+  "global_seed": 42,
+  "decision_rule": {
+    "p95_sec_below": 2.0,
+    "max_catch_drop": 0.05
+  },
+  "adopt": {
+    "soibill_vn_synthetic": false,
+    "document_scan": false
+  },
+  "new_thresholds_field_tiles": {
+    "soibill_vn_synthetic": {
+      "image_threshold": 0.993,
+      "field_threshold": 0.9943,
+      "pixel_threshold": 0.7
+    },
+    "document_scan": {
+      "image_threshold": 0.9947,
+      "field_threshold": 0.9996,
+      "pixel_threshold": 0.8
+    }
+  },
+  "thresholds_06b": {
+    "soibill_vn_synthetic": {
+      "image_threshold": 0.9873,
+      "field_threshold": 0.9943,
+      "pixel_threshold": 0.7
+    },
+    "document_scan": {
+      "image_threshold": 0.9884,
+      "field_threshold": 0.9997,
+      "pixel_threshold": 0.8
+    },
+    "real_phone_screenshot": {
+      "image_threshold": 0.9873,
+      "field_threshold": 0.9943,
+      "pixel_threshold": 0.7
+    }
+  },
+  "val_report": {
+    "soibill_vn_synthetic": {
+      "full_tiles_06b": {
+        "fpr": 0.0089,
+        "n_false_alarm": 1,
+        "n_real": 112,
+        "catch": 0.54,
+        "n_caught": 27,
+        "n_tampered": 50
+      },
+      "field_tiles": {
+        "fpr": 0.0089,
+        "n_false_alarm": 1,
+        "n_real": 112,
+        "catch": 0.38,
+        "n_caught": 19,
+        "n_tampered": 50
+      },
+      "field_tiles_field_score": {
+        "fpr": 0.0089,
+        "n_false_alarm": 1,
+        "n_real": 112,
+        "catch": 0.4,
+        "n_caught": 20,
+        "n_tampered": 50
+      },
+      "catch_drop": 0.16,
+      "catch_drop_ci95": [
+        0.06,
+        0.26
+      ],
+      "p95_sec_4_threads": 2.65,
+      "pass_speed": false,
+      "pass_catch": false,
+      "adopt": false
+    },
+    "document_scan": {
+      "full_tiles_06b": {
+        "fpr": 0.0079,
+        "n_false_alarm": 2,
+        "n_real": 252,
+        "catch": 0.5929,
+        "n_caught": 150,
+        "n_tampered": 253
+      },
+      "field_tiles": {
+        "fpr": 0.0079,
+        "n_false_alarm": 2,
+        "n_real": 252,
+        "catch": 0.6482,
+        "n_caught": 164,
+        "n_tampered": 253
+      },
+      "field_tiles_field_score": {
+        "fpr": 0.0079,
+        "n_false_alarm": 2,
+        "n_real": 252,
+        "catch": 0.585,
+        "n_caught": 148,
+        "n_tampered": 253
+      },
+      "catch_drop": -0.0553,
+      "catch_drop_ci95": [
+        -0.0988,
+        -0.0119
+      ],
+      "p95_sec_4_threads": 3.52,
+      "pass_speed": false,
+      "pass_catch": true,
+      "adopt": false
+    },
+    "soibill_by_kind": [
+      {
+        "kind": "f1",
+        "n": 33,
+        "catch_full": 0.455,
+        "catch_field": 0.424
+      },
+      {
+        "kind": "f4",
+        "n": 17,
+        "catch_full": 0.706,
+        "catch_field": 0.294
+      }
+    ],
+    "f3_flagged_field_tiles": 1,
+    "f3_total": 33,
+    "robustness_soibill": {
+      "shift_px": 24,
+      "drop_p": 0.1,
+      "runs": [
+        {
+          "rep": 1,
+          "image_fpr": 0.0268,
+          "image_n_false_alarm": 3,
+          "image_n_real": 112,
+          "image_catch": 0.44,
+          "image_n_caught": 22,
+          "image_n_tampered": 50,
+          "field_fpr": 0.0268,
+          "n_full_fallback": 0
+        },
+        {
+          "rep": 2,
+          "image_fpr": 0.0268,
+          "image_n_false_alarm": 3,
+          "image_n_real": 112,
+          "image_catch": 0.36,
+          "image_n_caught": 18,
+          "image_n_tampered": 50,
+          "field_fpr": 0.0179,
+          "n_full_fallback": 0
+        },
+        {
+          "rep": 3,
+          "image_fpr": 0.0268,
+          "image_n_false_alarm": 3,
+          "image_n_real": 112,
+          "image_catch": 0.44,
+          "image_n_caught": 22,
+          "image_n_tampered": 50,
+          "field_fpr": 0.0268,
+          "n_full_fallback": 0
+        }
+      ]
+    }
+  },
+  "cpu_benchmark": {
+    "cpu_count": 4,
+    "onnxruntime": "1.32.0",
+    "speed": [
+      {
+        "domain": "aiforge",
+        "policy": "field",
+        "threads": 2,
+        "tiles_median": 2.5,
+        "p50_s": 2.26,
+        "p95_s": 3.62,
+        "max_s": 3.65
+      },
+      {
+        "domain": "aiforge",
+        "policy": "field",
+        "threads": 4,
+        "tiles_median": 2.5,
+        "p50_s": 2.2,
+        "p95_s": 3.52,
+        "max_s": 3.54
+      },
+      {
+        "domain": "aiforge",
+        "policy": "full",
+        "threads": 4,
+        "tiles_median": 4.0,
+        "p50_s": 3.5,
+        "p95_s": 17.39,
+        "max_s": 17.51
+      },
+      {
+        "domain": "soibill_vn",
+        "policy": "field",
+        "threads": 2,
+        "tiles_median": 2.0,
+        "p50_s": 1.81,
+        "p95_s": 2.71,
+        "max_s": 2.73
+      },
+      {
+        "domain": "soibill_vn",
+        "policy": "field",
+        "threads": 4,
+        "tiles_median": 2.0,
+        "p50_s": 1.76,
+        "p95_s": 2.65,
+        "max_s": 2.66
+      },
+      {
+        "domain": "soibill_vn",
+        "policy": "full",
+        "threads": 4,
+        "tiles_median": 10.0,
+        "p50_s": 8.65,
+        "p95_s": 8.79,
+        "max_s": 8.9
+      }
+    ],
+    "p95_estimate": {
+      "aiforge": 3.52,
+      "soibill_vn": 2.65
+    }
+  },
+  "tile_counts": {
+    "aiforge": {
+      "n_full": {
+        "count": 505.0,
+        "mean": 6.92,
+        "std": 5.88,
+        "min": 1.0,
+        "25%": 2.0,
+        "50%": 6.0,
+        "75%": 10.0,
+        "max": 20.0
+      },
+      "n_sel": {
+        "count": 505.0,
+        "mean": 2.75,
+        "std": 1.78,
+        "min": 1.0,
+        "25%": 1.0,
+        "50%": 3.0,
+        "75%": 4.0,
+        "max": 15.0
+      }
+    },
+    "soibill_vn": {
+      "n_full": {
+        "count": 195.0,
+        "mean": 8.51,
+        "std": 1.91,
+        "min": 2.0,
+        "25%": 8.0,
+        "50%": 10.0,
+        "75%": 10.0,
+        "max": 10.0
+      },
+      "n_sel": {
+        "count": 195.0,
+        "mean": 2.39,
+        "std": 0.49,
+        "min": 2.0,
+        "25%": 2.0,
+        "50%": 2.0,
+        "75%": 3.0,
+        "max": 3.0
+      }
+    }
+  },
+  "gpu_vs_onnx_max_abs_diff": {
+    "image": 1.1920928955078125e-06,
+    "field": 9.5367431640625e-07
+  },
+  "rules": [
+    "Do not change model, runtime, tile policy or thresholds after this date.",
+    "Run the test split once."
+  ]
+}

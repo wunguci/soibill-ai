@@ -9,25 +9,34 @@
     "onnx": "model.onnx"
   },
   "image_score": "agg_top0_5",
+  "provisional": {
+    "real_phone_screenshot": "copied from soibill_vn_synthetic; no real phone bills in val. Do not lower it after looking at the 50 member bills."
+  },
   "domains": {
     "soibill_vn_synthetic": {
       "image_threshold": 0.9873,
       "field_threshold": 0.9943,
-      "pixel_threshold": 0.7
+      "pixel_threshold": 0.7,
+      "tile_policy": {
+        "mode": "full"
+      }
     },
     "document_scan": {
       "image_threshold": 0.9884,
       "field_threshold": 0.9997,
-      "pixel_threshold": 0.8
+      "pixel_threshold": 0.8,
+      "tile_policy": {
+        "mode": "full"
+      }
     },
     "real_phone_screenshot": {
       "image_threshold": 0.9873,
       "field_threshold": 0.9943,
-      "pixel_threshold": 0.7
+      "pixel_threshold": 0.7,
+      "tile_policy": {
+        "mode": "full"
+      }
     }
-  },
-  "provisional": {
-    "real_phone_screenshot": "copied from soibill_vn_synthetic; no real phone bills in val. Do not lower it after looking at the 50 member bills."
   },
   "supersedes": {
     "locked_on": "2026-11-27",
