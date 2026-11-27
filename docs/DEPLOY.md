@@ -37,7 +37,8 @@ mkdir -p ~/soibill-ai/models/forensics && mv ~/model.onnx ~/soibill-ai/models/fo
 ## 4. Build và deploy
 
 ```bash
-docker system prune -af            # dọn image cũ để đủ đĩa
+docker system prune -af            # dọn image cũ: Docker ở đây dùng vfs, mỗi lớp là một bản sao đầy đủ
+df -h /                            # cần còn khoảng 5 GB trở lên
 cd ~/soibill-ai/aws
 sam build 2>&1 | tee ~/build.txt
 sam deploy --guided --stack-name soibill --region us-east-1 --resolve-s3 --resolve-image-repos 2>&1 | tee ~/deploy.txt

@@ -28,6 +28,8 @@ Quy tắc sản phẩm, đo lường và công nghệ nằm ở `.kiro/steering/
 - **Lambda tối đa 3.008 MB (2 vCPU).** Forensics chạy ONNX 2 luồng.
 - **Không có AWS Budgets hay Billing.** Tài khoản tự khóa ở 20 USD và bị xóa ngày 15/12/2026.
 - **Log ở `/aws/lambda/<tên hàm>`**, khai báo trong template với 7 ngày lưu.
+- **Một image dùng chung.** Docker trong CloudShell dùng storage driver `vfs`: mỗi lớp image là một bản sao đầy đủ (0,6–1 GB), đĩa chỉ 16 GB. Mọi hàm dùng chung `aws/lambda/Dockerfile` (một lớp COPY, một lớp RUN) và chọn handler bằng `ImageConfig.Command`. Hàm mới (forensics, fusion…) thêm thư viện vào `requirements-reader.txt`, thêm file vào `.dockerignore` và lệnh `cp` trong lớp RUN; không tạo Dockerfile hay lớp mới. Model forensics 110 MB nên tải từ S3 vào `/tmp` lúc cold start nếu image quá lớn.
+- **OCR dùng RapidOCR** (PP-OCRv5 trên ONNX Runtime), không dùng PaddlePaddle.
 
 ## 3. Quyết định đã chốt (đừng đổi)
 

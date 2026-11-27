@@ -117,6 +117,8 @@ Resources:
     Properties:
       FunctionName: !Sub ${AWS::StackName}-reader
       PackageType: Image
+      ImageConfig:
+        Command: ["handler_reader.handler"]
       MemorySize: !Ref ReaderMemorySize
       Timeout: 15 # giới hạn tối đa của spec bill-reader 11.5 (không vượt 15 giây)
       Role: !Ref ExecutionRoleArn
@@ -129,9 +131,10 @@ Resources:
           UPLOAD_BUCKET: !Ref UploadBucket
           GLOBAL_SEED: !Ref GlobalSeed
     Metadata:
+      # Ba hàm dùng chung một image (Docker trong CloudShell lưu mỗi lớp thành bản sao đầy đủ).
       Dockerfile: aws/lambda/Dockerfile
       DockerContext: ..
-      DockerTag: reader
+      DockerTag: soibill
 
   # Orchestrator (cùng role) gọi được hàm này nhờ quyền gắn trên hàm (fusion-and-ui yêu cầu 16.6).
   ReaderInvokePermission:
@@ -175,8 +178,7 @@ Resources:
               Action: [dynamodb:GetItem, dynamodb:Query]
               Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${AWS::StackName}-ledger
 
-  # Hàm gói thành container image (Dockerfile riêng, ngữ cảnh là gốc repo) để `sam build` dùng cùng cơ chế
-  # với hàm đọc bill, không cần make hay thư mục build chép tay.
+  # Hàm gói thành container image dùng chung với hàm đọc bill (aws/lambda/Dockerfile), chọn handler bằng ImageConfig.
   LedgerLogGroup:
     Type: AWS::Logs::LogGroup
     Properties:
@@ -188,6 +190,8 @@ Resources:
     Properties:
       FunctionName: !Sub ${AWS::StackName}-ledger
       PackageType: Image
+      ImageConfig:
+        Command: ["handler_ledger.handler"]
       MemorySize: 512 # yêu cầu 14.6: 128 đến 1.024 MB
       Timeout: 5 # yêu cầu 14.6: 1 đến 5 giây; ngân sách một yêu cầu là 500 ms (yêu cầu 7.2)
       Role: !Ref ExecutionRoleArn
@@ -201,9 +205,10 @@ Resources:
           LEDGER_TXN_TIME_TOLERANCE_S: !Ref LedgerTxnTimeToleranceS
           GLOBAL_SEED: !Ref GlobalSeed
     Metadata:
-      Dockerfile: aws/lambda/Dockerfile.ledger
+      # Ba hàm dùng chung một image (Docker trong CloudShell lưu mỗi lớp thành bản sao đầy đủ).
+      Dockerfile: aws/lambda/Dockerfile
       DockerContext: ..
-      DockerTag: ledger
+      DockerTag: soibill
 
   LedgerInvokePermission:
     Type: AWS::Lambda::Permission
@@ -225,6 +230,8 @@ Resources:
     Properties:
       FunctionName: !Sub ${AWS::StackName}-consistency
       PackageType: Image
+      ImageConfig:
+        Command: ["handler_consistency.handler"]
       MemorySize: 256 # yêu cầu 14.6: 128 đến 1.024 MB
       Timeout: 3 # yêu cầu 14.6: 1 đến 5 giây
       Role: !Ref ExecutionRoleArn
@@ -235,9 +242,10 @@ Resources:
           LAYOUT_DISTANCE_LIMIT: !Ref LayoutDistanceLimit
           GLOBAL_SEED: !Ref GlobalSeed
     Metadata:
-      Dockerfile: aws/lambda/Dockerfile.consistency
+      # Ba hàm dùng chung một image (Docker trong CloudShell lưu mỗi lớp thành bản sao đầy đủ).
+      Dockerfile: aws/lambda/Dockerfile
       DockerContext: ..
-      DockerTag: consistency
+      DockerTag: soibill
 
   ConsistencyInvokePermission:
     Type: AWS::Lambda::Permission

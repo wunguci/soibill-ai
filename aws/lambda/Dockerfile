@@ -1,23 +1,30 @@
-# Lambda container image cho handler_reader.handler (spec bill-reader, yêu cầu 3.6).
-# OCR: PP-OCRv5 (det mobile + rec latin mobile) qua RapidOCR trên ONNX Runtime; không có PaddlePaddle.
-# Build context phải là thư mục gốc repo (SAM: DockerContext: ..).
+# Một image dùng chung cho các hàm Lambda của SoiBill (reader, ledger, consistency).
+# Mỗi hàm chọn handler bằng ImageConfig.Command trong aws/template.yaml.
+#
+# Docker trong CloudShell dùng storage driver `vfs`: mỗi lớp image là một bản sao đầy đủ của hệ thống file
+# (khoảng 0,6-1 GB một lớp). Vì vậy image này cố ý chỉ có MỘT lớp COPY và MỘT lớp RUN. Đừng tách thêm bước.
+# Ba hàm dùng cùng Dockerfile nên lần build thứ hai và thứ ba lấy lại cache, không tốn thêm đĩa.
+#
+# Build context là thư mục gốc repo (SAM: DockerContext: ..). `.dockerignore` ở gốc repo giới hạn context
+# đúng những file cần, nên `COPY . /tmp/ctx` chỉ chép vài MB.
 FROM public.ecr.aws/lambda/python:3.12
-
-COPY aws/lambda/requirements-reader.txt /tmp/requirements-reader.txt
-RUN pip install --no-cache-dir -r /tmp/requirements-reader.txt && rm /tmp/requirements-reader.txt
-
-# Mã ứng dụng và prompt (extractor tìm $LAMBDA_TASK_ROOT/aws/bedrock/prompts.yaml).
-COPY src/soibill ${LAMBDA_TASK_ROOT}/soibill
-COPY aws/bedrock/prompts.yaml ${LAMBDA_TASK_ROOT}/aws/bedrock/prompts.yaml
-COPY aws/lambda/handler_reader.py ${LAMBDA_TASK_ROOT}/handler_reader.py
-
-# Tải sẵn model ONNX (khoảng 13 MB) vào thư mục của gói rapidocr lúc dựng image, với đúng cấu hình
-# của ocr.py. Lúc chạy Lambda chỉ cho ghi /tmp, nên model phải có sẵn trong image.
-# Chạy thử một ảnh trắng để chắc chắn model nạp được trước khi đẩy image.
-RUN cd ${LAMBDA_TASK_ROOT} && python -c "import numpy as np; from soibill.bill_reader.ocr import _RapidOcrAdapter; _RapidOcrAdapter().predict(np.full((64, 256, 3), 255, np.uint8)); print('rapidocr models ok')"
 
 ENV HOME=/tmp \
     OMP_NUM_THREADS=2
+CMD ["handler_reader.handler"]
+
+COPY . /tmp/ctx
+
+# Cài thư viện (RapidOCR + ONNX Runtime cho OCR PP-OCRv5, pyyaml cho prompt và Brand_Template),
+# đặt mã vào LAMBDA_TASK_ROOT, rồi tải sẵn model OCR (khoảng 13 MB) bằng đúng cấu hình của ocr.py.
+# Lúc chạy Lambda chỉ cho ghi /tmp, nên model phải có sẵn trong image.
+RUN pip install --no-cache-dir -r /tmp/ctx/aws/lambda/requirements-reader.txt \
+    && mkdir -p ${LAMBDA_TASK_ROOT}/aws/bedrock \
+    && cp -r /tmp/ctx/src/soibill ${LAMBDA_TASK_ROOT}/soibill \
+    && cp /tmp/ctx/aws/bedrock/prompts.yaml ${LAMBDA_TASK_ROOT}/aws/bedrock/prompts.yaml \
+    && cp /tmp/ctx/aws/lambda/handler_reader.py /tmp/ctx/aws/lambda/handler_ledger.py /tmp/ctx/aws/lambda/handler_consistency.py ${LAMBDA_TASK_ROOT}/ \
+    && rm -rf /tmp/ctx /root/.cache \
+    && cd ${LAMBDA_TASK_ROOT} \
+    && python -c "import numpy as np; from soibill.bill_reader.ocr import _RapidOcrAdapter; _RapidOcrAdapter().predict(np.full((64, 256, 3), 255, np.uint8)); import handler_ledger, handler_consistency; print('image ok')"
 
 # Không chứa khóa hay bí mật: cấu hình đến từ biến môi trường do template.yaml đặt.
-CMD ["handler_reader.handler"]

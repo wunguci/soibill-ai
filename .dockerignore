@@ -1,0 +1,16 @@
+# Build context của image Lambda là gốc repo (aws/template.yaml: DockerContext: ..).
+# Chỉ gửi vào Docker những file image cần. Khi thêm hàm mới (forensics, fusion...), mở thêm đường dẫn ở đây.
+*
+!src/
+!src/soibill/
+!src/soibill/**
+!aws/
+!aws/bedrock/
+!aws/bedrock/prompts.yaml
+!aws/lambda/
+!aws/lambda/requirements-reader.txt
+!aws/lambda/handler_reader.py
+!aws/lambda/handler_ledger.py
+!aws/lambda/handler_consistency.py
+**/__pycache__
+**/*.pyc
