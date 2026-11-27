@@ -1,13 +1,19 @@
-"""Layer 1: OCR_Engine, PaddleOCR PP-OCRv5 with bounding boxes (requirement 3).
+"""Layer 1: OCR_Engine, PP-OCRv5 (accented Latin) with bounding boxes (requirement 3).
 
-Targets the PaddleOCR 3.x API (``paddleocr.PaddleOCR(...).predict(ndarray)``).
-Each result item is dict-like with parallel lists ``rec_texts``,
-``rec_scores`` and ``rec_polys`` (or ``rec_boxes``). Polygons are converted to
-axis-aligned integer boxes, clipped to the prepared image, and invalid boxes
-are dropped before ``line_id`` is assigned (gap-free, from 0).
+The PP-OCRv5 models run through RapidOCR on ONNX Runtime (``rapidocr`` 3.x): the PaddleOCR
+detection model ``ch_PP-OCRv5_det_mobile`` and the recognition model ``latin_PP-OCRv5_rec_mobile``,
+exported to ONNX by RapidAI. This replaces the PaddlePaddle runtime, whose Lambda image
+(about 3 GB) did not fit in CloudShell when building (2026-11-27). The model files are
+downloaded into the image at build time (about 13 MB).
 
-PaddleOCR is imported lazily so this module imports without it. The model
-factory is injectable (:func:`set_model_factory`) for tests.
+:class:`_RapidOcrAdapter` exposes the PaddleOCR 3.x result shape (``predict(ndarray)`` returning
+items with parallel lists ``rec_texts``, ``rec_scores`` and ``rec_polys``), so the rest of this
+module and its tests are engine-independent. Polygons are converted to axis-aligned integer boxes,
+clipped to the prepared image, and invalid boxes are dropped before ``line_id`` is assigned
+(gap-free, from 0).
+
+RapidOCR is imported lazily so this module imports without it. The model factory is injectable
+(:func:`set_model_factory`) for tests.
 """
 
 from __future__ import annotations
@@ -29,10 +35,14 @@ logger = logging.getLogger(__name__)
 
 OCR_TIMEOUT_S = 3.0
 
-# PP-OCRv5 accented Latin recognizer (covers Vietnamese), CPU.
+# PP-OCRv5 accented Latin recognizer, CPU, 2 threads (Lambda 3,008 MB has 2 vCPU).
 OCR_VERSION = "PP-OCRv5"
 OCR_LANG = "latin"
 OCR_DEVICE = "cpu"
+OCR_THREADS = 2
+# The detector sees the image with its long side limited to this many pixels. Measured on the
+# demo bills: 1.5-1.9 s per bill warm at 1280 px versus 2.5-3.3 s at full size, same lines.
+DET_LIMIT_SIDE_LEN = 1280
 
 
 class OcrError(Enum):
@@ -45,17 +55,47 @@ _MODEL_LOCK = threading.Lock()
 _MODEL_FACTORY: Callable[[], Any] | None = None
 
 
-def _default_factory() -> Any:
-    from paddleocr import PaddleOCR  # lazy: heavy and absent in unit tests
+def rapidocr_params() -> dict[str, Any]:
+    """RapidOCR settings; the Dockerfile builds the engine with these to download the models."""
+    from rapidocr import EngineType, LangDet, LangRec, ModelType, OCRVersion
 
-    return PaddleOCR(
-        lang=OCR_LANG,
-        ocr_version=OCR_VERSION,
-        device=OCR_DEVICE,
-        use_doc_orientation_classify=False,
-        use_doc_unwarping=False,
-        use_textline_orientation=False,
-    )
+    return {
+        "Global.use_cls": False,  # bills are upright; the angle classifier only adds latency
+        "Global.log_level": "warning",
+        "Det.engine_type": EngineType.ONNXRUNTIME,
+        "Det.lang_type": LangDet.CH,  # PP-OCRv5 has one multilingual detector
+        "Det.ocr_version": OCRVersion.PPOCRV5,
+        "Det.model_type": ModelType.MOBILE,
+        "Det.limit_side_len": DET_LIMIT_SIDE_LEN,
+        "Det.limit_type": "max",
+        "Rec.engine_type": EngineType.ONNXRUNTIME,
+        "Rec.lang_type": LangRec.LATIN,
+        "Rec.ocr_version": OCRVersion.PPOCRV5,
+        "Rec.model_type": ModelType.MOBILE,
+        "EngineConfig.onnxruntime.intra_op_num_threads": OCR_THREADS,
+        "EngineConfig.onnxruntime.inter_op_num_threads": 1,
+    }
+
+
+class _RapidOcrAdapter:
+    """Wrap RapidOCR so ``predict`` returns the PaddleOCR 3.x result shape."""
+
+    def __init__(self) -> None:
+        from rapidocr import RapidOCR  # lazy: absent in unit tests
+
+        self._engine = RapidOCR(params=rapidocr_params())
+
+    def predict(self, image: Any) -> list[dict[str, Any]]:
+        out = self._engine(image)
+        texts = list(out.txts or ())
+        if not texts:
+            return [{"rec_texts": [], "rec_scores": [], "rec_polys": []}]
+        boxes = out.boxes.tolist() if hasattr(out.boxes, "tolist") else list(out.boxes)
+        return [{"rec_texts": texts, "rec_scores": list(out.scores or ()), "rec_polys": boxes}]
+
+
+def _default_factory() -> Any:
+    return _RapidOcrAdapter()
 
 
 def set_model_factory(factory: Callable[[], Any] | None) -> None:
@@ -126,7 +166,7 @@ def _assign_line_ids(
 
 
 def _decode(prepared: PreparedImage) -> Any:
-    """Prepared image bytes to a BGR ndarray (PaddleOCR input convention)."""
+    """Prepared image bytes to a BGR ndarray (OpenCV convention used by PP-OCR and RapidOCR)."""
     import numpy as np
     from PIL import Image
 

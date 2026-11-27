@@ -1,5 +1,9 @@
 # Design Document
 
+## Revision 2026-11-27c: OCR runtime
+
+The PaddlePaddle image (about 3 GB) ran out of disk when built in CloudShell. OCR now runs the same PP-OCRv5 models (`ch_PP-OCRv5_det_mobile`, `latin_PP-OCRv5_rec_mobile`, ONNX exports by RapidAI) through `rapidocr` 3.x on ONNX Runtime, 2 threads, detector input limited to 1,280 px on the long side. `_RapidOcrAdapter` in `ocr.py` returns the PaddleOCR result shape, so the rest of the layer is unchanged. Measured locally on the three demo bills: 1.5-1.9 s per bill warm. Known limit, as with PaddleOCR: the base Latin model cannot output some precomposed Vietnamese letters (for example `ẫ`, `ể`, `ư`), so Vietnamese words with stacked marks are read without some marks (`Ví Mẫu` is read as `Ví Mãu`). Digits, transaction codes, times and upper-case names without marks are read correctly.
+
 ## Revision 2026-11-27b: sandbox account constraints (overrides any conflicting text below)
 
 Confirmed by the organizers' FAQ and by `scripts/aws-role-probe.sh` on 2026-11-27 in account 376642292276, us-east-1:
@@ -24,14 +28,14 @@ Bill_Reader is layer 1 of SoiBill. It turns a pasted bill image into a `BillRead
 The pipeline is a strict, one-directional chain:
 
 ```
-image_key -> S3 get (Upload_Bucket) -> Image_Validator -> OCR_Engine (PaddleOCR) -> Extractor (Nova) -> Verifier -> BillReading
+image_key -> S3 get (Upload_Bucket) -> Image_Validator -> OCR_Engine (the PP-OCRv5 engine) -> Extractor (Nova) -> Verifier -> BillReading
 ```
 
 The design goal is that **only Python code decides whether a value is trustworthy**. Nova's role is restricted to proposing a `(value, line_id)` pair per field; the Verifier independently re-derives each value from the OCR line text before it is allowed into the output. This is what makes `Fabricated_Value_Rate = 0` an enforceable invariant rather than a hope.
 
 Code layout (per `tech.md`):
 
-- `src/soibill/bill_reader/ocr.py` — OCR_Engine (PaddleOCR PP-OCRv5 wrapper)
+- `src/soibill/bill_reader/ocr.py` — OCR_Engine (PP-OCRv5 (RapidOCR, ONNX Runtime) wrapper)
 - `src/soibill/bill_reader/extractor.py` — Extractor (Bedrock Nova call + retry + schema check)
 - `src/soibill/bill_reader/verifier.py` — Verifier (pure functions, no I/O)
 - `src/soibill/utils/image_utils.py` — Image_Validator, resize/downscale
@@ -40,7 +44,7 @@ Code layout (per `tech.md`):
 - `src/soibill/utils/logger.py` — Log_Masker and structured log emission
 - `src/soibill/config.py` — environment variable loading, retry count, `GLOBAL_SEED`
 - `aws/lambda/handler_reader.py` — Reader_Handler (Lambda entry point, orchestration only)
-- `aws/lambda/Dockerfile` — container image with PaddleOCR + ONNX Runtime
+- `aws/lambda/Dockerfile` — container image with the PP-OCRv5 engine + ONNX Runtime
 - `aws/bedrock/prompts.yaml` — Extraction_Prompt template
 - `aws/template.yaml` — SAM: Lambda, Upload_Bucket + lifecycle rule, IAM role, API Gateway route
 
@@ -97,7 +101,7 @@ sequenceDiagram
 
 - **Image_Validator** (`utils/image_utils.py`): format sniffing from content (magic bytes), size check, decode check, downscale to long side 2000px. Pure function of bytes in, `(PreparedImage | ErrorCode)` out. No I/O.
 - **Reader_Handler** (`aws/lambda/handler_reader.py`): orchestration, env var checks, S3 read of `image_key` (the image is uploaded by the browser through the presigned POST of fusion-and-ui; the reader writes nothing to S3), timing collection, log emission, exception containment. Thin — no business logic beyond sequencing and error-status mapping.
-- **OCR_Engine** (`bill_reader/ocr.py`): wraps PaddleOCR, owns `line_id` assignment and ordering, Bbox clipping, the 3-second budget, and global-scope model caching for warm reuse (cold start requirement 3.7).
+- **OCR_Engine** (`bill_reader/ocr.py`): wraps the PP-OCRv5 engine, owns `line_id` assignment and ordering, Bbox clipping, the 3-second budget, and global-scope model caching for warm reuse (cold start requirement 3.7).
 - **Extractor** (`bill_reader/extractor.py`): owns the Bedrock call, prompt loading, response unwrapping (code-fence stripping), schema validation, retry budget (max 2 calls total across schema and timeout/rate-limit errors combined), and `line_id` cross-check against the sent OCR lines (criterion 4.12).
 - **Verifier** (`bill_reader/verifier.py`): pure, no network/model calls. Field-independent (criterion 7.12). Delegates amount/datetime parsing to `Amount_Normalizer` / `Datetime_Normalizer`.
 - **Log_Masker** (`utils/logger.py`): pure string transform, used by the logger wrapper before any log line referencing the four sensitive fields is emitted.
@@ -153,7 +157,7 @@ def _assign_line_ids(raw_boxes) -> list[OcrLine]: ...  # row grouping + top-to-b
 
 `_assign_line_ids` implements the row-grouping rule in criterion 3.2: two detections belong to the same row when the vertical distance between Bbox centers is ≤ 50% of the shorter Bbox height; rows are then ordered top-to-bottom, and detections within a row left-to-right. Boxes that fail the clipped-bounds check (criterion 3.3–3.4) are dropped before `line_id` assignment, so `line_id` stays gap-free.
 
-The 3-second budget is enforced with a worker-thread/`concurrent.futures` timeout around the PaddleOCR call rather than a signal, since Lambda does not guarantee SIGALRM semantics across runtimes.
+The 3-second budget is enforced with a worker-thread/`concurrent.futures` timeout around the the PP-OCRv5 engine call rather than a signal, since Lambda does not guarantee SIGALRM semantics across runtimes.
 
 ### `Extractor` (`bill_reader/extractor.py`)
 
@@ -350,7 +354,7 @@ For all strings `t` of 0 to 500 characters containing an embedded account number
 ### Reflection on property consolidation
 
 - A property for "Verifier processes fields independently" (criterion 7.12) is not stated as a standalone property: it is subsumed by generating full `BillReading`-level inputs with a mix of valid and invalid fields in Property 1's test harness and asserting each field's status only against its own `(value, line_id)` — a dedicated property would duplicate Property 1's generator and assertion shape.
-- A property for "Bbox clipping drops out-of-bounds OCR boxes" (3.3/3.4) is not listed separately; it is covered procedurally in the OCR_Engine unit tests (it depends on PaddleOCR's raw output shape, which is closer to an integration boundary than a pure-function property) rather than with Hypothesis.
+- A property for "Bbox clipping drops out-of-bounds OCR boxes" (3.3/3.4) is not listed separately; it is covered procedurally in the OCR_Engine unit tests (it depends on the PP-OCRv5 engine's raw output shape, which is closer to an integration boundary than a pure-function property) rather than with Hypothesis.
 - Properties 2 and 3 are kept separate rather than merged: idempotence (`normalize(normalize(s)) == normalize(s)`) and the round-trip against a known-good integer rendering (`normalize(format(n)) == str(n)`) exercise different generator strategies (arbitrary Unicode strings vs. structured integer formatting) and catch different bug classes — merging them would weaken coverage of malformed/garbage input, which the round-trip property alone would not generate.
 
 ## Error Handling

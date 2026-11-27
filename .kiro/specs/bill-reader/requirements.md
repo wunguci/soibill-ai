@@ -4,7 +4,7 @@
 
 This spec covers only layer 1 of SoiBill: verified bill reading (Contribution 1). A seller pastes an image of a bank transfer bill. This layer reads the image into structured fields, each with its source OCR line and bbox, for use by the later layers.
 
-Flow: Image → PaddleOCR (PP-OCRv5, accented Latin, Vietnamese, CPU, Lambda container image) → list of lines `[line_id] content` → Amazon Nova on Bedrock extracts JSON → Verifier in Python code → `BillReading` output.
+Flow: Image → PP-OCRv5 OCR (accented Latin, CPU, run by RapidOCR on ONNX Runtime in the Lambda container image) → list of lines `[line_id] content` → Amazon Nova on Bedrock extracts JSON → Verifier in Python code → `BillReading` output.
 
 Boundaries:
 - This layer does not conclude RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED. Every decision belongs to layer 5 (fusion-and-ui). Nova only extracts.
@@ -17,7 +17,7 @@ Boundaries:
 - **Bill_Reader**: Layer 1 of SoiBill, consisting of OCR_Engine, Extractor, Verifier and Reader_Handler.
 - **Reader_Handler**: The Lambda `aws/lambda/handler_reader.py`, the entry point of Bill_Reader.
 - **Image_Validator**: The component that checks and prepares the input image.
-- **OCR_Engine**: The component that runs PaddleOCR PP-OCRv5 (accented Latin, Vietnamese) on CPU.
+- **OCR_Engine**: The component that runs the PP-OCRv5 models (detection mobile, accented-Latin recognition mobile) on CPU through RapidOCR and ONNX Runtime.
 - **OCR_Line**: One line of text returned by OCR_Engine, consisting of `line_id` (an integer starting at 0), `text` and `bbox`.
 - **Bbox**: The bounding box of an OCR_Line, in pixels of the prepared image, in the form `[x_min, y_min, x_max, y_max]`.
 - **Extractor**: The component that calls Amazon Nova on Bedrock and parses the JSON result.
@@ -74,20 +74,20 @@ Boundaries:
 5. IF reading the object from Upload_Bucket fails with a service error or does not complete within 5 seconds, THEN THE Reader_Handler SHALL return the error code `STORAGE_ERROR` within 5 seconds of starting the read and not call OCR_Engine.
 6. WHEN Reader_Handler writes a log entry for an image read, THE Reader_Handler SHALL record only the object key and the success or failure result, not the image content, account numbers or user names.
 
-### Requirement 3: Text recognition with PaddleOCR
+### Requirement 3: Text recognition with the PP-OCRv5 engine
 
 **User Story:** As the SoiBill system, I want a list of text lines with positions from the bill image, so that every extracted value can be traced back to one line and one image region.
 
 #### Acceptance Criteria
 
-1. WHEN Reader_Handler receives a validated image, THE OCR_Engine SHALL run PaddleOCR PP-OCRv5 configured for accented Latin Vietnamese on CPU and return a list of OCR_Line entries, each OCR_Line consisting of `line_id`, `text`, Bbox and a recognition confidence that is a real number in the range 0.0 to 1.0.
+1. WHEN Reader_Handler receives a validated image, THE OCR_Engine SHALL run PP-OCRv5 (RapidOCR, ONNX Runtime) configured for accented Latin Vietnamese on CPU and return a list of OCR_Line entries, each OCR_Line consisting of `line_id`, `text`, Bbox and a recognition confidence that is a real number in the range 0.0 to 1.0.
 2. THE OCR_Engine SHALL assign `line_id` as consecutive integers starting at 0, with no duplicates and no gaps, in order from top to bottom and then from left to right, where two lines belong to the same row when the vertical distance between the two Bbox centers does not exceed 50% of the height of the shorter Bbox.
 3. THE OCR_Engine SHALL return for each OCR_Line a Bbox with `x_min` ≥ 0 and `x_min` < `x_max` ≤ the width of the prepared image, `y_min` ≥ 0 and `y_min` < `y_max` ≤ the height of the prepared image, measured in pixels of the prepared image.
-4. IF PaddleOCR returns a line whose Bbox does not satisfy criterion 3 after clipping to the image boundary, THEN THE OCR_Engine SHALL drop that line from the list and not assign a `line_id` to that line.
-5. THE OCR_Engine SHALL keep Vietnamese diacritics and characters in `text` exactly as PaddleOCR returns them, without stripping diacritics, changing case or normalizing characters.
+4. IF the PP-OCRv5 engine returns a line whose Bbox does not satisfy criterion 3 after clipping to the image boundary, THEN THE OCR_Engine SHALL drop that line from the list and not assign a `line_id` to that line.
+5. THE OCR_Engine SHALL keep Vietnamese diacritics and characters in `text` exactly as the PP-OCRv5 engine returns them, without stripping diacritics, changing case or normalizing characters.
 6. THE OCR_Engine SHALL run in the Lambda container image declared in `aws/lambda/Dockerfile`.
 7. WHEN Lambda starts cold, THE OCR_Engine SHALL load the OCR model once at global process scope, and later invocations in the same execution environment SHALL reuse the loaded model without reloading it.
-8. IF PaddleOCR raises an error or does not finish within 3 seconds for one image, THEN THE OCR_Engine SHALL stop processing that image and report an OCR error to Bill_Reader, and THE Bill_Reader SHALL skip the Nova call and return a BillReading in which all nine Verified_Field entries are UNREADABLE with `reader_status` = `OCR_FAILED`.
+8. IF the PP-OCRv5 engine raises an error or does not finish within 3 seconds for one image, THEN THE OCR_Engine SHALL stop processing that image and report an OCR error to Bill_Reader, and THE Bill_Reader SHALL skip the Nova call and return a BillReading in which all nine Verified_Field entries are UNREADABLE with `reader_status` = `OCR_FAILED`.
 9. IF OCR_Engine returns an empty list of OCR_Line entries, THEN THE Bill_Reader SHALL skip the Nova call and return a BillReading in which all nine Verified_Field entries are UNREADABLE with `reader_status` = `OCR_EMPTY`.
 
 ### Requirement 4: Field extraction with Nova

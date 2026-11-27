@@ -107,7 +107,7 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - _Requirements: 3.2, 3.3, 3.4_
 
   - [x] 5.2 Implement OCR_Engine
-    - In `src/soibill/bill_reader/ocr.py`: module-global lazy PaddleOCR PP-OCRv5 (accented Latin, Vietnamese, CPU) model loaded once per execution environment
+    - In `src/soibill/bill_reader/ocr.py`: module-global lazy PP-OCRv5 (RapidOCR, ONNX Runtime) (accented Latin, Vietnamese, CPU) model loaded once per execution environment
     - `recognize` with a 3-second budget via a worker thread and `concurrent.futures` timeout; returns `OcrLine` list or `OcrError`
     - Drop invalid boxes before assigning gap-free `line_id` starting at 0; keep `text` exactly as returned; confidence in 0.0 to 1.0
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 3.8, 3.9_
@@ -146,7 +146,7 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - _Requirements: 1.1, 1.8, 1.9, 2.1, 2.3, 2.4, 2.5, 2.6, 3.8, 3.9, 5.2, 5.5, 5.6, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.10, 9.3, 9.4, 10.10, 11.2, 11.4_
 
   - [x] 8.2 Write Lambda container image and SAM template
-    - `aws/lambda/Dockerfile`: container image with PaddleOCR and ONNX Runtime for `handler_reader.handler`
+    - `aws/lambda/Dockerfile`: container image with the PP-OCRv5 engine and ONNX Runtime for `handler_reader.handler`
     - `aws/template.yaml`: reader Lambda with declared memory and timeout of at most 15 seconds, invoked only by the Orchestrator (no HTTP API route), Upload_Bucket with a 7-day lifecycle expiration rule, environment variables from parameters (`AWS_REGION` = `us-east-1`, `BEDROCK_READER_MODEL_ID` = `us.amazon.nova-lite-v1:0`), and an IAM role limited to `bedrock:InvokeModel` on that inference profile and the foundation-model ARNs it routes to, `s3:GetObject` on `uploads/*`, and writing logs; the role is replaced by `ExecutionRoleArn` when that parameter is set
     - _Requirements: 2.2, 2.3, 3.6, 10.9, 11.5_
 

@@ -1,7 +1,7 @@
 # Phụ thuộc của Lambda đọc bill (Bill_Reader). Dùng cho aws/lambda/Dockerfile.
-# PaddleOCR 3.x + Paddle CPU cho PP-OCRv5 (latin). Ghim phiên bản phụ để dựng lại được.
-paddlepaddle>=3.0,<3.3
-paddleocr>=3.0,<4
+# OCR: model PP-OCRv5 (det mobile + rec latin mobile) chạy bằng RapidOCR trên ONNX Runtime,
+# không cần PaddlePaddle (image Paddle khoảng 3 GB, build trong CloudShell bị hết đĩa ngày 2026-11-27).
+rapidocr>=3.10,<4
 onnxruntime>=1.18,<2
 numpy>=1.26,<3
 pillow>=10.3
