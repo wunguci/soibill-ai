@@ -67,14 +67,16 @@ aws cloudformation describe-stacks --stack-name soibill --query "Stacks[0].Outpu
 
 Python của CloudShell có thể cũ hơn 3.10, trong khi code cần 3.12. Vì vậy chạy loader trong container Lambda Python 3.12, dùng credential tạm thời của phiên CloudShell. Credential này chỉ nằm trong biến môi trường và hết hạn theo phiên, không lưu ra file.
 
+Chạy trong dấu ngoặc `( ... )` để credential tạm chỉ tồn tại trong subshell. Nếu `eval` chạy thẳng trong shell, credential đó sẽ hết hạn sau ít phút nhưng vẫn được dùng trước credential tự làm mới của CloudShell, và các lệnh `aws`/`sam` sau đó báo `refreshed credentials are still expired`. Khi gặp lỗi này, chạy `unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_CREDENTIAL_EXPIRATION`.
+
 ```bash
 cd ~/soibill-ai
-eval "$(aws configure export-credentials --format env)"
-docker run --rm -v "$PWD":/w -w /w \
-  -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN \
-  -e AWS_REGION=us-east-1 -e LEDGER_TABLE=soibill-ledger -e PYTHONPATH=src \
-  --entrypoint python public.ecr.aws/lambda/python:3.12 \
-  -m soibill.ledger.loader --file data/soibill-vn/ledger-mock/ledger.json
+( eval "$(aws configure export-credentials --format env)"
+  docker run --rm -v "$PWD":/w -w /w \
+    -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN \
+    -e AWS_REGION=us-east-1 -e LEDGER_TABLE=soibill-ledger -e PYTHONPATH=src \
+    --entrypoint python public.ecr.aws/lambda/python:3.12 \
+    -m soibill.ledger.loader --file data/soibill-vn/ledger-mock/ledger.json )
 ```
 
 Kết quả mong đợi: `total=1152 valid=1152 rejected=0`. Các mục trong sổ tự hết hạn sau 7 ngày, nên phải nạp lại trước buổi demo nếu đã quá hạn.
