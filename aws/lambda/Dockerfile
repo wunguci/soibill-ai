@@ -17,7 +17,9 @@ COPY . /tmp/ctx
 
 # Cài thư viện (RapidOCR + ONNX Runtime cho OCR PP-OCRv5, pyyaml cho prompt và Brand_Template),
 # đặt mã vào LAMBDA_TASK_ROOT, rồi tải sẵn model OCR (khoảng 13 MB) bằng đúng cấu hình của ocr.py.
-# Lúc chạy Lambda chỉ cho ghi /tmp, nên model phải có sẵn trong image.
+# Lúc chạy Lambda chỉ cho ghi /tmp, nên model phải có sẵn trong image. RapidOCR chỉ nạp model nhận dạng
+# khi phát hiện được dòng chữ, nên bước kiểm tra chạy OCR trên ảnh CÓ chữ (ocr.warm_up) và dừng build nếu
+# thiếu file model nào (ocr.model_files_present).
 RUN pip install --no-cache-dir -r /tmp/ctx/aws/lambda/requirements-reader.txt \
     && mkdir -p ${LAMBDA_TASK_ROOT}/aws/bedrock \
     && cp -r /tmp/ctx/src/soibill ${LAMBDA_TASK_ROOT}/soibill \
@@ -25,6 +27,6 @@ RUN pip install --no-cache-dir -r /tmp/ctx/aws/lambda/requirements-reader.txt \
     && cp /tmp/ctx/aws/lambda/handler_reader.py /tmp/ctx/aws/lambda/handler_ledger.py /tmp/ctx/aws/lambda/handler_consistency.py ${LAMBDA_TASK_ROOT}/ \
     && rm -rf /tmp/ctx /root/.cache \
     && cd ${LAMBDA_TASK_ROOT} \
-    && python -c "import numpy as np; from soibill.bill_reader.ocr import _RapidOcrAdapter; _RapidOcrAdapter().predict(np.full((64, 256, 3), 255, np.uint8)); import handler_ledger, handler_consistency; print('image ok')"
+    && python -c "from soibill.bill_reader import ocr; texts = ocr.warm_up(); missing = ocr.model_files_present(); assert texts and not missing, (texts, missing); import handler_ledger, handler_consistency; print('image ok', texts)"
 
 # Không chứa khóa hay bí mật: cấu hình đến từ biến môi trường do template.yaml đặt.

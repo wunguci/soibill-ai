@@ -106,7 +106,8 @@ def _warm_ocr() -> None:
     try:
         ocr.warm_up()
     except Exception as exc:  # noqa: BLE001 - lazy load on first request instead
-        log.warning("ocr_warmup_failed", extra={"error_type": type(exc).__name__})
+        detail = str(exc)[:200] if isinstance(exc, OSError) else None  # a path, never OCR text
+        log.warning("ocr_warmup_failed", extra={"error_type": type(exc).__name__, "error_detail": detail})
 
 
 _warm_ocr()

@@ -116,16 +116,38 @@ def get_model() -> Any:
     return _MODEL
 
 
-def warm_up() -> None:
-    """Load the model and run one small inference with text, so ONNX Runtime finishes its
-    first-run initialization during Lambda init instead of inside the first request's budget."""
-    import numpy as np
-    from PIL import Image, ImageDraw
+REQUIRED_MODEL_FILES = ("ch_PP-OCRv5_det_mobile.onnx", "latin_PP-OCRv5_rec_mobile.onnx")
 
-    img = Image.new("RGB", (480, 96), "white")
-    ImageDraw.Draw(img).text((12, 30), "SOIBILL 1.250.000 VM26112986870", fill="black")
+
+def warm_up() -> list[str]:
+    """Load the model and run one inference on an image with text, returning the texts read.
+
+    RapidOCR loads the recognition model only when detection finds a line, so the image must
+    contain text. The Dockerfile calls this at build time (to download both models into the image)
+    and the handler calls it at Lambda init (so ONNX Runtime's first run is not inside a request).
+    """
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+
+    img = Image.new("RGB", (900, 120), "white")
+    try:
+        font = ImageFont.load_default(size=32)
+    except TypeError:  # Pillow < 10.1 has no sized default font
+        font = ImageFont.load_default()
+    ImageDraw.Draw(img).text((20, 35), "SOIBILL 1.250.000 VM26112986870", fill="black", font=font)
     rgb = np.asarray(img)
-    get_model().predict(np.ascontiguousarray(rgb[:, :, ::-1]))
+    res = get_model().predict(np.ascontiguousarray(rgb[:, :, ::-1]))
+    return [str(t) for r in res for t in r.get("rec_texts", [])]
+
+
+def model_files_present() -> list[str]:
+    """Names of the required RapidOCR model files that are missing from the installed package."""
+    from pathlib import Path
+
+    import rapidocr
+
+    models = Path(rapidocr.__file__).parent / "models"
+    return [n for n in REQUIRED_MODEL_FILES if not (models / n).is_file()]
 
 
 def _poly_to_bbox(poly: Any) -> Bbox | None:
@@ -236,6 +258,9 @@ def recognize(
         except FutureTimeout:
             logger.warning("ocr timeout after %.1fs", timeout_s)
             return OcrError.OCR_TIMEOUT
+        except OSError as exc:  # file-system errors carry only a path, never OCR text
+            logger.warning("ocr runtime error: %s: %s", type(exc).__name__, str(exc)[:200])
+            return OcrError.OCR_RUNTIME_ERROR
         except Exception as exc:  # noqa: BLE001 - containment, no OCR text logged
             logger.warning("ocr runtime error: %s", type(exc).__name__)
             return OcrError.OCR_RUNTIME_ERROR
