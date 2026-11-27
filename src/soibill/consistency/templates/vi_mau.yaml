@@ -1,0 +1,78 @@
+# Brand_Template: vi_mau. Sinh bởi scripts/build-brand-templates.py
+# GLOBAL_SEED: 42. Ngày sinh: 2026-11-27. Nguồn giá trị: 280 bill genuine train.
+# Tọa độ chuẩn hóa 0..1. Tỉ lệ cỡ chữ là xấp xỉ từ bbox trường, không phải
+# số đo dòng OCR. Chỉ thương hiệu giả lập; không có logo hay ảnh nhúng.
+brand: vi_mau
+txn_id_pattern: ^VM\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{5}$
+txn_id_prefix: VM
+txn_id_date_encoding: yymmdd
+status_text_phrases:
+- Chuyển tiền thành công
+amount_thousands_sep: .
+amount_currency_suffix: đ
+anchors:
+  app_name:
+  - 0.1984
+  - 0.1293
+  - 0.3377
+  - 0.1551
+  status_text:
+  - 0.2544
+  - 0.1833
+  - 0.7455
+  - 0.2092
+  amount_vnd:
+  - 0.2849
+  - 0.2162
+  - 0.7151
+  - 0.2682
+  receiver_name:
+  - 0.5723
+  - 0.2999
+  - 0.9168
+  - 0.3222
+  receiver_account_last4:
+  - 0.7541
+  - 0.3469
+  - 0.9168
+  - 0.3693
+  sender_name:
+  - 0.6532
+  - 0.3939
+  - 0.9168
+  - 0.4163
+  datetime:
+  - 0.6196
+  - 0.441
+  - 0.9168
+  - 0.4637
+  txn_id:
+  - 0.6322
+  - 0.4898
+  - 0.9168
+  - 0.5133
+  message:
+  - 0.6572
+  - 0.5389
+  - 0.9168
+  - 0.5618
+zones:
+- - 0.0
+  - 0.0
+  - 1.0
+  - 0.046
+- - 0.0
+  - 0.0854
+  - 1.0
+  - 0.8488
+footer_top: 0.7318
+footer_line_patterns:
+- (?i)^\s*Giao\s+dịch\s+đã\s+được\s+Ví\s+Mẫu\s+xử\s+lý\s*[.]?\s*$
+- (?i)^\s*Mọi\s+thắc\s+mắc\s+vui\s+lòng\s+liên\s+hệ\s+trong\s+ứng\s+dụng\s+Ví\s+Mẫu\s*[.]?\s*$
+font_expected_ratio:
+  amount_vnd: 2.3253
+  status_text: 1.1579
+  receiver_name: 1.0
+  datetime: 1.0
+  txn_id: 1.0
+font_tolerance: 0.1

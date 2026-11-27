@@ -1,0 +1,268 @@
+{
+ "vi_mau": {
+  "name": "Ví Mẫu",
+  "badge": "VM",
+  "txn_regex": "^VM\\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])\\d{5}$",
+  "txn_format": "VM + yyMMdd + 5 chữ số",
+  "txn_date": "yymmdd at positions 2-7",
+  "amount_style": {
+   "thousands_separator": ".",
+   "suffix": "đ"
+  },
+  "datetime_format": "HH:mm dd/MM/yyyy",
+  "status_text": [
+   "Chuyển tiền thành công"
+  ],
+  "footer_lines": [
+   "Giao dịch đã được Ví Mẫu xử lý",
+   "Mọi thắc mắc vui lòng liên hệ trong ứng dụng Ví Mẫu"
+  ],
+  "amount_font_px": 34,
+  "anchors_normalized": {
+   "status_bar_time": [
+    0.0458,
+    0.0071,
+    0.1309,
+    0.0282
+   ],
+   "app_name": [
+    0.1985,
+    0.1293,
+    0.3377,
+    0.1551
+   ],
+   "status_text": [
+    0.2564,
+    0.1833,
+    0.7436,
+    0.2092
+   ],
+   "amount_vnd": [
+    0.2931,
+    0.2162,
+    0.7068,
+    0.2681
+   ],
+   "receiver_name": [
+    0.5724,
+    0.2999,
+    0.9135,
+    0.3222
+   ],
+   "receiver_account_last4": [
+    0.7543,
+    0.3469,
+    0.9135,
+    0.3692
+   ],
+   "sender_name": [
+    0.6516,
+    0.3939,
+    0.9135,
+    0.4162
+   ],
+   "datetime": [
+    0.6198,
+    0.4409,
+    0.9135,
+    0.4632
+   ],
+   "txn_id": [
+    0.6324,
+    0.4879,
+    0.9135,
+    0.5102
+   ],
+   "message": [
+    0.6582,
+    0.5349,
+    0.9135,
+    0.5572
+   ],
+   "footer": [
+    0.056,
+    0.5948,
+    0.944,
+    0.6399
+   ]
+  },
+  "footer_top": 0.5432
+ },
+ "ngan_hang_sen": {
+  "name": "Ngân hàng Sen",
+  "badge": "NS",
+  "txn_regex": "^FT\\d{2}(00[1-9]|0[1-9]\\d|[12]\\d{2}|3[0-5]\\d|36[0-6])\\d{6}$",
+  "txn_format": "FT + yy + ngày trong năm (3 chữ số) + 6 chữ số",
+  "txn_date": "yy at 2-3, day of year at 4-6",
+  "amount_style": {
+   "thousands_separator": ".",
+   "suffix": "VND"
+  },
+  "datetime_format": "dd/MM/yyyy HH:mm:ss",
+  "status_text": [
+   "Giao dịch thành công"
+  ],
+  "footer_lines": [
+   "Cảm ơn quý khách đã sử dụng dịch vụ của Ngân hàng Sen"
+  ],
+  "amount_font_px": 30,
+  "anchors_normalized": {
+   "status_bar_time": [
+    0.0458,
+    0.0071,
+    0.1309,
+    0.0282
+   ],
+   "app_name": [
+    0.1527,
+    0.0523,
+    0.4804,
+    0.0793
+   ],
+   "status_text": [
+    0.2847,
+    0.1998,
+    0.7152,
+    0.2256
+   ],
+   "amount_vnd": [
+    0.2571,
+    0.2327,
+    0.7429,
+    0.2785
+   ],
+   "receiver_name": [
+    0.5986,
+    0.3067,
+    0.9237,
+    0.3278
+   ],
+   "receiver_account_last4": [
+    0.7702,
+    0.3502,
+    0.9237,
+    0.3713
+   ],
+   "sender_name": [
+    0.643,
+    0.3937,
+    0.9237,
+    0.4148
+   ],
+   "datetime": [
+    0.5912,
+    0.4371,
+    0.9237,
+    0.4583
+   ],
+   "txn_id": [
+    0.6684,
+    0.4806,
+    0.9237,
+    0.5018
+   ],
+   "message": [
+    0.6334,
+    0.5241,
+    0.9237,
+    0.5452
+   ],
+   "footer": [
+    0.0611,
+    0.6075,
+    0.9389,
+    0.6301
+   ]
+  },
+  "footer_top": 0.5354
+ },
+ "ngan_hang_lua": {
+  "name": "Ngân hàng Lúa",
+  "badge": "NL",
+  "txn_regex": "^NL\\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])[A-HJ-NP-Z]{2}\\d{4}$",
+  "txn_format": "NL + yyMMdd + 2 chữ in hoa (không có I, O) + 4 chữ số",
+  "txn_date": "yymmdd at positions 2-7",
+  "amount_style": {
+   "thousands_separator": ",",
+   "suffix": "VND"
+  },
+  "datetime_format": "dd-MM-yyyy HH:mm",
+  "status_text": [
+   "Chuyển khoản thành công"
+  ],
+  "footer_lines": [
+   "Biên lai điện tử của Ngân hàng Lúa",
+   "Biên lai chỉ có giá trị khi giao dịch có trong sao kê"
+  ],
+  "amount_font_px": 28,
+  "anchors_normalized": {
+   "status_bar_time": [
+    0.0462,
+    0.0071,
+    0.1319,
+    0.0284
+   ],
+   "app_name": [
+    0.1692,
+    0.0569,
+    0.5202,
+    0.0853
+   ],
+   "status_text": [
+    0.1077,
+    0.1315,
+    0.613,
+    0.1552
+   ],
+   "amount_vnd": [
+    0.0513,
+    0.1967,
+    0.5342,
+    0.2398
+   ],
+   "receiver_name": [
+    0.6062,
+    0.2718,
+    0.9487,
+    0.2943
+   ],
+   "receiver_account_last4": [
+    0.7883,
+    0.3192,
+    0.9487,
+    0.3417
+   ],
+   "sender_name": [
+    0.6641,
+    0.3666,
+    0.9487,
+    0.3891
+   ],
+   "datetime": [
+    0.6593,
+    0.414,
+    0.9487,
+    0.4365
+   ],
+   "txn_id": [
+    0.6475,
+    0.4614,
+    0.9487,
+    0.4839
+   ],
+   "message": [
+    0.6856,
+    0.5088,
+    0.9487,
+    0.5313
+   ],
+   "footer": [
+    0.0513,
+    0.5668,
+    0.9487,
+    0.6258
+   ]
+  },
+  "footer_top": 0.5128
+ }
+}

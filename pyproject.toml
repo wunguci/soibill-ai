@@ -3,7 +3,7 @@ name = "soibill"
 version = "0.1.0"
 description = "Soi bill chuyển khoản giả bằng AI: đối soát trước, pháp y sau"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["pyyaml>=6,<7"]
 
 [project.optional-dependencies]
 dev = ["pytest", "hypothesis", "ruff"]
@@ -17,3 +17,4 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]

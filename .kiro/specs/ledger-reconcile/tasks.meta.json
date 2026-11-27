@@ -1,0 +1,452 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create package layout, configuration and core data models": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766855478
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766868707
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767008467
+      }
+    ],
+    "1.2 Implement result builders and JSON serialization": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766855617
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767016857
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767285387
+      }
+    ],
+    "2.1 Implement normalizers and name compatibility": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766855735
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767014249
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767285728
+      }
+    ],
+    "2.6 Implement field comparisons": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766855812
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767293708
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767876089
+      }
+    ],
+    "2.7 Implement candidate selection and decide_status": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766855877
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767882403
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795768292483
+      }
+    ],
+    "3.1 Implement DynamoDB access with retry and budget": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766855957
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767015246
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767286473
+      }
+    ],
+    "4.1 Implement the ledger loader": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766856047
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767016309
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767286776
+      }
+    ],
+    "4.3 Implement the mock-ledger builder": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766856127
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767293170
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767876419
+      }
+    ],
+    "5.1 Implement Ledger_Handler": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766856210
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795768298231
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795768888918
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766856282
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795768895535
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795769449191
+      }
+    ],
+    "7.1 Implement Validators": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766856372
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795769456841
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795769684474
+      }
+    ],
+    "7.2 Create the three Brand_Template files": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766856450
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795769691219
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795770093130
+      }
+    ],
+    "7.3 Implement Brand_Detector and Rule_Engine": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766856536
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795770099363
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795770728461
+      }
+    ],
+    "7.4 Implement Consistency_Handler": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766856703
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795770734975
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795770864590
+      }
+    ],
+    "8.1 Extend the SAM template": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766856791
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795770870525
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771082041
+      }
+    ],
+    "9. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766856880
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771087973
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771185396
+      }
+    ],
+    "10.1 Implement Baseline_TxnId_Only": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766856960
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771193981
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771408324
+      }
+    ],
+    "10.2 Implement ledger metrics and reporting": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766857029
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771440630
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795772059308
+      }
+    ],
+    "10.3 Implement consistency metrics": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766857112
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771192551
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771409195
+      }
+    ],
+    "10.4 Implement split discipline and dataset recording": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766857187
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771191439
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771410710
+      }
+    ],
+    "10.5 Implement threshold locking and negative-result recording": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766857254
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771441266
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795772059751
+      }
+    ],
+    "10.6 Implement latency and cost report": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766857321
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771194388
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771411038
+      }
+    ],
+    "11. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795766857404
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795772068341
+      },
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795772232886
+      }
+    ],
+    "1. Set up foundations": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767285512
+      }
+    ],
+    "3. Implement Ledger_Client": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767286533
+      }
+    ],
+    "4. Implement ledger loader and mock ledger": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795767876560
+      }
+    ],
+    "2. Implement the Matcher": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795768292639
+      }
+    ],
+    "5. Implement Ledger_Handler": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795768888998
+      }
+    ],
+    "7. Implement Consistency_Checker": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795770864672
+      }
+    ],
+    "8. Declare infrastructure": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795771082264
+      }
+    ],
+    "10. Implement evaluation harness": [
+      {
+        "executionId": "c4e57492-2535-4e55-8181-1f983824628d",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795772059840
+      }
+    ]
+  }
+}

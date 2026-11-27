@@ -1,1 +1,143 @@
-{}
+{
+  "ledger_reconcile": {
+    "validation_lock": {
+      "input_source": "ground_truth_fields",
+      "note": "Calibrated on ground-truth field values from labels.csv, not on Bill_Reader output. Re-run once real Bill_Reader outputs exist.",
+      "locked_on": "validation",
+      "val_split_file": "data/splits/val.txt",
+      "global_seed": 42,
+      "lock_date": "2026-11-27",
+      "request_time_rule": "bill datetime + 120 s",
+      "group_sizes": {
+        "Group_Genuine": 112
+      },
+      "choice_rule": "Spec default if it reaches the target; else the smallest value that reaches it; else the lowest rate, ties to the smallest value.",
+      "values": {
+        "LEDGER_TXN_TIME_TOLERANCE_S": 300,
+        "LEDGER_FUZZY_WINDOW_S": 1800,
+        "LAYOUT_DISTANCE_LIMIT": 0.105
+      },
+      "false_alarm_target_percent": 1.0,
+      "time_tolerance": {
+        "value": 300,
+        "target_reached": true,
+        "rule": "spec_default_reaches_target",
+        "candidates": {
+          "60": {
+            "false_alarms": 0,
+            "size": 112,
+            "rate_percent": 0.0
+          },
+          "120": {
+            "false_alarms": 0,
+            "size": 112,
+            "rate_percent": 0.0
+          },
+          "300": {
+            "false_alarms": 0,
+            "size": 112,
+            "rate_percent": 0.0
+          },
+          "600": {
+            "false_alarms": 0,
+            "size": 112,
+            "rate_percent": 0.0
+          },
+          "900": {
+            "false_alarms": 0,
+            "size": 112,
+            "rate_percent": 0.0
+          }
+        },
+        "chosen_rate_percent": 0.0
+      },
+      "fuzzy_window": {
+        "value": 1800,
+        "target_reached": true,
+        "rule": "spec_default_reaches_target",
+        "candidates": {
+          "600": {
+            "false_alarms": 0,
+            "size": 112,
+            "rate_percent": 0.0
+          },
+          "1200": {
+            "false_alarms": 0,
+            "size": 112,
+            "rate_percent": 0.0
+          },
+          "1800": {
+            "false_alarms": 0,
+            "size": 112,
+            "rate_percent": 0.0
+          },
+          "3600": {
+            "false_alarms": 0,
+            "size": 112,
+            "rate_percent": 0.0
+          }
+        },
+        "chosen_rate_percent": 0.0
+      },
+      "false_alarm_at_locked_values": {
+        "false_alarms": 0,
+        "size": 112,
+        "rate_percent": 0.0
+      },
+      "layout_distance_limit": {
+        "value": 0.105,
+        "k": 1,
+        "distances_n": 112,
+        "violations": 0,
+        "violation_percent": 0.0
+      },
+      "genuine_rule_violations_at_locked_limit": {
+        "brand_known": {
+          "violations": 0,
+          "percent": 0.0
+        },
+        "txn_id_format": {
+          "violations": 0,
+          "percent": 0.0
+        },
+        "txn_id_date_matches_datetime": {
+          "violations": 0,
+          "percent": 0.0
+        },
+        "status_text_expected": {
+          "violations": 0,
+          "percent": 0.0
+        },
+        "status_bar_time_after_txn_time": {
+          "violations": 0,
+          "percent": 0.0
+        },
+        "amount_format": {
+          "violations": 0,
+          "percent": 0.0
+        },
+        "datetime_plausible": {
+          "violations": 0,
+          "percent": 0.0
+        },
+        "receiver_consistency": {
+          "violations": 0,
+          "percent": 0.0
+        },
+        "layout_distance_within_limit": {
+          "violations": 0,
+          "percent": 0.0
+        },
+        "footer_odd_lines": {
+          "violations": 0,
+          "percent": 0.0
+        },
+        "font_anomaly": {
+          "violations": 0,
+          "percent": 0.0
+        }
+      },
+      "negative_results": []
+    }
+  }
+}

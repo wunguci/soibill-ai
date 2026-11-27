@@ -1,0 +1,77 @@
+# Brand_Template: ngan_hang_sen. Sinh bởi scripts/build-brand-templates.py
+# GLOBAL_SEED: 42. Ngày sinh: 2026-11-27. Nguồn giá trị: 245 bill genuine train.
+# Tọa độ chuẩn hóa 0..1. Tỉ lệ cỡ chữ là xấp xỉ từ bbox trường, không phải
+# số đo dòng OCR. Chỉ thương hiệu giả lập; không có logo hay ảnh nhúng.
+brand: ngan_hang_sen
+txn_id_pattern: ^FT\d{2}(00[1-9]|0[1-9]\d|[12]\d{2}|3[0-5]\d|36[0-6])\d{6}$
+txn_id_prefix: FT
+txn_id_date_encoding: yy_doy
+status_text_phrases:
+- Giao dịch thành công
+amount_thousands_sep: .
+amount_currency_suffix: VND
+anchors:
+  app_name:
+  - 0.1526
+  - 0.0497
+  - 0.4829
+  - 0.0793
+  status_text:
+  - 0.2831
+  - 0.1998
+  - 0.7169
+  - 0.2257
+  amount_vnd:
+  - 0.2502
+  - 0.2327
+  - 0.7455
+  - 0.2786
+  receiver_name:
+  - 0.5979
+  - 0.3068
+  - 0.9267
+  - 0.3279
+  receiver_account_last4:
+  - 0.77
+  - 0.3502
+  - 0.9267
+  - 0.3714
+  sender_name:
+  - 0.6431
+  - 0.3937
+  - 0.9267
+  - 0.4149
+  datetime:
+  - 0.591
+  - 0.4372
+  - 0.9267
+  - 0.4584
+  txn_id:
+  - 0.6682
+  - 0.4815
+  - 0.9267
+  - 0.5035
+  message:
+  - 0.6306
+  - 0.5268
+  - 0.9267
+  - 0.5488
+zones:
+- - 0.0
+  - 0.0
+  - 1.0
+  - 0.1126
+- - 0.0
+  - 0.1545
+  - 1.0
+  - 0.8639
+footer_top: 0.7247
+footer_line_patterns:
+- (?i)^\s*Cảm\s+ơn\s+quý\s+khách\s+đã\s+sử\s+dụng\s+dịch\s+vụ\s+của\s+Ngân\s+hàng\s+Sen\s*[.]?\s*$
+font_expected_ratio:
+  amount_vnd: 2.1662
+  status_text: 1.2222
+  receiver_name: 1.0
+  datetime: 1.0
+  txn_id: 1.0
+font_tolerance: 0.1

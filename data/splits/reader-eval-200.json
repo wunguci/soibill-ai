@@ -1,0 +1,3608 @@
+{
+ "source": "data/soibill-vn/generated/subsets.json:reader_eval_200",
+ "global_seed": 42,
+ "created": "2026-11-26",
+ "split": "test",
+ "bills": [
+  {
+   "id": "vn_00021",
+   "image": "data/soibill-vn/generated/images/vn_00021.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "4040000",
+    "datetime": "2026-11-22T09:33:00+07:00",
+    "sender_name": "DO THI YEN",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "VM26112266255",
+    "message": "TT don 9483"
+   }
+  },
+  {
+   "id": "vn_00026",
+   "image": "data/soibill-vn/generated/images/vn_00026.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "331000",
+    "datetime": "2026-11-22T14:29:00+07:00",
+    "sender_name": "HOANG NGOC HAI",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "VM26112204222",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00037",
+   "image": "data/soibill-vn/generated/images/vn_00037.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "22000",
+    "datetime": "2026-11-28T07:01:00+07:00",
+    "sender_name": "VO GIA H.",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "VM26112823496",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00047",
+   "image": "data/soibill-vn/generated/images/vn_00047.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "218000",
+    "datetime": "2026-11-30T13:29:00+07:00",
+    "sender_name": "HOANG NGOC AN",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "VM26113049792",
+    "message": "HOANG NGOC A. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_00128",
+   "image": "data/soibill-vn/generated/images/vn_00128.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "71000",
+    "datetime": "2026-11-22T14:44:00+07:00",
+    "sender_name": "DO NGOC G.",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "VM26112221891",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00130",
+   "image": "data/soibill-vn/generated/images/vn_00130.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "81000",
+    "datetime": "2026-11-20T10:23:00+07:00",
+    "sender_name": "TRAN QUOC VY",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "VM26112077846",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_00139",
+   "image": "data/soibill-vn/generated/images/vn_00139.png",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "622000",
+    "datetime": "2026-11-18T20:42:00+07:00",
+    "sender_name": "VU HOANG KHOA",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "VM26111873183",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00155",
+   "image": "data/soibill-vn/generated/images/vn_00155.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "648000",
+    "datetime": "2026-11-17T12:26:00+07:00",
+    "sender_name": "HO THI K.",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "VM26111743393",
+    "message": "HO THI K. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_00165",
+   "image": "data/soibill-vn/generated/images/vn_00165.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "1700000",
+    "datetime": "2026-11-18T16:39:00+07:00",
+    "sender_name": "PHAN THANH M.",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "VM26111890892",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00172",
+   "image": "data/soibill-vn/generated/images/vn_00172.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "242000",
+    "datetime": "2026-11-26T09:33:00+07:00",
+    "sender_name": "HO DUC N.",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "VM26112663191",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00173",
+   "image": "data/soibill-vn/generated/images/vn_00173.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "368000",
+    "datetime": "2026-11-17T15:13:00+07:00",
+    "sender_name": "HUYNH MINH KHOA",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "VM26111754344",
+    "message": "HUYNH MINH K. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_00210",
+   "image": "data/soibill-vn/generated/images/vn_00210.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "71000",
+    "datetime": "2026-11-27T07:07:00+07:00",
+    "sender_name": "VU QUOC TRANG",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "VM26112704392",
+    "message": "TT don 7650"
+   }
+  },
+  {
+   "id": "vn_00227",
+   "image": "data/soibill-vn/generated/images/vn_00227.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "250000",
+    "datetime": "2026-11-25T18:56:00+07:00",
+    "sender_name": "NGO QUOC YEN",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "VM26112578944",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_00292",
+   "image": "data/soibill-vn/generated/images/vn_00292.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "54000",
+    "datetime": "2026-11-16T19:17:00+07:00",
+    "sender_name": "BUI QUOC P.",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "VM26111664314",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00305",
+   "image": "data/soibill-vn/generated/images/vn_00305.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "7490000",
+    "datetime": "2026-11-25T20:12:00+07:00",
+    "sender_name": "BUI DUC T.",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "VM26112596698",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00317",
+   "image": "data/soibill-vn/generated/images/vn_00317.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "23000",
+    "datetime": "2026-11-17T07:55:00+07:00",
+    "sender_name": "VU HUU NAM",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "VM26111785951",
+    "message": "VU HUU N. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_00331",
+   "image": "data/soibill-vn/generated/images/vn_00331.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "4770000",
+    "datetime": "2026-11-23T18:06:00+07:00",
+    "sender_name": "DO HUU G.",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "VM26112363556",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00380",
+   "image": "data/soibill-vn/generated/images/vn_00380.png",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "4290000",
+    "datetime": "2026-11-20T20:40:00+07:00",
+    "sender_name": "LE VAN N.",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "VM26112084883",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_00384",
+   "image": "data/soibill-vn/generated/images/vn_00384.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "192000",
+    "datetime": "2026-11-21T12:05:00+07:00",
+    "sender_name": "VO HUU S.",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "VM26112151764",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00389",
+   "image": "data/soibill-vn/generated/images/vn_00389.jpg",
+   "brand": "vi_mau",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "500000",
+    "datetime": "2026-11-30T14:45:00+07:00",
+    "sender_name": "NGUYEN QUOC P.",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "VM26113084974",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00400",
+   "image": "data/soibill-vn/generated/images/vn_00400.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "384000",
+    "datetime": "2026-11-29T18:56:51+07:00",
+    "sender_name": "HO ANH HAI",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "FT26333563539",
+    "message": "HO ANH H. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_00413",
+   "image": "data/soibill-vn/generated/images/vn_00413.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "66000",
+    "datetime": "2026-11-23T13:15:53+07:00",
+    "sender_name": "DUONG THI TRUNG",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "FT26327421315",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00439",
+   "image": "data/soibill-vn/generated/images/vn_00439.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "439000",
+    "datetime": "2026-11-22T22:47:49+07:00",
+    "sender_name": "BUI ANH THAO",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "FT26326193194",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_00493",
+   "image": "data/soibill-vn/generated/images/vn_00493.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "10020000",
+    "datetime": "2026-11-18T19:18:38+07:00",
+    "sender_name": "PHAN XUAN GIANG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "FT26322822987",
+    "message": "thanh toan hoa don 620"
+   }
+  },
+  {
+   "id": "vn_00502",
+   "image": "data/soibill-vn/generated/images/vn_00502.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "145000",
+    "datetime": "2026-11-15T19:21:27+07:00",
+    "sender_name": "LY THANH TRANG",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "FT26319553485",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00516",
+   "image": "data/soibill-vn/generated/images/vn_00516.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "103000",
+    "datetime": "2026-11-18T10:43:35+07:00",
+    "sender_name": "NGO THI HUNG",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "FT26322953412",
+    "message": "NGO THI H. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_00520",
+   "image": "data/soibill-vn/generated/images/vn_00520.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "12670000",
+    "datetime": "2026-11-28T21:11:28+07:00",
+    "sender_name": "DO ANH LONG",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "FT26332998890",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00524",
+   "image": "data/soibill-vn/generated/images/vn_00524.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "227000",
+    "datetime": "2026-11-26T08:27:31+07:00",
+    "sender_name": "HO MINH KHOA",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "FT26330712049",
+    "message": "TT don 8932"
+   }
+  },
+  {
+   "id": "vn_00527",
+   "image": "data/soibill-vn/generated/images/vn_00527.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "39000",
+    "datetime": "2026-11-21T09:33:32+07:00",
+    "sender_name": "HOANG QUOC DUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "FT26325806824",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00551",
+   "image": "data/soibill-vn/generated/images/vn_00551.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "7360000",
+    "datetime": "2026-11-24T17:30:09+07:00",
+    "sender_name": "VU VAN NGA",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "FT26328570019",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00582",
+   "image": "data/soibill-vn/generated/images/vn_00582.png",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "84000",
+    "datetime": "2026-11-21T07:23:52+07:00",
+    "sender_name": "DO VAN HOA",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "FT26325909910",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00607",
+   "image": "data/soibill-vn/generated/images/vn_00607.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "89000",
+    "datetime": "2026-11-21T18:52:57+07:00",
+    "sender_name": "NGUYEN XUAN TUAN",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "FT26325823073",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_00635",
+   "image": "data/soibill-vn/generated/images/vn_00635.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "43000",
+    "datetime": "2026-11-19T10:33:06+07:00",
+    "sender_name": "VU DUC DUNG",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "FT26323530374",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00636",
+   "image": "data/soibill-vn/generated/images/vn_00636.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "146000",
+    "datetime": "2026-11-20T14:53:54+07:00",
+    "sender_name": "VO HUU PHUONG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "FT26324690130",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00682",
+   "image": "data/soibill-vn/generated/images/vn_00682.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "165000",
+    "datetime": "2026-11-19T08:52:47+07:00",
+    "sender_name": "PHAN QUOC NAM",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "FT26323645374",
+    "message": "PHAN QUOC N. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_00709",
+   "image": "data/soibill-vn/generated/images/vn_00709.png",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "451000",
+    "datetime": "2026-11-24T13:12:44+07:00",
+    "sender_name": "PHAM GIA LONG",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "FT26328655331",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00719",
+   "image": "data/soibill-vn/generated/images/vn_00719.png",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "2870000",
+    "datetime": "2026-11-18T08:23:01+07:00",
+    "sender_name": "HOANG XUAN THAO",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "FT26322138043",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00720",
+   "image": "data/soibill-vn/generated/images/vn_00720.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "377000",
+    "datetime": "2026-11-25T10:54:34+07:00",
+    "sender_name": "VO HUU HAI",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "FT26329017484",
+    "message": "VO HUU H. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_00750",
+   "image": "data/soibill-vn/generated/images/vn_00750.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "4640000",
+    "datetime": "2026-11-29T22:13:00+07:00",
+    "sender_name": "HUYNH KIM LAN",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261129XU1287",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00751",
+   "image": "data/soibill-vn/generated/images/vn_00751.png",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "79000",
+    "datetime": "2026-11-26T16:18:00+07:00",
+    "sender_name": "BUI HOANG SON",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261126VU2731",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00753",
+   "image": "data/soibill-vn/generated/images/vn_00753.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "3210000",
+    "datetime": "2026-11-28T18:48:00+07:00",
+    "sender_name": "NGO BAO HIEU",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261128WD5206",
+    "message": "thanh toan hoa don 8875"
+   }
+  },
+  {
+   "id": "vn_00756",
+   "image": "data/soibill-vn/generated/images/vn_00756.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1130000",
+    "datetime": "2026-11-30T09:23:00+07:00",
+    "sender_name": "HO GIA NAM",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261130FQ6046",
+    "message": "TT don 2970"
+   }
+  },
+  {
+   "id": "vn_00761",
+   "image": "data/soibill-vn/generated/images/vn_00761.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "178000",
+    "datetime": "2026-11-29T22:48:00+07:00",
+    "sender_name": "VO THANH HOA",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261129QY4225",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00763",
+   "image": "data/soibill-vn/generated/images/vn_00763.png",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1720000",
+    "datetime": "2026-11-19T11:38:00+07:00",
+    "sender_name": "HO NGOC QUAN",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261119GU4963",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_00769",
+   "image": "data/soibill-vn/generated/images/vn_00769.png",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "966000",
+    "datetime": "2026-11-30T21:06:00+07:00",
+    "sender_name": "TRAN THANH TRUNG",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261130RD7240",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00774",
+   "image": "data/soibill-vn/generated/images/vn_00774.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "455000",
+    "datetime": "2026-11-21T11:20:00+07:00",
+    "sender_name": "PHAN ANH LAN",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261121VX2574",
+    "message": "PHAN ANH L. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_00776",
+   "image": "data/soibill-vn/generated/images/vn_00776.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "833000",
+    "datetime": "2026-11-15T19:03:00+07:00",
+    "sender_name": "DO KIM TRUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261115JA3313",
+    "message": "TT don 4293"
+   }
+  },
+  {
+   "id": "vn_00777",
+   "image": "data/soibill-vn/generated/images/vn_00777.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "23000",
+    "datetime": "2026-11-27T17:35:00+07:00",
+    "sender_name": "PHAN ANH HAI",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261127JD1219",
+    "message": "TT don 2728"
+   }
+  },
+  {
+   "id": "vn_00784",
+   "image": "data/soibill-vn/generated/images/vn_00784.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1480000",
+    "datetime": "2026-11-20T17:29:00+07:00",
+    "sender_name": "NGO VAN LAN",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261120VN0309",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_00785",
+   "image": "data/soibill-vn/generated/images/vn_00785.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "54000",
+    "datetime": "2026-11-25T21:41:00+07:00",
+    "sender_name": "PHAN ANH TU",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261125YU2500",
+    "message": "TT don 2529"
+   }
+  },
+  {
+   "id": "vn_00790",
+   "image": "data/soibill-vn/generated/images/vn_00790.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "354000",
+    "datetime": "2026-11-22T09:41:00+07:00",
+    "sender_name": "HO HOANG AN",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261122LB2305",
+    "message": "TT don 3005"
+   }
+  },
+  {
+   "id": "vn_00794",
+   "image": "data/soibill-vn/generated/images/vn_00794.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "322000",
+    "datetime": "2026-11-18T22:29:00+07:00",
+    "sender_name": "DUONG MINH TUAN",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261118AK7802",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00795",
+   "image": "data/soibill-vn/generated/images/vn_00795.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1540000",
+    "datetime": "2026-11-18T22:31:00+07:00",
+    "sender_name": "PHAN MINH HANH",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261118EH1346",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00800",
+   "image": "data/soibill-vn/generated/images/vn_00800.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "12720000",
+    "datetime": "2026-11-18T16:08:00+07:00",
+    "sender_name": "DO NGOC LONG",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261118CS2991",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00805",
+   "image": "data/soibill-vn/generated/images/vn_00805.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "104000",
+    "datetime": "2026-11-17T14:17:00+07:00",
+    "sender_name": "HO THI THAO",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261117XE3372",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00810",
+   "image": "data/soibill-vn/generated/images/vn_00810.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "5110000",
+    "datetime": "2026-11-27T08:38:00+07:00",
+    "sender_name": "PHAM BAO DUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261127HM9504",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00812",
+   "image": "data/soibill-vn/generated/images/vn_00812.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "2500000",
+    "datetime": "2026-11-26T18:22:00+07:00",
+    "sender_name": "VO HOANG TRUNG",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261126YW4311",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_00814",
+   "image": "data/soibill-vn/generated/images/vn_00814.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "159000",
+    "datetime": "2026-11-20T19:12:00+07:00",
+    "sender_name": "LY THANH HUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261120FF5288",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_00819",
+   "image": "data/soibill-vn/generated/images/vn_00819.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "167000",
+    "datetime": "2026-11-17T11:20:00+07:00",
+    "sender_name": "VU ANH NGA",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261117SY7794",
+    "message": "thanh toan hoa don 5236"
+   }
+  },
+  {
+   "id": "vn_00829",
+   "image": "data/soibill-vn/generated/images/vn_00829.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "539000",
+    "datetime": "2026-11-19T17:29:00+07:00",
+    "sender_name": "HO ANH LONG",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261119CL4034",
+    "message": "HO ANH L. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_00831",
+   "image": "data/soibill-vn/generated/images/vn_00831.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "900000",
+    "datetime": "2026-11-27T13:18:00+07:00",
+    "sender_name": "HOANG HOANG TRANG",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261127WP6623",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00832",
+   "image": "data/soibill-vn/generated/images/vn_00832.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "23000",
+    "datetime": "2026-11-25T22:39:00+07:00",
+    "sender_name": "DANG HOANG TRUNG",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261125YB8643",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_00833",
+   "image": "data/soibill-vn/generated/images/vn_00833.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "7340000",
+    "datetime": "2026-11-20T17:47:00+07:00",
+    "sender_name": "NGUYEN VAN HOA",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261120TB7107",
+    "message": "thanh toan hoa don 8684"
+   }
+  },
+  {
+   "id": "vn_00836",
+   "image": "data/soibill-vn/generated/images/vn_00836.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1670000",
+    "datetime": "2026-11-24T13:56:00+07:00",
+    "sender_name": "VO QUOC TAM",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261124PN4556",
+    "message": "TT don 8098"
+   }
+  },
+  {
+   "id": "vn_00846",
+   "image": "data/soibill-vn/generated/images/vn_00846.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "2210000",
+    "datetime": "2026-11-22T19:08:00+07:00",
+    "sender_name": "DO DUC LAN",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261122QZ7410",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00847",
+   "image": "data/soibill-vn/generated/images/vn_00847.png",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "187000",
+    "datetime": "2026-11-19T13:15:00+07:00",
+    "sender_name": "PHAN BAO HAI",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261119VM7591",
+    "message": "thanh toan hoa don 6788"
+   }
+  },
+  {
+   "id": "vn_00848",
+   "image": "data/soibill-vn/generated/images/vn_00848.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "153000",
+    "datetime": "2026-11-19T22:06:00+07:00",
+    "sender_name": "DUONG NGOC VY",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261119GG5532",
+    "message": "thanh toan hoa don 2667"
+   }
+  },
+  {
+   "id": "vn_00855",
+   "image": "data/soibill-vn/generated/images/vn_00855.png",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "146000",
+    "datetime": "2026-11-19T10:59:00+07:00",
+    "sender_name": "PHAN KIM HUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261119CM9876",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00856",
+   "image": "data/soibill-vn/generated/images/vn_00856.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "318000",
+    "datetime": "2026-11-26T15:12:00+07:00",
+    "sender_name": "VO GIA VY",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261126FB3912",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00857",
+   "image": "data/soibill-vn/generated/images/vn_00857.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "187000",
+    "datetime": "2026-11-29T09:21:00+07:00",
+    "sender_name": "TRAN MINH TUAN",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261129UA4959",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00859",
+   "image": "data/soibill-vn/generated/images/vn_00859.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "117000",
+    "datetime": "2026-11-17T17:55:00+07:00",
+    "sender_name": "PHAM VAN TRUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261117DH1219",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_00861",
+   "image": "data/soibill-vn/generated/images/vn_00861.png",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "3640000",
+    "datetime": "2026-11-18T08:45:00+07:00",
+    "sender_name": "PHAN XUAN YEN",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261118YC0062",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00864",
+   "image": "data/soibill-vn/generated/images/vn_00864.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "5070000",
+    "datetime": "2026-11-28T16:13:00+07:00",
+    "sender_name": "VO HUU KHOA",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261128AW4123",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00869",
+   "image": "data/soibill-vn/generated/images/vn_00869.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "126000",
+    "datetime": "2026-11-30T22:27:00+07:00",
+    "sender_name": "HUYNH HOANG SON",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261130DC5296",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00870",
+   "image": "data/soibill-vn/generated/images/vn_00870.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "620000",
+    "datetime": "2026-11-21T20:31:00+07:00",
+    "sender_name": "DANG KIM HA",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261121XV7028",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00877",
+   "image": "data/soibill-vn/generated/images/vn_00877.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "251000",
+    "datetime": "2026-11-29T17:06:00+07:00",
+    "sender_name": "VO HOANG HIEU",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261129QK2668",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00891",
+   "image": "data/soibill-vn/generated/images/vn_00891.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "4880000",
+    "datetime": "2026-11-20T07:36:00+07:00",
+    "sender_name": "TRAN KIM CHI",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261120ZR3321",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00892",
+   "image": "data/soibill-vn/generated/images/vn_00892.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "11760000",
+    "datetime": "2026-11-22T21:51:00+07:00",
+    "sender_name": "TRAN HUU PHUC",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261122YR3793",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_00895",
+   "image": "data/soibill-vn/generated/images/vn_00895.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1430000",
+    "datetime": "2026-11-20T08:21:00+07:00",
+    "sender_name": "HOANG BAO HUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261120ZF9399",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_00903",
+   "image": "data/soibill-vn/generated/images/vn_00903.png",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1850000",
+    "datetime": "2026-11-15T21:04:00+07:00",
+    "sender_name": "HUYNH HOANG HIEU",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261115TW0798",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00905",
+   "image": "data/soibill-vn/generated/images/vn_00905.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "3400000",
+    "datetime": "2026-11-27T08:19:00+07:00",
+    "sender_name": "VU THANH TUAN",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261127RH7285",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00908",
+   "image": "data/soibill-vn/generated/images/vn_00908.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "69000",
+    "datetime": "2026-11-29T18:35:00+07:00",
+    "sender_name": "LY THI TRUNG",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261129PD9169",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_00918",
+   "image": "data/soibill-vn/generated/images/vn_00918.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "4250000",
+    "datetime": "2026-11-22T19:30:00+07:00",
+    "sender_name": "VO BAO LONG",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261122JV1180",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00920",
+   "image": "data/soibill-vn/generated/images/vn_00920.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "13280000",
+    "datetime": "2026-11-18T22:27:00+07:00",
+    "sender_name": "BUI THI GIANG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261118BB1151",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00922",
+   "image": "data/soibill-vn/generated/images/vn_00922.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1200000",
+    "datetime": "2026-11-23T18:53:00+07:00",
+    "sender_name": "HOANG VAN NGA",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261123HF6279",
+    "message": "TT don 8975"
+   }
+  },
+  {
+   "id": "vn_00923",
+   "image": "data/soibill-vn/generated/images/vn_00923.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "11100000",
+    "datetime": "2026-11-23T22:07:00+07:00",
+    "sender_name": "VU HUU LINH",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261123VF2843",
+    "message": "TT don 4678"
+   }
+  },
+  {
+   "id": "vn_00928",
+   "image": "data/soibill-vn/generated/images/vn_00928.png",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "91000",
+    "datetime": "2026-11-23T22:10:00+07:00",
+    "sender_name": "VU HUU PHUC",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261123SG0594",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00929",
+   "image": "data/soibill-vn/generated/images/vn_00929.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "36000",
+    "datetime": "2026-11-17T08:16:00+07:00",
+    "sender_name": "VO HOANG GIANG",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261117PJ3047",
+    "message": "TT don 6808"
+   }
+  },
+  {
+   "id": "vn_00934",
+   "image": "data/soibill-vn/generated/images/vn_00934.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "7180000",
+    "datetime": "2026-11-26T19:48:00+07:00",
+    "sender_name": "NGO MINH NAM",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261126BG1202",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00935",
+   "image": "data/soibill-vn/generated/images/vn_00935.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1090000",
+    "datetime": "2026-11-27T19:19:00+07:00",
+    "sender_name": "NGUYEN THANH MAI",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261127GP2411",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00936",
+   "image": "data/soibill-vn/generated/images/vn_00936.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1470000",
+    "datetime": "2026-11-27T14:09:00+07:00",
+    "sender_name": "VU HOANG HIEU",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261127YQ6087",
+    "message": "TT don 7690"
+   }
+  },
+  {
+   "id": "vn_00940",
+   "image": "data/soibill-vn/generated/images/vn_00940.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "6940000",
+    "datetime": "2026-11-28T08:42:00+07:00",
+    "sender_name": "LE MINH YEN",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261128YQ4376",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_00941",
+   "image": "data/soibill-vn/generated/images/vn_00941.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "37000",
+    "datetime": "2026-11-23T19:14:00+07:00",
+    "sender_name": "TRAN NGOC AN",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261123UG6841",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_00944",
+   "image": "data/soibill-vn/generated/images/vn_00944.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "3460000",
+    "datetime": "2026-11-22T07:27:00+07:00",
+    "sender_name": "VO THANH NAM",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261122ZN0840",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00946",
+   "image": "data/soibill-vn/generated/images/vn_00946.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "145000",
+    "datetime": "2026-11-20T22:59:00+07:00",
+    "sender_name": "LE ANH HUNG",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261120PE6786",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00948",
+   "image": "data/soibill-vn/generated/images/vn_00948.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "242000",
+    "datetime": "2026-11-18T09:05:00+07:00",
+    "sender_name": "NGUYEN MINH NGA",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261118CY2488",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_00953",
+   "image": "data/soibill-vn/generated/images/vn_00953.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "2390000",
+    "datetime": "2026-11-25T17:37:00+07:00",
+    "sender_name": "LY QUOC LINH",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261125XX9045",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00955",
+   "image": "data/soibill-vn/generated/images/vn_00955.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "3580000",
+    "datetime": "2026-11-29T11:52:00+07:00",
+    "sender_name": "NGO KIM HUNG",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261129FA2689",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00958",
+   "image": "data/soibill-vn/generated/images/vn_00958.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "14380000",
+    "datetime": "2026-11-21T20:49:00+07:00",
+    "sender_name": "TRAN HOANG THAO",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261121TQ0729",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00962",
+   "image": "data/soibill-vn/generated/images/vn_00962.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "22000",
+    "datetime": "2026-11-17T17:41:00+07:00",
+    "sender_name": "LY VAN DUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261117ZJ2769",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00964",
+   "image": "data/soibill-vn/generated/images/vn_00964.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "3470000",
+    "datetime": "2026-11-20T10:48:00+07:00",
+    "sender_name": "BUI THI NAM",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261120DR4559",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00972",
+   "image": "data/soibill-vn/generated/images/vn_00972.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "143000",
+    "datetime": "2026-11-24T10:57:00+07:00",
+    "sender_name": "TRAN NGOC YEN",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261124LJ0852",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_00973",
+   "image": "data/soibill-vn/generated/images/vn_00973.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "21000",
+    "datetime": "2026-11-16T22:51:00+07:00",
+    "sender_name": "HO GIA DUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261116TH1343",
+    "message": "HO GIA D. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_00974",
+   "image": "data/soibill-vn/generated/images/vn_00974.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "8730000",
+    "datetime": "2026-11-15T22:13:00+07:00",
+    "sender_name": "HOANG MINH THAO",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261115PA8568",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_00975",
+   "image": "data/soibill-vn/generated/images/vn_00975.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "522000",
+    "datetime": "2026-11-16T20:13:00+07:00",
+    "sender_name": "HO DUC TU",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261116EN9679",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00977",
+   "image": "data/soibill-vn/generated/images/vn_00977.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "44000",
+    "datetime": "2026-11-19T08:14:00+07:00",
+    "sender_name": "TRAN XUAN CHI",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261119GJ1845",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_00979",
+   "image": "data/soibill-vn/generated/images/vn_00979.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1810000",
+    "datetime": "2026-11-21T11:13:00+07:00",
+    "sender_name": "DO DUC TUAN",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261121XH8026",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00984",
+   "image": "data/soibill-vn/generated/images/vn_00984.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "8940000",
+    "datetime": "2026-11-15T11:01:00+07:00",
+    "sender_name": "NGO BAO HUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261115FD5019",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_00987",
+   "image": "data/soibill-vn/generated/images/vn_00987.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "86000",
+    "datetime": "2026-11-21T18:06:00+07:00",
+    "sender_name": "VO VAN YEN",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261121JW9644",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00988",
+   "image": "data/soibill-vn/generated/images/vn_00988.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "9040000",
+    "datetime": "2026-11-18T09:51:00+07:00",
+    "sender_name": "VU VAN MAI",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261118FX0104",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_00991",
+   "image": "data/soibill-vn/generated/images/vn_00991.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1600000",
+    "datetime": "2026-11-19T08:07:00+07:00",
+    "sender_name": "PHAN THANH QUAN",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261119PE1036",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_00994",
+   "image": "data/soibill-vn/generated/images/vn_00994.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "73000",
+    "datetime": "2026-11-27T21:59:00+07:00",
+    "sender_name": "PHAM ANH TAM",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261127HZ8741",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00995",
+   "image": "data/soibill-vn/generated/images/vn_00995.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "8230000",
+    "datetime": "2026-11-19T08:33:00+07:00",
+    "sender_name": "VU ANH GIANG",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261119SV8907",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_00996",
+   "image": "data/soibill-vn/generated/images/vn_00996.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "genuine",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "35000",
+    "datetime": "2026-11-17T15:16:00+07:00",
+    "sender_name": "HOANG HUU HA",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261117GE3612",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_01008",
+   "image": "data/soibill-vn/generated/images/vn_01008.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "2370000",
+    "datetime": "2026-11-25T12:18:00+07:00",
+    "sender_name": "NGUYEN KIM CHI",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261121PJ4761",
+    "message": "thanh toan hoa don 9532"
+   }
+  },
+  {
+   "id": "vn_01016",
+   "image": "data/soibill-vn/generated/images/vn_01016.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "89000",
+    "datetime": "2026-11-30T17:53:01+07:00",
+    "sender_name": "HOANG ANH LINH",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "FT26304758072",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01028",
+   "image": "data/soibill-vn/generated/images/vn_01028.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "14800000",
+    "datetime": "2026-11-19T07:53:00+07:00",
+    "sender_name": "DANG HUU AN",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261119XD2334",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_01030",
+   "image": "data/soibill-vn/generated/images/vn_01030.png",
+   "brand": "ngan_hang_sen",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "320000",
+    "datetime": "2026-11-15T22:51:27+07:00",
+    "sender_name": "PHAM KIM TU",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "FT26319803724",
+    "message": "TT don 8759"
+   }
+  },
+  {
+   "id": "vn_01032",
+   "image": "data/soibill-vn/generated/images/vn_01032.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "20200",
+    "datetime": "2026-11-28T19:58:00+07:00",
+    "sender_name": "HO THI BINH",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261128NS3310",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_01033",
+   "image": "data/soibill-vn/generated/images/vn_01033.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "884000",
+    "datetime": "2026-11-16T09:24:00+07:00",
+    "sender_name": "TRAN BAO QUAN",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261116WV1198",
+    "message": "TRAN BAO Q. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_01040",
+   "image": "data/soibill-vn/generated/images/vn_01040.jpg",
+   "brand": "vi_mau",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "780000",
+    "datetime": "2026-11-18T19:30:00+07:00",
+    "sender_name": "PHAM MINH V.",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "VM26111822323",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01047",
+   "image": "data/soibill-vn/generated/images/vn_01047.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "2340400",
+    "datetime": "2026-11-24T11:19:56+07:00",
+    "sender_name": "BUI HUU THAO",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "FT26328660095",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_01061",
+   "image": "data/soibill-vn/generated/images/vn_01061.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "201000",
+    "datetime": null,
+    "sender_name": "NGO QUOC BINH",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261119US6807",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_01070",
+   "image": "data/soibill-vn/generated/images/vn_01070.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1720000",
+    "datetime": "2026-11-17T21:24:00+07:00",
+    "sender_name": "VU XUAN DUNG",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261117FY7201",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_01081",
+   "image": "data/soibill-vn/generated/images/vn_01081.jpg",
+   "brand": "vi_mau",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "18900000",
+    "datetime": "2026-11-28T21:48:00+07:00",
+    "sender_name": "HOANG VAN DUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "VM26112815195",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_01083",
+   "image": "data/soibill-vn/generated/images/vn_01083.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "548000",
+    "datetime": "2026-11-21T07:42:11+07:00",
+    "sender_name": "DUONG KIM VY",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "FT26325814375",
+    "message": "thanh toan hoa don 1797"
+   }
+  },
+  {
+   "id": "vn_01086",
+   "image": "data/soibill-vn/generated/images/vn_01086.png",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "182000",
+    "datetime": "2026-11-18T11:17:00+07:00",
+    "sender_name": "NGO THANH NGA",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261118NK2135",
+    "message": "TT don 543"
+   }
+  },
+  {
+   "id": "vn_01094",
+   "image": "data/soibill-vn/generated/images/vn_01094.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "64006",
+    "datetime": "2026-11-15T07:36:00+07:00",
+    "sender_name": "HUYNH THANH NGA",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261115QP7036",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_01104",
+   "image": "data/soibill-vn/generated/images/vn_01104.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "9320002",
+    "datetime": "2026-11-24T11:10:00+07:00",
+    "sender_name": "PHAM HOANG VY",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261124ZH9356",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_01110",
+   "image": "data/soibill-vn/generated/images/vn_01110.jpg",
+   "brand": "vi_mau",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "220000",
+    "datetime": "2026-11-25T10:24:00+07:00",
+    "sender_name": "HUYNH THANH PHUC",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "VM26112571122",
+    "message": "thanh toan hoa don 2148"
+   }
+  },
+  {
+   "id": "vn_01111",
+   "image": "data/soibill-vn/generated/images/vn_01111.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "11500000",
+    "datetime": "2026-11-23T19:34:00+07:00",
+    "sender_name": "VU BAO BINH",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261123JN7856",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01115",
+   "image": "data/soibill-vn/generated/images/vn_01115.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "10100000",
+    "datetime": "2026-11-15T20:25:00+07:00",
+    "sender_name": "LE HOANG TRANG",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261115ZC8450",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01146",
+   "image": "data/soibill-vn/generated/images/vn_01146.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "200000",
+    "datetime": "2026-11-25T10:25:00+07:00",
+    "sender_name": "VO ANH PHUONG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261125VA6017",
+    "message": "thanh toan hoa don 3289"
+   }
+  },
+  {
+   "id": "vn_01169",
+   "image": "data/soibill-vn/generated/images/vn_01169.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "199000",
+    "datetime": "2026-11-23T21:42:00+07:00",
+    "sender_name": "BUI VAN LONG",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261123RD7257",
+    "message": "TT don 2215"
+   }
+  },
+  {
+   "id": "vn_01175",
+   "image": "data/soibill-vn/generated/images/vn_01175.png",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "23000",
+    "datetime": "2026-11-30T21:24:00+07:00",
+    "sender_name": "HUYNH THANH HUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261131WM0181",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_01184",
+   "image": "data/soibill-vn/generated/images/vn_01184.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "31300",
+    "datetime": "2026-11-19T22:57:00+07:00",
+    "sender_name": "VO THANH VY",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261119XD8419",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01189",
+   "image": "data/soibill-vn/generated/images/vn_01189.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "2790000",
+    "datetime": "2026-11-18T14:08:49+07:00",
+    "sender_name": "LE KIM AN",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "FT26322627273",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_01196",
+   "image": "data/soibill-vn/generated/images/vn_01196.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "1240000",
+    "datetime": "2026-11-21T17:51:15+07:00",
+    "sender_name": "HOANG XUAN HOA",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "FT26325195726",
+    "message": "HOANG XUAN H. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_01204",
+   "image": "data/soibill-vn/generated/images/vn_01204.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "17220000",
+    "datetime": "2026-11-23T17:10:13+07:00",
+    "sender_name": "DO HUU SON",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "FT26327184778",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_01210",
+   "image": "data/soibill-vn/generated/images/vn_01210.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "206000",
+    "datetime": "2026-11-22T11:10:00+07:00",
+    "sender_name": "DUONG DUC TAM",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261126SV9960",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01211",
+   "image": "data/soibill-vn/generated/images/vn_01211.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1940400",
+    "datetime": "2026-11-26T14:08:00+07:00",
+    "sender_name": "NGO QUOC CHI",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261126BR6506",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_01216",
+   "image": "data/soibill-vn/generated/images/vn_01216.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "19000",
+    "datetime": "2026-11-22T09:54:00+07:00",
+    "sender_name": "PHAM GIA BINH",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261122RJ1712",
+    "message": "TT don 203"
+   }
+  },
+  {
+   "id": "vn_01218",
+   "image": "data/soibill-vn/generated/images/vn_01218.png",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "2300000",
+    "datetime": "2026-11-27T09:20:00+07:00",
+    "sender_name": "VO ANH MAI",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261127JU1191",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01230",
+   "image": "data/soibill-vn/generated/images/vn_01230.jpg",
+   "brand": "vi_mau",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "645000",
+    "datetime": "2026-11-22T16:21:00+07:00",
+    "sender_name": "VO HUU VY",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "VM26112240290",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_01246",
+   "image": "data/soibill-vn/generated/images/vn_01246.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "16000000",
+    "datetime": "2026-11-24T08:56:00+07:00",
+    "sender_name": "TRAN HOANG TU",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261124JX8953",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_01248",
+   "image": "data/soibill-vn/generated/images/vn_01248.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1341000",
+    "datetime": "2026-11-25T09:11:00+07:00",
+    "sender_name": "BUI BAO BINH",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261125LN6458",
+    "message": "thanh toan hoa don 4716"
+   }
+  },
+  {
+   "id": "vn_01259",
+   "image": "data/soibill-vn/generated/images/vn_01259.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "24002",
+    "datetime": "2026-11-25T10:12:13+07:00",
+    "sender_name": "PHAM DUC QUAN",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "FT26329042412",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_01293",
+   "image": "data/soibill-vn/generated/images/vn_01293.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f1",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "7620000",
+    "datetime": "2026-11-18T21:07:00+07:00",
+    "sender_name": "DANG XUAN TRUNG",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261118JK9880",
+    "message": "TT don 700"
+   }
+  },
+  {
+   "id": "vn_01309",
+   "image": "data/soibill-vn/generated/images/vn_01309.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "210000",
+    "datetime": "2026-11-17T13:44:00+07:00",
+    "sender_name": "HO BAO HANH",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261117VB0116",
+    "message": "HO BAO H. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_01313",
+   "image": "data/soibill-vn/generated/images/vn_01313.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "555000",
+    "datetime": "2026-11-25T16:26:00+07:00",
+    "sender_name": "VO VAN KHOA",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261125XT8959",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_01315",
+   "image": "data/soibill-vn/generated/images/vn_01315.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "13550000",
+    "datetime": "2026-11-28T08:26:00+07:00",
+    "sender_name": "HO NGOC TAM",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261128WY0058",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_01316",
+   "image": "data/soibill-vn/generated/images/vn_01316.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "9430000",
+    "datetime": "2026-11-29T15:55:20+07:00",
+    "sender_name": "DO THI TUAN",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "FT26333871820",
+    "message": "DO THI T. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_01323",
+   "image": "data/soibill-vn/generated/images/vn_01323.png",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "9810000",
+    "datetime": "2026-11-28T13:11:00+07:00",
+    "sender_name": "DO THI MAI",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261128FK0229",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_01330",
+   "image": "data/soibill-vn/generated/images/vn_01330.jpg",
+   "brand": "vi_mau",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "3100000",
+    "datetime": "2026-11-19T17:11:00+07:00",
+    "sender_name": "VO ANH C.",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "VM26111987073",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_01335",
+   "image": "data/soibill-vn/generated/images/vn_01335.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "340000",
+    "datetime": "2026-11-17T10:36:02+07:00",
+    "sender_name": "LY NGOC PHUONG",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "FT26321458419",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_01347",
+   "image": "data/soibill-vn/generated/images/vn_01347.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "668000",
+    "datetime": "2026-11-28T16:10:00+07:00",
+    "sender_name": "VU THANH LONG",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261128CF1551",
+    "message": "thanh toan hoa don 2385"
+   }
+  },
+  {
+   "id": "vn_01355",
+   "image": "data/soibill-vn/generated/images/vn_01355.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "473000",
+    "datetime": "2026-11-17T12:37:00+07:00",
+    "sender_name": "PHAN THANH AN",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261117DS4969",
+    "message": "thanh toan hoa don 9367"
+   }
+  },
+  {
+   "id": "vn_01375",
+   "image": "data/soibill-vn/generated/images/vn_01375.png",
+   "brand": "vi_mau",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "596000",
+    "datetime": "2026-11-19T09:57:00+07:00",
+    "sender_name": "LY THANH T.",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "VM26111973765",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_01385",
+   "image": "data/soibill-vn/generated/images/vn_01385.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1250000",
+    "datetime": "2026-11-19T21:46:00+07:00",
+    "sender_name": "HUYNH VAN TAM",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261119WE7899",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_01399",
+   "image": "data/soibill-vn/generated/images/vn_01399.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "161000",
+    "datetime": "2026-11-16T21:49:00+07:00",
+    "sender_name": "HO THANH YEN",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261116EB1931",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01418",
+   "image": "data/soibill-vn/generated/images/vn_01418.png",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "459000",
+    "datetime": "2026-11-29T12:29:00+07:00",
+    "sender_name": "HO GIA KHOA",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261129BP3414",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_01425",
+   "image": "data/soibill-vn/generated/images/vn_01425.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "16440000",
+    "datetime": "2026-11-28T15:57:00+07:00",
+    "sender_name": "DUONG MINH SON",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261128NT1100",
+    "message": "DUONG MINH S. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_01439",
+   "image": "data/soibill-vn/generated/images/vn_01439.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "10730000",
+    "datetime": "2026-11-19T09:21:00+07:00",
+    "sender_name": "PHAN HOANG TRANG",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261119BV2557",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_01444",
+   "image": "data/soibill-vn/generated/images/vn_01444.jpg",
+   "brand": "vi_mau",
+   "kind": "f3_perfect",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "1590000",
+    "datetime": "2026-11-15T09:11:00+07:00",
+    "sender_name": "DANG ANH SON",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "VM26111586196",
+    "message": "DANG ANH S. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_01450",
+   "image": "data/soibill-vn/generated/images/vn_01450.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "268000",
+    "datetime": "2026-11-27T12:10:00+07:00",
+    "sender_name": "HOANG VAN LAN",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261127395266",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_01456",
+   "image": "data/soibill-vn/generated/images/vn_01456.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "3110000",
+    "datetime": "2026-11-20T14:21:00+07:00",
+    "sender_name": "VU VAN PHUC",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261120PV1676",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_01469",
+   "image": "data/soibill-vn/generated/images/vn_01469.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "11770000",
+    "datetime": "2026-11-30T08:32:00+07:00",
+    "sender_name": "LY VAN PHUONG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261130XY1924",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_01470",
+   "image": "data/soibill-vn/generated/images/vn_01470.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "446000",
+    "datetime": "2026-11-17T09:12:00+07:00",
+    "sender_name": "HOANG ANH LAN",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261117359567",
+    "message": "thanh toan hoa don 5646"
+   }
+  },
+  {
+   "id": "vn_01478",
+   "image": "data/soibill-vn/generated/images/vn_01478.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "2100000",
+    "datetime": "2026-11-27T08:03:00+07:00",
+    "sender_name": "NGO VAN GIANG",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261127RK5270",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_01487",
+   "image": "data/soibill-vn/generated/images/vn_01487.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "6980000",
+    "datetime": "2026-11-23T14:54:00+07:00",
+    "sender_name": "PHAM BAO HA",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261123MP8009",
+    "message": "TT don 3655"
+   }
+  },
+  {
+   "id": "vn_01489",
+   "image": "data/soibill-vn/generated/images/vn_01489.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "11510000",
+    "datetime": "2026-11-27T12:16:00+07:00",
+    "sender_name": "DUONG HOANG YEN",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261127YF3667",
+    "message": "thanh toan hoa don 5640"
+   }
+  },
+  {
+   "id": "vn_01495",
+   "image": "data/soibill-vn/generated/images/vn_01495.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "6610000",
+    "datetime": "2026-11-16T11:57:31+07:00",
+    "sender_name": "VO VAN SON",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "FT2632059433",
+    "message": "VO VAN S. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_01519",
+   "image": "data/soibill-vn/generated/images/vn_01519.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "14070000",
+    "datetime": "2026-11-22T11:29:00+07:00",
+    "sender_name": "HOANG DUC QUAN",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261122VS9490",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_01522",
+   "image": "data/soibill-vn/generated/images/vn_01522.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "5290000",
+    "datetime": "2026-11-17T18:37:00+07:00",
+    "sender_name": "BUI HOANG PHUONG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261117KM8354",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_01528",
+   "image": "data/soibill-vn/generated/images/vn_01528.jpg",
+   "brand": "vi_mau",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "572000",
+    "datetime": "2026-11-25T21:43:00+07:00",
+    "sender_name": "TRAN THANH GIANG",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "VM26112579102",
+    "message": "TT don 8563"
+   }
+  },
+  {
+   "id": "vn_01543",
+   "image": "data/soibill-vn/generated/images/vn_01543.jpg",
+   "brand": "vi_mau",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "7270000",
+    "datetime": "2026-11-18T19:15:00+07:00",
+    "sender_name": "HOANG QUOC H.",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "VM26111846753",
+    "message": "mua hang online"
+   }
+  },
+  {
+   "id": "vn_01564",
+   "image": "data/soibill-vn/generated/images/vn_01564.png",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "3550000",
+    "datetime": "2026-11-17T10:25:00+07:00",
+    "sender_name": "PHAN XUAN LONG",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261117AR3411",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_01566",
+   "image": "data/soibill-vn/generated/images/vn_01566.jpg",
+   "brand": "vi_mau",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "201000",
+    "datetime": "2026-11-24T19:50:00+07:00",
+    "sender_name": "DANG ANH T.",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "VM26112436434",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01572",
+   "image": "data/soibill-vn/generated/images/vn_01572.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "2140000",
+    "datetime": "2026-11-17T07:03:00+07:00",
+    "sender_name": "DANG KIM VY",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261117BE8677",
+    "message": "thanh toan hoa don 6935"
+   }
+  },
+  {
+   "id": "vn_01576",
+   "image": "data/soibill-vn/generated/images/vn_01576.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1580000",
+    "datetime": "2026-11-24T09:07:00+07:00",
+    "sender_name": "DUONG HUU QUAN",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261124RY1230",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_01579",
+   "image": "data/soibill-vn/generated/images/vn_01579.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "993000",
+    "datetime": "2026-11-27T09:26:35+07:00",
+    "sender_name": "VO HUU KHOA",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "FT26331338873",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01581",
+   "image": "data/soibill-vn/generated/images/vn_01581.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "1470000",
+    "datetime": "2026-11-22T08:01:23+07:00",
+    "sender_name": "PHAM BAO QUAN",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "FT26326453704",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_01595",
+   "image": "data/soibill-vn/generated/images/vn_01595.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f3_error",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "136000",
+    "datetime": "2026-11-22T07:32:00+07:00",
+    "sender_name": "PHAN HOANG THAO",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261122811463",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_01611",
+   "image": "data/soibill-vn/generated/images/vn_01611.jpg",
+   "brand": "vi_mau",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "1200000",
+    "datetime": "2026-11-29T17:49:00+07:00",
+    "sender_name": "VU BAO TRANG",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "VM26112931888",
+    "message": "thanh toan don hang"
+   }
+  },
+  {
+   "id": "vn_01618",
+   "image": "data/soibill-vn/generated/images/vn_01618.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "1200000",
+    "datetime": "2026-11-29T13:16:43+07:00",
+    "sender_name": "VO HUU GIANG",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "FT26333115602",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_01619",
+   "image": "data/soibill-vn/generated/images/vn_01619.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "200000",
+    "datetime": "2026-11-21T16:57:00+07:00",
+    "sender_name": "DUONG GIA TUAN",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261121YX0102",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_01626",
+   "image": "data/soibill-vn/generated/images/vn_01626.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "1000000",
+    "datetime": "2026-11-17T10:57:00+07:00",
+    "sender_name": "DANG QUOC DUNG",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261117SY0983",
+    "message": "thanh toan hoa don 899"
+   }
+  },
+  {
+   "id": "vn_01632",
+   "image": "data/soibill-vn/generated/images/vn_01632.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "175000",
+    "datetime": "2026-11-26T13:16:00+07:00",
+    "sender_name": "LE BAO KHOA",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261126YE8936",
+    "message": "LE BAO K. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_01644",
+   "image": "data/soibill-vn/generated/images/vn_01644.png",
+   "brand": "vi_mau",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ví Mẫu",
+    "status_text": "Chuyển tiền thành công",
+    "amount_vnd": "2000000",
+    "datetime": "2026-11-28T07:01:00+07:00",
+    "sender_name": "TRAN MINH L.",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "VM26112887742",
+    "message": "tra tien coc"
+   }
+  },
+  {
+   "id": "vn_01647",
+   "image": "data/soibill-vn/generated/images/vn_01647.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "160000",
+    "datetime": "2026-11-28T20:23:00+07:00",
+    "sender_name": "HOANG NGOC LAN",
+    "receiver_name": "MINH PHAT MOBILE",
+    "receiver_account_last4": "6825",
+    "txn_id": "NL261128UF8160",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01654",
+   "image": "data/soibill-vn/generated/images/vn_01654.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "300000",
+    "datetime": "2026-11-15T18:58:00+07:00",
+    "sender_name": "VU THI TU",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261115MX8986",
+    "message": "TT don 4106"
+   }
+  },
+  {
+   "id": "vn_01662",
+   "image": "data/soibill-vn/generated/images/vn_01662.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "750000",
+    "datetime": "2026-11-29T09:41:00+07:00",
+    "sender_name": "DANG GIA LINH",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261129WM0714",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_01673",
+   "image": "data/soibill-vn/generated/images/vn_01673.jpg",
+   "brand": "ngan_hang_sen",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Sen",
+    "status_text": "Giao dịch thành công",
+    "amount_vnd": "1200000",
+    "datetime": "2026-11-16T21:12:17+07:00",
+    "sender_name": "HUYNH ANH PHUONG",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "FT26320730797",
+    "message": "CK tien vai"
+   }
+  },
+  {
+   "id": "vn_01689",
+   "image": "data/soibill-vn/generated/images/vn_01689.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "375000",
+    "datetime": "2026-11-28T11:43:00+07:00",
+    "sender_name": "LE XUAN BINH",
+    "receiver_name": "CO HANH VAI",
+    "receiver_account_last4": "9373",
+    "txn_id": "NL261128HV2549",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01699",
+   "image": "data/soibill-vn/generated/images/vn_01699.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "100000",
+    "datetime": "2026-11-25T10:11:00+07:00",
+    "sender_name": "DUONG VAN NAM",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261125DU1318",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_01709",
+   "image": "data/soibill-vn/generated/images/vn_01709.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "600000",
+    "datetime": "2026-11-29T15:53:00+07:00",
+    "sender_name": "LY NGOC PHUC",
+    "receiver_name": "BANH MI BA LAN",
+    "receiver_account_last4": "0496",
+    "txn_id": "NL261129VB5172",
+    "message": "chuyen tien mua hang"
+   }
+  },
+  {
+   "id": "vn_01725",
+   "image": "data/soibill-vn/generated/images/vn_01725.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "200000",
+    "datetime": "2026-11-24T10:19:00+07:00",
+    "sender_name": "DO DUC PHUONG",
+    "receiver_name": "TAP HOA THU TRANG",
+    "receiver_account_last4": "8938",
+    "txn_id": "NL261124CG7658",
+    "message": "CK tien hang"
+   }
+  },
+  {
+   "id": "vn_01736",
+   "image": "data/soibill-vn/generated/images/vn_01736.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "180000",
+    "datetime": "2026-11-17T09:01:00+07:00",
+    "sender_name": "PHAN ANH NAM",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261117YQ1681",
+    "message": "PHAN ANH N. chuyen khoan"
+   }
+  },
+  {
+   "id": "vn_01739",
+   "image": "data/soibill-vn/generated/images/vn_01739.jpg",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "250000",
+    "datetime": "2026-11-25T16:02:00+07:00",
+    "sender_name": "VO MINH TRUNG",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261125RY8799",
+    "message": "gui tien hang"
+   }
+  },
+  {
+   "id": "vn_01747",
+   "image": "data/soibill-vn/generated/images/vn_01747.png",
+   "brand": "ngan_hang_lua",
+   "kind": "f4",
+   "split": "test",
+   "labels": {
+    "app_name": "Ngân hàng Lúa",
+    "status_text": "Chuyển khoản thành công",
+    "amount_vnd": "800000",
+    "datetime": "2026-11-30T15:50:00+07:00",
+    "sender_name": "DO BAO HIEU",
+    "receiver_name": "MY PHAM AN NHIEN",
+    "receiver_account_last4": "8159",
+    "txn_id": "NL261130HK8231",
+    "message": "DO BAO H. chuyen khoan"
+   }
+  }
+ ]
+}

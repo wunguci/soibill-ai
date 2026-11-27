@@ -1,1 +1,313 @@
-# AWS SAM template (API Gateway, Lambda, DynamoDB, S3, CloudFront, Budgets)
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: SoiBill (API Gateway, Lambda, DynamoDB, S3, CloudFront, Budgets). Mỗi spec thêm tài nguyên vào cùng template này.
+
+# Quy ước dùng chung cho cả bốn spec (bill-reader, ledger-reconcile, forensics-service, fusion-and-ui):
+# - Vùng triển khai là us-east-1 (fusion-and-ui yêu cầu 16.12). `AWS_REGION` là biến dành riêng của
+#   Lambda: Lambda tự cấp, không được đặt trong Environment. Lệnh triển khai phải dùng --region us-east-1.
+# - Tham số `ExecutionRoleArn` (mặc định rỗng). Khi rỗng, template tạo một role cho mỗi hàm
+#   (điều kiện CreateRoles). Khi khác rỗng, mọi hàm dùng role đó và template không tạo role hay policy nào
+#   (fusion-and-ui yêu cầu 16.11). Mọi role mới phải có `Condition: CreateRoles` và mọi hàm mới phải dùng
+#   `Role: !If [CreateRoles, !GetAtt <Tên>Role.Arn, !Ref ExecutionRoleArn]`.
+# - Không có khóa hay bí mật trong template; cấu hình qua tham số và biến môi trường.
+
+Parameters:
+  ExecutionRoleArn:
+    Type: String
+    Default: ""
+    Description: >-
+      ARN role dùng chung cho mọi hàm Lambda (tin cậy lambda.amazonaws.com, có hợp các quyền của bốn spec).
+      Để trống thì template tự tạo một role cho mỗi hàm.
+    AllowedPattern: '^$|^arn:aws:iam::[0-9]{12}:role/.+$'
+  BedrockReaderModelId:
+    Type: String
+    Default: us.anthropic.claude-haiku-4-5-20251001-v1:0
+    Description: Inference profile của Mỹ cho Claude Haiku 4.5 (đọc bill). Đặt vào BEDROCK_READER_MODEL_ID.
+  BedrockFoundationModelId:
+    Type: String
+    Default: anthropic.claude-haiku-4-5-20251001-v1:0
+    Description: Foundation model mà inference profile trên định tuyến tới (us-east-1, us-east-2, us-west-2).
+  GlobalSeed:
+    Type: String
+    Default: "42"
+    Description: GLOBAL_SEED
+  ReaderMemorySize:
+    Type: Number
+    Default: 3008
+    MinValue: 1024
+    MaxValue: 10240
+    Description: Bộ nhớ (MB) của hàm đọc bill; OCR trên CPU cần nhiều CPU nên đặt cao.
+  LedgerFuzzyWindowS:
+    Type: Number
+    Default: 1800
+    MinValue: 0
+    Description: Cửa sổ thời gian của Fuzzy_Lookup, tính bằng giây. Đặt vào LEDGER_FUZZY_WINDOW_S.
+  LedgerTxnTimeToleranceS:
+    Type: Number
+    Default: 300
+    MinValue: 0
+    Description: Dung sai khi so sánh datetime, tính bằng giây. Đặt vào LEDGER_TXN_TIME_TOLERANCE_S.
+  LayoutDistanceLimit:
+    Type: String
+    Default: "0.105"
+    AllowedPattern: '^$|^(0(\.[0-9]+)?|1(\.0+)?)$'
+    Description: >-
+      Ngưỡng Layout_Distance đã khóa trên tập kiểm định (0 đến 1). Để trống thì luật bố cục không áp dụng.
+      Đặt vào LAYOUT_DISTANCE_LIMIT.
+
+Conditions:
+  CreateRoles: !Equals [!Ref ExecutionRoleArn, ""]
+
+Globals:
+  Function:
+    Architectures: [x86_64]
+
+Resources:
+  # ---- Upload_Bucket (spec bill-reader 2.2, 2.3) ----
+  # Ảnh tải lên nằm dưới uploads/ và tự xóa sau 7 ngày. Spec fusion-and-ui sẽ thêm CorsConfiguration
+  # (ALLOWED_ORIGIN) vào bucket này; không thêm ở đây.
+  UploadBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-all-after-7-days
+            Status: Enabled
+            ExpirationInDays: 7
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 1
+
+  # ---- Reader (spec bill-reader) ----
+  # Chỉ Orchestrator gọi hàm này (lambda:InvokeFunction do spec fusion-and-ui cấp). Không có Events/Api:
+  # hàm đọc bill không có route HTTP nào.
+  ReaderLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-reader
+      RetentionInDays: 7
+
+  ReaderRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRoles
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: reader
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              # Converse dùng quyền bedrock:InvokeModel. Cần cả ARN inference profile lẫn foundation model
+              # mà profile định tuyến tới (profile của Mỹ: us-east-1, us-east-2, us-west-2).
+              - Sid: InvokeHaikuProfile
+                Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource:
+                  - !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/${BedrockReaderModelId}
+                  - !Sub arn:${AWS::Partition}:bedrock:*::foundation-model/${BedrockFoundationModelId}
+              - Sid: ReadUploads
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub ${UploadBucket.Arn}/uploads/*
+              - Sid: WriteLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ReaderLogGroup.Arn # đã kết thúc bằng :*
+
+  ReaderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-reader
+      PackageType: Image
+      MemorySize: !Ref ReaderMemorySize
+      Timeout: 15 # giới hạn tối đa của spec bill-reader 11.5 (không vượt 15 giây)
+      Role: !If [CreateRoles, !GetAtt ReaderRole.Arn, !Ref ExecutionRoleArn]
+      LoggingConfig:
+        LogGroup: !Ref ReaderLogGroup
+      Environment:
+        Variables:
+          # AWS_REGION do Lambda tự cấp (= us-east-1), không đặt ở đây.
+          BEDROCK_READER_MODEL_ID: !Ref BedrockReaderModelId
+          UPLOAD_BUCKET: !Ref UploadBucket
+          GLOBAL_SEED: !Ref GlobalSeed
+    Metadata:
+      Dockerfile: aws/lambda/Dockerfile
+      DockerContext: ..
+      DockerTag: reader
+
+  # ---- Ledger (spec ledger-reconcile 2.1, 2.7, 14.6) ----
+  # Tên bảng do template đặt (`<stack>-ledger`), không có tên cố định hay mã tài khoản. TTL 7 ngày do
+  # ledger loader ghi vào expires_at; DynamoDB xóa mục hết hạn, còn Ledger_Client coi mục hết hạn là vắng.
+  LedgerTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: !Sub ${AWS::StackName}-ledger
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: seller_id
+          AttributeType: S
+        - AttributeName: txn_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: seller_id
+          KeyType: HASH
+        - AttributeName: txn_id
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+
+  # Hàm gói thành container image (Dockerfile riêng, ngữ cảnh là gốc repo) để `sam build` dùng cùng cơ chế
+  # với hàm đọc bill, không cần make hay thư mục build chép tay.
+  LedgerLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-ledger
+      RetentionInDays: 7
+
+  # Chỉ đọc: GetItem và Query trên đúng bảng (bảng không có chỉ mục phụ), cộng ghi nhật ký.
+  LedgerRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRoles
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ledger
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadLedger
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:Query
+                Resource: !GetAtt LedgerTable.Arn
+              - Sid: WriteLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt LedgerLogGroup.Arn # đã kết thúc bằng :*
+
+  LedgerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-ledger
+      PackageType: Image
+      MemorySize: 512 # yêu cầu 14.6: 128 đến 1.024 MB
+      Timeout: 5 # yêu cầu 14.6: 1 đến 5 giây; ngân sách một yêu cầu là 500 ms (yêu cầu 7.2)
+      Role: !If [CreateRoles, !GetAtt LedgerRole.Arn, !Ref ExecutionRoleArn]
+      LoggingConfig:
+        LogGroup: !Ref LedgerLogGroup
+      Environment:
+        Variables:
+          # AWS_REGION do Lambda tự cấp (= us-east-1), không đặt ở đây.
+          LEDGER_TABLE: !Ref LedgerTable
+          LEDGER_FUZZY_WINDOW_S: !Ref LedgerFuzzyWindowS
+          LEDGER_TXN_TIME_TOLERANCE_S: !Ref LedgerTxnTimeToleranceS
+          GLOBAL_SEED: !Ref GlobalSeed
+    Metadata:
+      Dockerfile: aws/lambda/Dockerfile.ledger
+      DockerContext: ..
+      DockerTag: ledger
+
+  # ---- Consistency (spec ledger-reconcile 2.8, 14.6) ----
+  # Không gọi DynamoDB, S3 hay Bedrock: role chỉ có quyền ghi nhật ký.
+  ConsistencyLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-consistency
+      RetentionInDays: 7
+
+  ConsistencyRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRoles
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: consistency
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: WriteLogs
+                Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt ConsistencyLogGroup.Arn # đã kết thúc bằng :*
+
+  ConsistencyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-consistency
+      PackageType: Image
+      MemorySize: 256 # yêu cầu 14.6: 128 đến 1.024 MB
+      Timeout: 3 # yêu cầu 14.6: 1 đến 5 giây
+      Role: !If [CreateRoles, !GetAtt ConsistencyRole.Arn, !Ref ExecutionRoleArn]
+      LoggingConfig:
+        LogGroup: !Ref ConsistencyLogGroup
+      Environment:
+        Variables:
+          LAYOUT_DISTANCE_LIMIT: !Ref LayoutDistanceLimit
+          GLOBAL_SEED: !Ref GlobalSeed
+    Metadata:
+      Dockerfile: aws/lambda/Dockerfile.consistency
+      DockerContext: ..
+      DockerTag: consistency
+
+Outputs:
+  LedgerTableName:
+    Description: Ledger_Table (đặt vào LEDGER_TABLE khi chạy ledger loader)
+    Value: !Ref LedgerTable
+  LedgerTableArn:
+    Value: !GetAtt LedgerTable.Arn
+  LedgerFunctionName:
+    Description: Tên hàm đối soát sổ (đặt vào LEDGER_FUNCTION cho Orchestrator)
+    Value: !Ref LedgerFunction
+  LedgerFunctionArn:
+    Value: !GetAtt LedgerFunction.Arn
+  ConsistencyFunctionName:
+    Description: Tên hàm kiểm tra nhất quán (đặt vào CONSISTENCY_FUNCTION cho Orchestrator)
+    Value: !Ref ConsistencyFunction
+  ConsistencyFunctionArn:
+    Value: !GetAtt ConsistencyFunction.Arn
+  UploadBucketName:
+    Description: Upload_Bucket
+    Value: !Ref UploadBucket
+  ReaderFunctionName:
+    Description: Tên hàm đọc bill (đặt vào READER_FUNCTION cho Orchestrator)
+    Value: !Ref ReaderFunction
+  ReaderFunctionArn:
+    Value: !GetAtt ReaderFunction.Arn

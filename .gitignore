@@ -34,12 +34,19 @@ cdk.out/
 *.pth
 *.ckpt
 *.safetensors
+models/**
+!models/**/README.md
 
 # Data: giữ README, bỏ nội dung dữ liệu
 data/raw/*/*
 !data/raw/*/README.md
 data/soibill-vn/generated/*
 !data/soibill-vn/generated/README.md
+!data/soibill-vn/generated/labels.csv
+!data/soibill-vn/generated/subsets.json
+!data/soibill-vn/generated/manifest.json
+!data/soibill-vn/generated/brand_templates.json
+!data/soibill-vn/generated/postprocess.py
 data/soibill-vn/masks/
 data/user-real/
 data/doctamper-extracted/*
@@ -50,3 +57,6 @@ data/doctamper-extracted/*
 Thumbs.db
 .idea/
 .vscode/
+
+# Scratch
+.scratch/

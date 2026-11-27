@@ -1,0 +1,85 @@
+{
+ "created": "2026-11-26",
+ "global_seed": 42,
+ "notebook": "02-generate-soibill-vn",
+ "brands": {
+  "vi_mau": {
+   "txn_format": "VM + yyMMdd + 5 chữ số",
+   "example_regex": "^VM\\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])\\d{5}$"
+  },
+  "ngan_hang_sen": {
+   "txn_format": "FT + yy + ngày trong năm (3 chữ số) + 6 chữ số",
+   "example_regex": "^FT\\d{2}(00[1-9]|0[1-9]\\d|[12]\\d{2}|3[0-5]\\d|36[0-6])\\d{6}$"
+  },
+  "ngan_hang_lua": {
+   "txn_format": "NL + yyMMdd + 2 chữ in hoa (không có I, O) + 4 chữ số",
+   "example_regex": "^NL\\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])[A-HJ-NP-Z]{2}\\d{4}$"
+  }
+ },
+ "counts_kind_split": {
+  "demo_f3/demo": 1,
+  "demo_f4/demo": 1,
+  "demo_genuine/demo": 1,
+  "f1/test": 109,
+  "f1/train": 158,
+  "f1/val": 33,
+  "f3_error/test": 60,
+  "f3_error/train": 74,
+  "f3_error/val": 16,
+  "f3_perfect/test": 52,
+  "f3_perfect/train": 81,
+  "f3_perfect/val": 17,
+  "f4/test": 54,
+  "f4/train": 79,
+  "f4/val": 17,
+  "genuine/test": 363,
+  "genuine/train": 525,
+  "genuine/val": 112,
+  "injection/test": 30
+ },
+ "n_images": 1783,
+ "n_ledger_entries": 1152,
+ "n_f2_pending": 250,
+ "devices": {
+  "android_360x800": {
+   "w": 360,
+   "h": 800,
+   "dpr": 3.0
+  },
+  "iphone_390x844": {
+   "w": 390,
+   "h": 844,
+   "dpr": 3.0
+  },
+  "pixel_393x851": {
+   "w": 393,
+   "h": 851,
+   "dpr": 2.75
+  },
+  "android_412x915": {
+   "w": 412,
+   "h": 915,
+   "dpr": 2.625
+  },
+  "iphone_375x667": {
+   "w": 375,
+   "h": 667,
+   "dpr": 2.0
+  },
+  "iphone_414x896": {
+   "w": 414,
+   "h": 896,
+   "dpr": 2.0
+  }
+ },
+ "p_dark": 0.35,
+ "fonts": {
+  "noto_bold": "NotoSans-Bold.ttf",
+  "noto_regular": "NotoSans-Regular.ttf",
+  "dejavu_bold": "DejaVuSans-Bold.ttf",
+  "dejavu_serif": "DejaVuSerif.ttf"
+ },
+ "split_rules": "by transaction group; Vi Mau and Ngan hang Sen 70/15/15; Ngan hang Lua test only; f2 and injection test; demo separate",
+ "postprocess": "postprocess.py, same for every image, seed = f'{SEED}-pp-<id>' (injection twins use the base id)",
+ "rules": "simulated brands only; thresholds locked on val; test run once; keep dataset private"
+}

@@ -1,0 +1,35 @@
+{
+ "seller_id": "shop_cohanh",
+ "receiver_name": "CO HANH VAI",
+ "scenarios": [
+  {
+   "file": "scenario1_received.png",
+   "id": "vn_02000",
+   "txn_id": "VM26112986870",
+   "expected_verdict": "RECEIVED",
+   "amount_on_image": 1250000,
+   "amount_in_ledger": 1250000
+  },
+  {
+   "file": "scenario2_template_not_in_ledger.png",
+   "id": "vn_02001",
+   "txn_id": "FT26333970274",
+   "expected_verdict": "NOT_FOUND",
+   "amount_on_image": 1800000,
+   "amount_in_ledger": null
+  },
+  {
+   "file": "scenario3_amount_raised.png",
+   "id": "vn_02002",
+   "txn_id": "VM26112999769",
+   "expected_verdict": "TAMPERED_SUSPECTED",
+   "amount_on_image": 500000,
+   "amount_in_ledger": 50000
+  },
+  {
+   "file": null,
+   "expected_verdict": "TAMPERED_SUSPECTED",
+   "note": "scenario 4 (no ledger, AI-edited bill with injected text) needs F2 from Nova Canvas"
+  }
+ ]
+}

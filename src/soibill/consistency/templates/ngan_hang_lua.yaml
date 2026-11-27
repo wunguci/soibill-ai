@@ -1,0 +1,82 @@
+# Brand_Template: ngan_hang_lua. Sinh bởi scripts/build-brand-templates.py
+# GLOBAL_SEED: 42. Ngày sinh: 2026-11-27. Nguồn giá trị: brand_templates.json (không có bill train).
+# Tọa độ chuẩn hóa 0..1. Tỉ lệ cỡ chữ là xấp xỉ từ bbox trường, không phải
+# số đo dòng OCR. Chỉ thương hiệu giả lập; không có logo hay ảnh nhúng.
+brand: ngan_hang_lua
+txn_id_pattern: ^NL\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])[A-HJ-NP-Z]{2}\d{4}$
+txn_id_prefix: NL
+txn_id_date_encoding: yymmdd
+status_text_phrases:
+- Chuyển khoản thành công
+amount_thousands_sep: ','
+amount_currency_suffix: VND
+anchors:
+  app_name:
+  - 0.1692
+  - 0.0569
+  - 0.5202
+  - 0.0853
+  status_text:
+  - 0.1077
+  - 0.1315
+  - 0.613
+  - 0.1552
+  amount_vnd:
+  - 0.0513
+  - 0.1967
+  - 0.5342
+  - 0.2398
+  receiver_name:
+  - 0.6062
+  - 0.2718
+  - 0.9487
+  - 0.2943
+  receiver_account_last4:
+  - 0.7883
+  - 0.3192
+  - 0.9487
+  - 0.3417
+  sender_name:
+  - 0.6641
+  - 0.3666
+  - 0.9487
+  - 0.3891
+  datetime:
+  - 0.6593
+  - 0.414
+  - 0.9487
+  - 0.4365
+  txn_id:
+  - 0.6475
+  - 0.4614
+  - 0.9487
+  - 0.4839
+  message:
+  - 0.6856
+  - 0.5088
+  - 0.9487
+  - 0.5313
+zones:
+- - 0.0
+  - 0.0
+  - 1.0
+  - 0.1053
+- - 0.0
+  - 0.1115
+  - 1.0
+  - 0.1752
+- - 0.0
+  - 0.1767
+  - 1.0
+  - 0.6458
+footer_top: 0.6969
+footer_line_patterns:
+- (?i)^\s*Biên\s+lai\s+điện\s+tử\s+của\s+Ngân\s+hàng\s+Lúa\s*[.]?\s*$
+- (?i)^\s*Biên\s+lai\s+chỉ\s+có\s+giá\s+trị\s+khi\s+giao\s+dịch\s+có\s+trong\s+sao\s+kê\s*[.]?\s*$
+font_expected_ratio:
+  amount_vnd: 1.9156
+  status_text: 1.0533
+  receiver_name: 1.0
+  datetime: 1.0
+  txn_id: 1.0
+font_tolerance: 0.1

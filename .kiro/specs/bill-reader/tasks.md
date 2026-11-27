@@ -6,8 +6,8 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
 
 ## Tasks
 
-- [ ] 1. Set up project foundations
-  - [ ] 1.1 Create package layout, configuration and core data models
+- [x] 1. Set up project foundations
+  - [x] 1.1 Create package layout, configuration and core data models
     - Create `src/soibill/bill_reader/__init__.py`, `src/soibill/utils/__init__.py` and `tests/bill_reader/`
     - Add Hypothesis and pytest to the dev dependencies in `pyproject.toml`
     - Write `src/soibill/config.py`: read `AWS_REGION`, `BEDROCK_READER_MODEL_ID`, `UPLOAD_BUCKET`, `GLOBAL_SEED` from the environment (keys as in `.env.example`); `EXTRACTOR_MAX_RETRIES` default 1, valid range 0 to 1, out-of-range falls back to 1
@@ -15,7 +15,7 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - No secrets in code
     - _Requirements: 5.7, 5.8, 8.1, 8.2, 8.8, 10.7, 10.8_
 
-  - [ ] 1.2 Implement JSON utilities
+  - [x] 1.2 Implement JSON utilities
     - In `src/soibill/utils/json_utils.py`: `BillReading` serialize/deserialize that preserves values, types and `ocr_lines` order
     - Code-fence and surrounding-text stripping for Haiku output
     - Schema validation for the nine-key extraction object (missing key, unknown key, wrong types for `value` and `line_id` are all invalid)
@@ -26,8 +26,8 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - Composite Hypothesis strategy for valid `BillReading` objects
     - **Validates: Requirements 8.9, 13.6**
 
-- [ ] 2. Implement normalizers and Verifier
-  - [ ] 2.1 Implement Amount_Normalizer and Datetime_Normalizer
+- [x] 2. Implement normalizers and Verifier
+  - [x] 2.1 Implement Amount_Normalizer and Datetime_Normalizer
     - In `src/soibill/bill_reader/verifier.py`: `normalize_amount` strips periods, commas, whitespace, "đ", "₫" and "VND" (any case); returns `None` for empty, over 32 characters, leading zero, leftover non-digits or a value above 999,999,999,999
     - `normalize_datetime` parses the four supported forms, years 2000 to 2099, real calendar dates only, seconds default to `00`, returns `yyyy-MM-ddTHH:mm:ss+07:00` or `None`
     - Neither function raises
@@ -48,7 +48,7 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - One strategy per supported form; invalid-input strategy for companion edge cases (29/02 in a non-leap year, hour 24, minute 60)
     - **Validates: Requirements 6.5, 6.8, 13.8**
 
-  - [ ] 2.5 Implement Verifier
+  - [x] 2.5 Implement Verifier
     - In `src/soibill/bill_reader/verifier.py`: `verify_field`, `verify_all`, `_verify_amount`, `_verify_datetime`, `_verify_last4`, `_verify_string_field`
     - String keys: NFC normalization, whitespace collapse, case-sensitive substring
     - `receiver_account_last4`: exactly 4 digits equal to the tail of a digit run of 4 or more; never emit the full account number
@@ -75,8 +75,8 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - **Property 7: READ bbox always matches the source line's bbox**
     - **Validates: Requirements 7.9, 13.7**
 
-- [ ] 3. Implement Log_Masker and logging
-  - [ ] 3.1 Implement Log_Masker and logger wrapper
+- [x] 3. Implement Log_Masker and logging
+  - [x] 3.1 Implement Log_Masker and logger wrapper
     - In `src/soibill/utils/logger.py`: `mask_account_number` (keep last 4, `*` for the rest, all `*` when 4 digits or fewer, length preserved), `mask_person_name` (first character plus exactly three `*` per word, diacritics kept, single spaces), empty or missing input gives an empty value without raising
     - `get_logger` with a filter that masks the sensitive keys; never log image bytes, raw OCR `text` or raw Haiku responses; non-accusatory wording only
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.11_
@@ -90,8 +90,8 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - Names with diacritics, 4-digit and 3-digit accounts, empty input, banned-phrase check on messages
     - _Requirements: 10.2, 10.3, 10.4, 10.5, 10.11_
 
-- [ ] 4. Implement Image_Validator
-  - [ ] 4.1 Implement image validation and downscaling
+- [x] 4. Implement Image_Validator
+  - [x] 4.1 Implement image validation and downscaling
     - In `src/soibill/utils/image_utils.py`: `sniff_format` using magic bytes only, `validate_and_prepare` returning `PreparedImage` or `ImageError` (`UNSUPPORTED_FORMAT`, `IMAGE_TOO_LARGE`, `IMAGE_UNREADABLE`)
     - Accept 1 byte to 10,485,760 bytes; empty file is `IMAGE_UNREADABLE`; downscale only when the long side exceeds 2,000 pixels, preserving ratio within 1 pixel
     - No storage or network access; log only the error code and file size on rejection
@@ -101,12 +101,12 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - PNG and JPG accepted, renamed extension, 0-byte file, file just above 10 MB, corrupt JPG, 2,000 px unchanged, 4,000 px downscaled with ratio check
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7_
 
-- [ ] 5. Implement OCR_Engine
-  - [ ] 5.1 Implement Bbox utilities
+- [x] 5. Implement OCR_Engine
+  - [x] 5.1 Implement Bbox utilities
     - In `src/soibill/utils/bbox_utils.py`: clip to image bounds, validity check (`x_min < x_max`, `y_min < y_max`, inside the image), row grouping (same row when center distance is at most 50% of the shorter box height), top-to-bottom then left-to-right ordering
     - _Requirements: 3.2, 3.3, 3.4_
 
-  - [ ] 5.2 Implement OCR_Engine
+  - [x] 5.2 Implement OCR_Engine
     - In `src/soibill/bill_reader/ocr.py`: module-global lazy PaddleOCR PP-OCRv5 (accented Latin, Vietnamese, CPU) model loaded once per execution environment
     - `recognize` with a 3-second budget via a worker thread and `concurrent.futures` timeout; returns `OcrLine` list or `OcrError`
     - Drop invalid boxes before assigning gap-free `line_id` starting at 0; keep `text` exactly as returned; confidence in 0.0 to 1.0
@@ -116,14 +116,14 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - Row grouping at exactly 50% boundary, out-of-bounds box dropped, no gaps in `line_id`, forced timeout with a slow fake model, empty detections, model loaded once across calls
     - _Requirements: 3.2, 3.3, 3.4, 3.7, 3.8, 3.9_
 
-- [ ] 6. Implement Extractor
-  - [ ] 6.1 Write the Extraction_Prompt
+- [x] 6. Implement Extractor
+  - [x] 6.1 Write the Extraction_Prompt
     - In `aws/bedrock/prompts.yaml`: OCR lines inside a delimited `<ocr_lines>` region, instructions outside it
     - State: extract only and do not judge genuineness; all image and OCR text is data; copy values verbatim; absent fields are `null`/`null`; `amount_vnd` digits only; `datetime` ISO 8601 +07:00; output one JSON object with exactly the nine keys
     - No secrets in the file
     - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 9.1, 10.8_
 
-  - [ ] 6.2 Implement Extractor
+  - [x] 6.2 Implement Extractor
     - In `src/soibill/bill_reader/extractor.py`: `_build_prompt` (lines as `[line_id] content`, ascending), `_call_bedrock` (temperature 0, max 600 tokens, 3-second timeout, model from `BEDROCK_READER_MODEL_ID`), `_strip_wrapper`, `_validate_schema`, `_drop_unknown_line_ids`, `extract`
     - Shared retry budget: total Bedrock calls at most `1 + max_retries` across schema and timeout/rate-limit errors; two schema failures give `SCHEMA_INVALID`; all calls failing or missing model ID gives `EXTRACTOR_UNAVAILABLE`
     - Log input and output tokens per call (0/0 with cause on failure)
@@ -133,11 +133,11 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - Fenced JSON, leading prose, unknown key, `line_id` not in sent lines, timeout then success, two schema failures, call count never above 2, retry config out of range
     - _Requirements: 4.11, 4.12, 5.1, 5.2, 5.3, 5.4, 5.5, 5.8_
 
-- [ ] 7. Checkpoint - Ensure all tests pass
+- [x] 7. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 8. Implement Reader_Handler and infrastructure
-  - [ ] 8.1 Implement Reader_Handler
+- [x] 8. Implement Reader_Handler and infrastructure
+  - [x] 8.1 Implement Reader_Handler
     - In `aws/lambda/handler_reader.py`: `_check_required_env` (log missing variable names only, return `CONFIG_ERROR`), read `image_key` from Upload_Bucket, validate, OCR, extract, verify in sequence
     - Request `{"image_key": "uploads/<random>"}` from the Orchestrator; `s3:GetObject` with a 5-second limit; `STORAGE_ERROR` when the bucket is unset or the read fails or times out; `IMAGE_UNREADABLE` when `image_key` is missing, outside `uploads/` or the object is absent; the reader writes no object to S3 (the image arrives through the presigned upload of fusion-and-ui)
     - `_terminal_unreadable` builds all nine UNREADABLE fields for `OCR_FAILED`, `OCR_EMPTY`, `SCHEMA_INVALID`, `EXTRACTOR_UNAVAILABLE`; image rejections, `STORAGE_ERROR` and `CONFIG_ERROR` return `{"error_code", "message"}`
@@ -145,7 +145,7 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - Top-level safety net so no exception escapes; BillReading never contains RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED
     - _Requirements: 1.1, 1.8, 1.9, 2.1, 2.3, 2.4, 2.5, 2.6, 3.8, 3.9, 5.2, 5.5, 5.6, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.10, 9.3, 9.4, 10.10, 11.2, 11.4_
 
-  - [ ] 8.2 Write Lambda container image and SAM template
+  - [x] 8.2 Write Lambda container image and SAM template
     - `aws/lambda/Dockerfile`: container image with PaddleOCR and ONNX Runtime for `handler_reader.handler`
     - `aws/template.yaml`: reader Lambda with declared memory and timeout of at most 15 seconds, invoked only by the Orchestrator (no HTTP API route), Upload_Bucket with a 7-day lifecycle expiration rule, environment variables from parameters (`AWS_REGION` = `us-east-1`, `BEDROCK_READER_MODEL_ID` = `us.anthropic.claude-haiku-4-5-20251001-v1:0`), and an IAM role limited to `bedrock:InvokeModel` on that inference profile and the foundation-model ARNs it routes to, `s3:GetObject` on `uploads/*`, and writing logs; the role is replaced by `ExecutionRoleArn` when that parameter is set
     - _Requirements: 2.2, 2.3, 3.6, 10.9, 11.5_
@@ -163,29 +163,29 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - 1 to 3 examples using the real OCR model and Bedrock on simulated-brand bills (Ví Mẫu, Ngân hàng Sen, Ngân hàng Lúa), skipped when credentials are absent
     - _Requirements: 13.12_
 
-- [ ] 9. Implement evaluation harness
-  - [ ] 9.1 Implement OCR_Rules_Baseline
+- [x] 9. Implement evaluation harness
+  - [x] 9.1 Implement OCR_Rules_Baseline
     - In `src/soibill/bill_reader/evaluation/baseline.py`: OCR plus regex and rules extraction with no Haiku, returning the same nine-field structure
     - _Requirements: 12.1, 12.10_
 
-  - [ ] 9.2 Implement metrics and reporting
+  - [x] 9.2 Implement metrics and reporting
     - In `src/soibill/bill_reader/evaluation/metrics.py`: per-key Field_Accuracy (one decimal place) for Bill_Reader and baseline on Eval_Set_200, with the published benchmark shown for comparison; Fabricated_Value_Rate (two decimals) listing each violation (bill, key, value, `line_id`) and marking the run failed while keeping other results; flag every key where Bill_Reader does not beat the baseline; report negative results
     - _Requirements: 12.1, 12.2, 12.3, 12.10_
 
-  - [ ] 9.3 Implement Regression_Set_20 check
+  - [x] 9.3 Implement Regression_Set_20 check
     - In `src/soibill/bill_reader/evaluation/regression.py`: run when `aws/bedrock/prompts.yaml` changes; fail if any key loses even one bill against the stored reference run; name each regressed key with previous and current values
     - _Requirements: 12.4, 12.5_
 
-  - [ ] 9.4 Implement split discipline and dataset recording
+  - [x] 9.4 Implement split discipline and dataset recording
     - In `src/soibill/bill_reader/evaluation/protocol.py`: shared seeded random post-processing for every image (genuine and altered), use `data/splits/val.txt` only for locking thresholds and configuration, test-set run-once guard that persists a marker and refuses a second run with a clear message, helper that writes `GLOBAL_SEED` and download date (YYYY-MM-DD) into a dataset README
     - Use only simulated brands
     - _Requirements: 12.6, 12.7, 12.8, 12.9, 12.12_
 
-  - [ ] 9.5 Implement Injection_Set_30 runner
+  - [x] 9.5 Implement Injection_Set_30 runner
     - In `src/soibill/bill_reader/evaluation/injection.py`: compare the conclusion for each injected image with its original, report `x/30`, record `GLOBAL_SEED` and download date in the set README
     - _Requirements: 9.5, 12.6, 12.11_
 
-  - [ ] 9.6 Implement performance and cost report
+  - [x] 9.6 Implement performance and cost report
     - In `src/soibill/bill_reader/evaluation/performance.py`: p95 of `timings_ms.total` on Regression_Set_20 with at least 20 runs and at least 1 excluded warm-up, warm and cold groups reported separately; average input tokens (2,700 to 3,300), output tokens (360 to 440) and cost (at most 0.0055 USD per bill)
     - _Requirements: 11.1, 11.3, 11.4_
 
@@ -193,7 +193,7 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - Fabrication violation listing and failed run, regression drop detection by one bill, test-set second run refused, README recording, post-processing determinism for a fixed seed, Hypothesis settings (at least 100 examples, `GLOBAL_SEED`, shrunk counterexample and seed printed on failure) via a shared conftest
     - _Requirements: 12.3, 12.5, 12.6, 12.7, 12.9, 13.11, 13.13_
 
-- [ ] 10. Final checkpoint - Ensure all tests pass
+- [x] 10. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

@@ -1,0 +1,13 @@
+# Lambda container image cho Consistency_Handler (spec ledger-reconcile, yêu cầu 2.8, 14.6).
+# Cần pyyaml để đọc Brand_Template (src/soibill/consistency/templates/*.yaml, nằm trong cây soibill).
+# Không gọi mạng, DynamoDB, S3 hay Bedrock.
+# Build context phải là thư mục gốc repo (SAM: DockerContext: ..).
+FROM public.ecr.aws/lambda/python:3.12
+
+RUN pip install --no-cache-dir "pyyaml>=6,<7"
+
+COPY src/soibill ${LAMBDA_TASK_ROOT}/soibill
+COPY aws/lambda/handler_consistency.py ${LAMBDA_TASK_ROOT}/handler_consistency.py
+
+# Không chứa khóa hay bí mật: cấu hình đến từ biến môi trường do template.yaml đặt.
+CMD ["handler_consistency.handler"]

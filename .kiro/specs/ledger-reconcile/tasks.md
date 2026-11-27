@@ -6,14 +6,14 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
 
 ## Tasks
 
-- [ ] 1. Set up foundations
-  - [ ] 1.1 Create package layout, configuration and core data models
+- [x] 1. Set up foundations
+  - [x] 1.1 Create package layout, configuration and core data models
     - Create `src/soibill/ledger/__init__.py`, `src/soibill/consistency/__init__.py`, `tests/ledger/` and `tests/consistency/`
     - Extend `src/soibill/config.py` with `LEDGER_TABLE`, `LEDGER_FUZZY_WINDOW_S` (default 1800), `LEDGER_TXN_TIME_TOLERANCE_S` (default 300) and `LAYOUT_DISTANCE_LIMIT`, read from the environment (keys in `.env.example`; add any missing key there); no hard-coded table name, region or secret
     - Define `LedgerEntry`, `FieldComparison`, `RuleResult`, the `Ledger_Status` and `Reconcile_Reason` value sets, `COMPARED_FIELDS` and `RULE_IDS` in the modules named in the design
     - _Requirements: 2.3, 2.10, 5.3, 8.2, 8.3, 10.1_
 
-  - [ ] 1.2 Implement result builders and JSON serialization
+  - [x] 1.2 Implement result builders and JSON serialization
     - Serialize/deserialize `ReconcileResult` and `ConsistencyResult`, preserving values, types and the order of `fields` and `rules`
     - Builders for the fixed-shape results: Ledger invalid-input, unavailable and internal-error results (five `ledger_check` = `not_compared`, null `ledger_value`, `candidates_count` 0, `timings_ms.lookup` 0 when no call was made); Consistency invalid-input and internal-error results (11 rules `applicable` = false, `INVALID_INPUT` / `INTERNAL_ERROR` detail prefix, `violation_count` 0, `layout_distance` null)
     - `detail` strings in English, 1 to 160 characters, none containing "fake", "scam", "fraud", "forged" or "counterfeit"; no RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED in generated keys or values
@@ -24,8 +24,8 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
     - Composite strategies that build valid result objects directly in the result shape
     - **Validates: Requirements 8.12, 12.10, 16.13**
 
-- [ ] 2. Implement the Matcher
-  - [ ] 2.1 Implement normalizers and name compatibility
+- [x] 2. Implement the Matcher
+  - [x] 2.1 Implement normalizers and name compatibility
     - In `src/soibill/ledger/matcher.py`: `normalize_txn_id` (strip Unicode White_Space, upper-case), `normalize_name` (NFC, `đ`/`Đ` to `d`/`D`, NFD strip marks, upper, keep L*/Nd/space, collapse whitespace), `names_compatible` (equal word count, each word pair mutual prefix; empty names are not comparable)
     - _Requirements: 3.1, 3.2, 3.3, 3.4_
 
@@ -48,12 +48,12 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
     - **Property 9: Name compatibility is symmetric**
     - **Validates: Requirements 3.9, 16.9**
 
-  - [ ] 2.6 Implement field comparisons
+  - [x] 2.6 Implement field comparisons
     - In `matcher.py`: `compare_amount` (`^[0-9]+$` parsed as an integer, leading zeros ignored, non-matching string is `mismatch`), `compare_datetime` (ISO 8601 with offset to UTC, whole seconds, tolerance boundary inclusive, unparseable is `mismatch`), `compare_sender_name`, `compare_last4`
     - `build_field_comparisons` (always five entries in fixed order; copy `value`/`line_id`/`bbox` from READ fields, null for UNREADABLE; `ledger_value` filled for all five whenever an entry was selected; `ledger_value` formats per Requirement 8.7), `matched_on`, `mismatched_fields`
     - _Requirements: 3.5, 3.6, 3.7, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.11, 4.12, 8.3, 8.4, 8.5, 8.6, 8.7_
 
-  - [ ] 2.7 Implement candidate selection and decide_status
+  - [x] 2.7 Implement candidate selection and decide_status
     - In `matcher.py`: `select_fuzzy_candidates` (amount equality and time window with inclusive boundary always; sender filter only when the normalized bill name is non-empty; last4 filter only when READ)
     - `decide_status` as one pure function covering exact hit `match`/`mismatch` (amount mismatch always yields `mismatch`), single fuzzy candidate with `txn_id` UNREADABLE (`match`) or READ-but-absent (`mismatch` with `txn_id` check `mismatch`), 0 candidates (`not_found` / `TXN_ID_ABSENT_FROM_LEDGER`), 2+ candidates (`ambiguous`, count capped at 10), `no_ledger`, and `INSUFFICIENT_FIELDS`
     - Apply the `candidates_count` and `ledger.txn_id` rules of Requirement 8
@@ -71,8 +71,8 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
     - One example per Ledger_Status branch, `"050000"` vs `50000`, datetime tolerance at 300 s and 301 s, Fuzzy_Window boundary, single-candidate fixtures for UNREADABLE and READ-but-absent `txn_id`, empty-name `not_compared`
     - _Requirements: 3.4, 3.5, 4.5, 4.8, 4.9, 4.10, 5.6, 5.7, 6.1_
 
-- [ ] 3. Implement Ledger_Client
-  - [ ] 3.1 Implement DynamoDB access with retry and budget
+- [x] 3. Implement Ledger_Client
+  - [x] 3.1 Implement DynamoDB access with retry and budget
     - In `src/soibill/ledger/ledger_client.py`: `Budget` helper (500 ms per request), `exact_lookup` (GetItem), `query_seller` (one Query reused for Linked_Ledger and Fuzzy_Lookup), `_get_item_with_retry` and `_query_with_retry` (200 ms per call, exactly one retry, at most 4 calls per request), `_validate_entry`, `_hash_txn_id`
     - Drop Expired_Entry items evaluated at `request_time`; discard structurally invalid entries logging only the `txn_id` hash; a discarded Exact_Lookup hit yields `unavailable`; errors yield `LedgerClientError.DYNAMODB_UNAVAILABLE`, never a guessed result
     - Create the boto3 client once per execution environment; log only error class and elapsed ms on errors; only this module imports boto3
@@ -82,8 +82,8 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
     - Single error then successful retry, two consecutive errors, 500 ms budget exhaustion mid-request, discarded entry that is and is not the Exact_Lookup hit, Expired_Entry beside a valid entry, call count never above 4, log lines carry no Seller_Id or item content
     - _Requirements: 7.1, 7.2, 7.4, 7.5, 7.6, 14.3_
 
-- [ ] 4. Implement ledger loader and mock ledger
-  - [ ] 4.1 Implement the ledger loader
+- [x] 4. Implement ledger loader and mock ledger
+  - [x] 4.1 Implement the ledger loader
     - In `src/soibill/ledger/loader.py`: validate each record (`receiver_account_last4` exactly 4 digits, no other attribute besides `seller_id`, `txn_id`, `amount_vnd`, `datetime`, `expires_at` with a run of 5+ digits), set `expires_at` to write time plus 604,800 s, write valid records, reject invalid ones with an error naming the `txn_id` hash and violated rule, keep loading the rest
     - _Requirements: 2.2, 2.6, 2.11_
 
@@ -91,13 +91,13 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
     - **Property 21: Loader rejects only entries that break the attribute rules**
     - **Validates: Requirements 2.6, 2.11**
 
-  - [ ] 4.3 Implement the mock-ledger builder
+  - [x] 4.3 Implement the mock-ledger builder
     - Script in `scripts/` (not a notebook) that builds `data/soibill-vn/ledger-mock/ledger.json` from the SoiBill-VN generated bill metadata: one record per Group_Genuine and Group_F4_Raised_Amount bill across train, validation and test, unraised amount for F4, no `txn_id` of any Group_F3 bill, brands limited to the three simulated ones
     - Write `GLOBAL_SEED` and the generation date (YYYY-MM-DD) into `data/soibill-vn/ledger-mock/README.md`; state the Ngân hàng Lúa `txn_id` pattern with one example in `data/soibill-vn/README.md`
     - _Requirements: 2.9, 9.7, 13.8, 15.10_
 
-- [ ] 5. Implement Ledger_Handler
-  - [ ] 5.1 Implement Ledger_Handler
+- [x] 5. Implement Ledger_Handler
+  - [x] 5.1 Implement Ledger_Handler
     - In `aws/lambda/handler_ledger.py`: `_check_required_env` (`LEDGER_TABLE`, `AWS_REGION`; log missing names only), `_validate_request` (BillReading shape, Seller_Id 1 to 64 characters, `request_time`), treat all fields UNREADABLE when `reader_status` is not `OK`, orchestrate Exact_Lookup then a single `query_seller`, call Matcher, assemble `ReconcileResult` with `timings_ms`
     - Top-level safety net so no exception escapes; never return the Seller_Id; mask names and account numbers through Log_Masker with a fixed placeholder on masker failure; log `cold_start` and start-up time
     - _Requirements: 1.1, 1.5, 1.6, 1.7, 1.8, 1.9, 2.4, 2.5, 4.1, 5.1, 5.2, 6.2, 6.3, 6.5, 7.3, 8.1, 8.8, 8.11, 13.3, 13.4, 13.6, 13.7, 13.9, 14.4, 14.5_
@@ -136,27 +136,27 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
     - **Property 13: Ledger entry order never affects the result**
     - **Validates: Requirements 7.6, 16.12**
 
-- [ ] 6. Checkpoint - Ensure all tests pass
+- [x] 6. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 7. Implement Consistency_Checker
-  - [ ] 7.1 Implement Validators
+- [x] 7. Implement Consistency_Checker
+  - [x] 7.1 Implement Validators
     - In `src/soibill/consistency/validators.py`: `BrandTemplate` dataclass, `txn_id_matches`, `decode_txn_id_date`, `amount_matches_display_style` (value `^[1-9][0-9]{0,11}$` and OCR line text with the template separator and suffix), `is_plausible_datetime` (years 2000 to 2099, not later than `request_time` + 300 s), `layout_distance` (mean clipped Euclidean distance over fields with an anchor, in [0.0, 1.0]), `is_in_any_zone`, `font_ratio_within_tolerance`
     - Pure functions, no I/O, never raise
     - _Requirements: 9.5, 9.6, 10.4, 10.8, 10.9, 11.1, 11.6, 11.9, 11.10_
 
-  - [ ] 7.2 Create the three Brand_Template files
+  - [x] 7.2 Create the three Brand_Template files
     - In `src/soibill/consistency/templates/`: `vi_mau.yaml` (`VM` + valid `yymmdd` + 5 digits), `ngan_hang_sen.yaml` (`FT` + 2-digit year + day of year 001 to 365/366 + 6 digits), `ngan_hang_lua.yaml` (a two-letter prefix other than `VM` and `FT` that cannot overlap the other two patterns)
     - Each file declares every item of Requirement 9.8 with in-range values; no real bank or wallet name and no embedded image
     - _Requirements: 9.4, 9.5, 9.6, 9.7, 9.8, 13.8_
 
-  - [ ] 7.3 Implement Brand_Detector and Rule_Engine
+  - [x] 7.3 Implement Brand_Detector and Rule_Engine
     - In `src/soibill/consistency/rules.py`: `detect_brand` (whole-word match on normalized `app_name`; none or two-plus matches give `UNKNOWN`), `_load_template` (cached once per execution environment; missing, unparseable or out-of-range file treats the brand as `UNKNOWN` and logs the brand id only), `_find_status_bar_time` (top 8% of image height, smallest `line_id`, exactly one `HH:mm`), `_compute_layout_distance`, `_find_odd_lines`, `evaluate`
     - Evaluate all eleven Rule_Id values in Glossary order; UNKNOWN brand disables the seven brand-dependent rules; UNREADABLE inputs give `applicable` = false with a `missing:` detail; incomplete templates give `template_incomplete`; `layout_distance` null with fewer than 3 anchored READ fields; `violations` and `violation_count` derived from `rules`
     - `detail` strings contain no names, no `receiver_account_last4` and no run of 5+ digits; `footer_odd_lines` detail holds only a `line_id`
     - _Requirements: 9.1, 9.2, 9.3, 9.9, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11, 10.12, 10.13, 10.14, 10.15, 11.1, 11.2, 11.3, 11.5, 11.6, 11.7, 11.8, 11.11, 11.12, 12.3, 12.4, 12.5_
 
-  - [ ] 7.4 Implement Consistency_Handler
+  - [x] 7.4 Implement Consistency_Handler
     - In `aws/lambda/handler_consistency.py`: validate the request and `request_time`, treat all fields UNREADABLE when `reader_status` is not `OK`, sanitize `expected_receiver` and `font_features` (non-objects are ignored), call `evaluate`, assemble `ConsistencyResult` with `timings_ms` (`rules`, `total`)
     - Top-level safety net returning the `INTERNAL_ERROR` result; no network, DynamoDB, S3 or Bedrock call; log `cold_start` once per environment
     - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 1.9, 1.10, 12.1, 12.2, 12.6, 12.9, 12.11, 13.2, 14.4, 14.5_
@@ -196,8 +196,8 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
     - One example per response shape: valid input, invalid BillReading, invalid `request_time`, non-object `expected_receiver` / `font_features` ignored, internal error; no exception escapes
     - _Requirements: 1.2, 1.5, 1.6, 1.8, 1.10, 12.11_
 
-- [ ] 8. Declare infrastructure
-  - [ ] 8.1 Extend the SAM template
+- [x] 8. Declare infrastructure
+  - [x] 8.1 Extend the SAM template
     - In `aws/template.yaml`: `Ledger_Table` (partition key `seller_id`, sort key `txn_id`, on-demand billing, TTL on `expires_at`), Ledger and Consistency Lambda functions with memory 128 to 1,024 MB and timeout 1 to 5 s, environment variables from parameters (`LEDGER_TABLE`, `AWS_REGION`, tolerances), Ledger role limited to `dynamodb:GetItem` and `dynamodb:Query` on the table plus logs, Consistency role with logs only; both roles are created only when the parameter `ExecutionRoleArn` is empty, otherwise both functions use that role; region `us-east-1`
     - Keep the stack rebuildable with one SAM deploy command; no secrets in the template
     - _Requirements: 2.1, 2.3, 2.7, 2.8, 14.6_
@@ -206,34 +206,34 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
     - Parse `aws/template.yaml` and assert the table keys, billing mode, TTL, IAM scopes and function limits; scan `src/soibill/ledger/`, `src/soibill/consistency/` and the two handlers for `(AKIA|ASIA)[A-Z0-9]{16}`, secret-like string assignments, and Bedrock or model-endpoint imports (expect 0 matches); assert `ledger.json` brands are only the three simulated ones and no `txn_id` of a Group_F3 bill appears
     - _Requirements: 2.1, 2.7, 2.8, 2.9, 2.10, 13.2, 13.8_
 
-- [ ] 9. Checkpoint - Ensure all tests pass
+- [x] 9. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 10. Implement evaluation harness
-  - [ ] 10.1 Implement Baseline_TxnId_Only
+- [x] 10. Implement evaluation harness
+  - [x] 10.1 Implement Baseline_TxnId_Only
     - In `src/soibill/ledger/evaluation/baseline.py`: `match` when the `txn_id` exists in the ledger, `not_found` otherwise, no other field compared
     - _Requirements: 15.6_
 
-  - [ ] 10.2 Implement ledger metrics and reporting
+  - [x] 10.2 Implement ledger metrics and reporting
     - In `src/soibill/ledger/evaluation/metrics.py`: Ledger_Status distribution per group (Group_F3_Perfect, Group_F3_Template_Errors, Group_F4_Raised_Amount, Group_Genuine) with counts and one-decimal percentages, amount-catch rate (target 100%), `match` percentage on Group_F3 groups (target 0.0%), false-alarm rate on Group_Genuine; every figure next to the Baseline_TxnId_Only figure, with each group where Ledger_Reconciler is not better stated explicitly; actual values reported even when targets are missed
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.6_
 
-  - [ ] 10.3 Implement consistency metrics
+  - [x] 10.3 Implement consistency metrics
     - In `src/soibill/consistency/evaluation/metrics.py`: per group mean `violation_count` (two decimals), percentage with `violation_count` of at least 1, per-Rule_Id Violation percentage over all bills of the group (inapplicable counts as not violating), mean `layout_distance` (three decimals, null with group size when empty); no baseline figure
     - _Requirements: 15.5, 15.6_
 
-  - [ ] 10.4 Implement split discipline and dataset recording
+  - [x] 10.4 Implement split discipline and dataset recording
     - In `src/soibill/ledger/evaluation/protocol.py`: same seeded random post-processing for every image (genuine and altered), validation split only for locking values, test-split run-once guard that exits non-zero with a clear message when `data/metrics/evaluation-results.json` already holds a completed test run and leaves the stored result unchanged, helper that writes `GLOBAL_SEED` and download date (YYYY-MM-DD) into a dataset README
     - Use only simulated brands
     - _Requirements: 15.8, 15.9, 15.10, 15.11, 15.12_
 
-  - [ ] 10.5 Implement threshold locking and negative-result recording
+  - [x] 10.5 Implement threshold locking and negative-result recording
     - In `src/soibill/ledger/evaluation/calibration.py`: choose Time_Tolerance and Fuzzy_Window on `data/splits/val.txt` for a Group_Genuine false-alarm rate of at most 1.0% (keep the lowest-rate value and record the negative result when none reaches it); lock `LAYOUT_DISTANCE_LIMIT` so at most 1% of validation Group_Genuine bills violate that rule; write the values and validation results to `data/metrics/evaluation-results.json` before the test split runs
     - Record every negative result (target missed, not better than baseline, Rule_Id above 1.0% on Group_Genuine) with measured value, target and a cause of at most 300 characters; write `GLOBAL_SEED`, run date and group sizes after the test run
     - Do not touch `notebooks/`
     - _Requirements: 5.9, 11.4, 15.4, 15.7, 15.8, 15.14_
 
-  - [ ] 10.6 Implement latency and cost report
+  - [x] 10.6 Implement latency and cost report
     - In `src/soibill/ledger/evaluation/performance.py`: p50 and p95 of `timings_ms.total` for the warm group (at least 100 invocations over Regression_Set_20, each bill at least 5 times, at least 1 warm-up excluded) and the cold group (at least 5 cold starts per handler) separately, next to the limits of 300 ms (Ledger_Handler) and 100 ms (Consistency_Handler); cost of table plus both functions against 1.00 USD; misses reported as negative results without changing targets or the request set
     - _Requirements: 14.1, 14.2, 14.4, 14.5, 14.7, 14.8, 15.13_
 
@@ -245,7 +245,7 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
     - 1 to 3 examples loaded from `data/soibill-vn/ledger-mock/ledger.json`, covering at least one `match` and one `not_found`; skipped when AWS credentials are absent; stay within the AWS budget
     - _Requirements: 16.20_
 
-- [ ] 11. Final checkpoint - Ensure all tests pass
+- [x] 11. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
