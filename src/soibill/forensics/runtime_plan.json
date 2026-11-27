@@ -1,0 +1,222 @@
+{
+  "created_on": "2026-11-27",
+  "global_seed": 42,
+  "model": "soibill-forensics-v2",
+  "onnx": "model.onnx",
+  "precision": "fp32",
+  "thresholds_file": "src/soibill/forensics/thresholds.json (06b, unchanged)",
+  "tile": 512,
+  "overlap": 64,
+  "tile_policy": "full",
+  "parallel": {
+    "sessions": 3,
+    "intra_op_threads": 2,
+    "inter_op_threads": 1,
+    "batch": 1,
+    "assignment": "round-robin by tile index"
+  },
+  "lambda": {
+    "memory_mb": 10240,
+    "vcpu": 6
+  },
+  "estimate_lambda": [
+    {
+      "config": "3x2",
+      "vcpu": 6,
+      "domain": "soibill_vn",
+      "p50_s": 13.21,
+      "p95_s": 13.21,
+      "max_s": 13.21
+    },
+    {
+      "config": "3x2",
+      "vcpu": 6,
+      "domain": "aiforge",
+      "p50_s": 6.6,
+      "p95_s": 23.13,
+      "max_s": 23.13
+    },
+    {
+      "config": "6x1",
+      "vcpu": 6,
+      "domain": "soibill_vn",
+      "p50_s": 15.72,
+      "p95_s": 15.72,
+      "max_s": 15.72
+    },
+    {
+      "config": "6x1",
+      "vcpu": 6,
+      "domain": "aiforge",
+      "p50_s": 7.85,
+      "p95_s": 31.43,
+      "max_s": 31.43
+    }
+  ],
+  "budget_p95_s": 3.5,
+  "pass": false,
+  "if_fail": "run forensics asynchronously: return the ledger verdict first, attach the tampering label when ready",
+  "kaggle_cpu": {
+    "cpu_count": 4,
+    "onnxruntime": "1.32.0",
+    "speed": [
+      {
+        "domain": "aiforge",
+        "config": "1x2",
+        "tiles_median": 4.0,
+        "p50_s": 6.43,
+        "p95_s": 32.13,
+        "max_s": 32.14,
+        "speedup_p95_vs_1x4": 0.82
+      },
+      {
+        "domain": "aiforge",
+        "config": "1x4",
+        "tiles_median": 4.0,
+        "p50_s": 5.12,
+        "p95_s": 26.29,
+        "max_s": 26.33,
+        "speedup_p95_vs_1x4": 1.0
+      },
+      {
+        "domain": "aiforge",
+        "config": "2x1",
+        "tiles_median": 4.0,
+        "p50_s": 7.59,
+        "p95_s": 37.62,
+        "max_s": 39.21,
+        "speedup_p95_vs_1x4": 0.7
+      },
+      {
+        "domain": "aiforge",
+        "config": "2x2",
+        "tiles_median": 4.0,
+        "p50_s": 7.4,
+        "p95_s": 30.46,
+        "max_s": 37.75,
+        "speedup_p95_vs_1x4": 0.86
+      },
+      {
+        "domain": "aiforge",
+        "config": "4x1",
+        "tiles_median": 4.0,
+        "p50_s": 8.02,
+        "p95_s": 39.33,
+        "max_s": 39.7,
+        "speedup_p95_vs_1x4": 0.67
+      },
+      {
+        "domain": "soibill_vn",
+        "config": "1x2",
+        "tiles_median": 10.0,
+        "p50_s": 15.98,
+        "p95_s": 16.2,
+        "max_s": 16.25,
+        "speedup_p95_vs_1x4": 0.9
+      },
+      {
+        "domain": "soibill_vn",
+        "config": "1x4",
+        "tiles_median": 10.0,
+        "p50_s": 13.57,
+        "p95_s": 14.63,
+        "max_s": 15.07,
+        "speedup_p95_vs_1x4": 1.0
+      },
+      {
+        "domain": "soibill_vn",
+        "config": "2x1",
+        "tiles_median": 10.0,
+        "p50_s": 18.71,
+        "p95_s": 19.1,
+        "max_s": 19.2,
+        "speedup_p95_vs_1x4": 0.77
+      },
+      {
+        "domain": "soibill_vn",
+        "config": "2x2",
+        "tiles_median": 10.0,
+        "p50_s": 15.05,
+        "p95_s": 18.77,
+        "max_s": 18.95,
+        "speedup_p95_vs_1x4": 0.78
+      },
+      {
+        "domain": "soibill_vn",
+        "config": "4x1",
+        "tiles_median": 10.0,
+        "p50_s": 19.17,
+        "p95_s": 19.41,
+        "max_s": 19.42,
+        "speedup_p95_vs_1x4": 0.75
+      }
+    ],
+    "heavy": [
+      {
+        "config": "1x2",
+        "tiles_max": 20,
+        "max_s": 32.86
+      },
+      {
+        "config": "1x4",
+        "tiles_max": 20,
+        "max_s": 28.26
+      },
+      {
+        "config": "2x1",
+        "tiles_max": 20,
+        "max_s": 38.39
+      },
+      {
+        "config": "2x2",
+        "tiles_max": 20,
+        "max_s": 34.39
+      },
+      {
+        "config": "4x1",
+        "tiles_max": 20,
+        "max_s": 39.39
+      }
+    ],
+    "init": [
+      {
+        "config": "1x4",
+        "init_s": 1.04,
+        "rss_mb": 1099
+      },
+      {
+        "config": "1x2",
+        "init_s": 0.43,
+        "rss_mb": 882
+      },
+      {
+        "config": "2x2",
+        "init_s": 0.96,
+        "rss_mb": 1889
+      },
+      {
+        "config": "2x1",
+        "init_s": 0.88,
+        "rss_mb": 1782
+      },
+      {
+        "config": "4x1",
+        "init_s": 1.95,
+        "rss_mb": 3756
+      }
+    ],
+    "sec_per_tile_per_session": {
+      "1x2": 1.608,
+      "1x4": 1.363,
+      "2x1": 3.85,
+      "2x2": 3.292,
+      "4x1": 7.836
+    },
+    "overhead_ms_per_tile": 4.5
+  },
+  "score_check": {
+    "max_abs_diff_vs_06b": 3.5762786865234375e-07,
+    "max_abs_diff_between_configs": 0.0
+  },
+  "note": "Lambda CPU speed may differ from Kaggle; re-measure p95 after deployment."
+}
