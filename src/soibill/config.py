@@ -115,3 +115,21 @@ REQUIRED_LEDGER_ENV = (
     "LEDGER_TABLE",
     "AWS_REGION",
 )
+
+
+# --- OCR (bill-reader 3.8) ------------------------------------------------------------------
+OCR_TIMEOUT_DEFAULT_S = 3.0
+
+
+def ocr_timeout_s() -> float:
+    """OCR budget per image in seconds from `OCR_TIMEOUT_S` (1 to 12); 3.0 when unset or invalid.
+
+    The spec value is 3 s. The deployed template may raise it while the real Lambda OCR time is
+    measured, because the 2-vCPU Lambda is slower than the development machine.
+    """
+    raw = _env("OCR_TIMEOUT_S")
+    try:
+        value = float(raw)
+    except (TypeError, ValueError):
+        return OCR_TIMEOUT_DEFAULT_S
+    return value if 1.0 <= value <= 12.0 else OCR_TIMEOUT_DEFAULT_S

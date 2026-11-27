@@ -30,6 +30,13 @@ Parameters:
     Type: String
     Default: "42"
     Description: GLOBAL_SEED
+  OcrTimeoutS:
+    Type: String
+    Default: "8"
+    AllowedPattern: '^([1-9]|1[0-2])(\.[0-9]+)?$'
+    Description: >-
+      Giới hạn thời gian OCR mỗi ảnh (giây, 1 đến 12). Spec là 3 giây; đặt 8 trong lúc đo thời gian OCR thật
+      trên Lambda 2 vCPU. Đặt vào OCR_TIMEOUT_S.
   ReaderMemorySize:
     Type: Number
     Default: 3008
@@ -128,6 +135,7 @@ Resources:
         Variables:
           # AWS_REGION do Lambda tự cấp (= us-east-1), không đặt ở đây.
           BEDROCK_READER_MODEL_ID: !Ref BedrockReaderModelId
+          OCR_TIMEOUT_S: !Ref OcrTimeoutS
           UPLOAD_BUCKET: !Ref UploadBucket
           GLOBAL_SEED: !Ref GlobalSeed
     Metadata:

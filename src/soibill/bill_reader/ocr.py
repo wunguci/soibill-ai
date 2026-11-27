@@ -116,6 +116,18 @@ def get_model() -> Any:
     return _MODEL
 
 
+def warm_up() -> None:
+    """Load the model and run one small inference with text, so ONNX Runtime finishes its
+    first-run initialization during Lambda init instead of inside the first request's budget."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+
+    img = Image.new("RGB", (480, 96), "white")
+    ImageDraw.Draw(img).text((12, 30), "SOIBILL 1.250.000 VM26112986870", fill="black")
+    rgb = np.asarray(img)
+    get_model().predict(np.ascontiguousarray(rgb[:, :, ::-1]))
+
+
 def _poly_to_bbox(poly: Any) -> Bbox | None:
     """Axis-aligned box from a polygon ``[[x, y], ...]`` or ``[x0, y0, x1, y1]``."""
     try:

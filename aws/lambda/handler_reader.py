@@ -104,7 +104,7 @@ def _warm_ocr() -> None:
     if not os.environ.get("AWS_LAMBDA_FUNCTION_NAME") or os.environ.get("SOIBILL_WARM_OCR") == "0":
         return
     try:
-        ocr.get_model()
+        ocr.warm_up()
     except Exception as exc:  # noqa: BLE001 - lazy load on first request instead
         log.warning("ocr_warmup_failed", extra={"error_type": type(exc).__name__})
 
@@ -254,7 +254,7 @@ def handler(event: Any, context: Any = None) -> dict[str, Any]:
 
         stage = "ocr"
         t = time.perf_counter()
-        lines = ocr.recognize(prepared)
+        lines = ocr.recognize(prepared, timeout_s=config.ocr_timeout_s())
         timings["ocr"] = _ms(t, time.perf_counter())
         if isinstance(lines, OcrError):
             return _done(_terminal_unreadable(READER_STATUS_OCR_FAILED, size, _finish_timings(timings, t0)), t0, cold)

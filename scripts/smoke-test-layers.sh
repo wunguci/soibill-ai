@@ -62,7 +62,8 @@ for tag, x, t in (("ledger", l, lms), ("consist", c, cms)):
     if "errorMessage" in x:
         print(f"  {tag} [FAIL] {t} ms  {x.get('errorType')}: {x['errorMessage'][:300]}")
     elif tag == "ledger":
-        print(f"  ledger  {x.get('status')} / {x.get('reason')}  {t} ms  matched_on={x.get('matched_on')} mismatched={x.get('mismatched_fields')}")
+        g = x.get("ledger", {})
+        print(f"  ledger  {g.get('status')} / {g.get('reason')}  {t} ms  txn_id={g.get('txn_id')} matched_on={g.get('matched_on')} mismatched={g.get('mismatched_fields')}")
     else:
         print(f"  consist brand={x.get('brand')} violations={x.get('violations')} layout_distance={x.get('layout_distance')}  {t} ms")
 PY
