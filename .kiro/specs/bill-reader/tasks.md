@@ -138,21 +138,21 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
 
 - [ ] 8. Implement Reader_Handler and infrastructure
   - [ ] 8.1 Implement Reader_Handler
-    - In `aws/lambda/handler_reader.py`: `_check_required_env` (log missing variable names only, return `CONFIG_ERROR`), validate, store, OCR, extract, verify in sequence
-    - S3 put with a random key of at least 128 bits of entropy and no names in the key; `STORAGE_ERROR` when the bucket is unset or the write fails (5-second limit, no partial object)
+    - In `aws/lambda/handler_reader.py`: `_check_required_env` (log missing variable names only, return `CONFIG_ERROR`), read `image_key` from Upload_Bucket, validate, OCR, extract, verify in sequence
+    - Request `{"image_key": "uploads/<random>"}` from the Orchestrator; `s3:GetObject` with a 5-second limit; `STORAGE_ERROR` when the bucket is unset or the read fails or times out; `IMAGE_UNREADABLE` when `image_key` is missing, outside `uploads/` or the object is absent; the reader writes no object to S3 (the image arrives through the presigned upload of fusion-and-ui)
     - `_terminal_unreadable` builds all nine UNREADABLE fields for `OCR_FAILED`, `OCR_EMPTY`, `SCHEMA_INVALID`, `EXTRACTOR_UNAVAILABLE`; image rejections, `STORAGE_ERROR` and `CONFIG_ERROR` return `{"error_code", "message"}`
-    - `timings_ms` with `validate`, `store`, `ocr`, `extract`, `verify`, `total` as non-negative integers and `total` at least the sum of the rest; log `cold_start` and start-up time
+    - `timings_ms` with `validate`, `store` (now the duration of the S3 read; key name kept for interface stability), `ocr`, `extract`, `verify`, `total` as non-negative integers and `total` at least the sum of the rest; log `cold_start` and start-up time
     - Top-level safety net so no exception escapes; BillReading never contains RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED
-    - _Requirements: 1.8, 2.1, 2.3, 2.4, 2.5, 2.6, 3.8, 3.9, 5.2, 5.5, 5.6, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.10, 9.3, 9.4, 10.10, 11.2, 11.4_
+    - _Requirements: 1.1, 1.8, 1.9, 2.1, 2.3, 2.4, 2.5, 2.6, 3.8, 3.9, 5.2, 5.5, 5.6, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.10, 9.3, 9.4, 10.10, 11.2, 11.4_
 
   - [ ] 8.2 Write Lambda container image and SAM template
     - `aws/lambda/Dockerfile`: container image with PaddleOCR and ONNX Runtime for `handler_reader.handler`
-    - `aws/template.yaml`: reader Lambda with declared memory and timeout of at most 15 seconds, HTTP API route, Upload_Bucket with a 7-day lifecycle expiration rule, environment variables from parameters, and an IAM role limited to invoking the model in `BEDROCK_READER_MODEL_ID`, read/write on Upload_Bucket, and writing logs
+    - `aws/template.yaml`: reader Lambda with declared memory and timeout of at most 15 seconds, invoked only by the Orchestrator (no HTTP API route), Upload_Bucket with a 7-day lifecycle expiration rule, environment variables from parameters (`AWS_REGION` = `us-east-1`, `BEDROCK_READER_MODEL_ID` = `us.anthropic.claude-haiku-4-5-20251001-v1:0`), and an IAM role limited to `bedrock:InvokeModel` on that inference profile and the foundation-model ARNs it routes to, `s3:GetObject` on `uploads/*`, and writing logs; the role is replaced by `ExecutionRoleArn` when that parameter is set
     - _Requirements: 2.2, 2.3, 3.6, 10.9, 11.5_
 
   - [ ]* 8.3 Write unit tests for Reader_Handler
-    - One example per terminal outcome (`OK`, `OCR_FAILED`, `OCR_EMPTY`, `SCHEMA_INVALID`, `EXTRACTOR_UNAVAILABLE`, `STORAGE_ERROR`, `CONFIG_ERROR`, each image error) with mocked S3, Bedrock and OCR; no exception escapes; BillReading has exactly five top-level keys and nine field keys; injection-text example keeps the nine keys and a valid `reader_status`
-    - _Requirements: 2.4, 2.5, 5.6, 8.1, 8.2, 8.3, 9.3, 9.4, 10.10_
+    - One example per terminal outcome (`OK`, `OCR_FAILED`, `OCR_EMPTY`, `SCHEMA_INVALID`, `EXTRACTOR_UNAVAILABLE`, `STORAGE_ERROR`, `CONFIG_ERROR`, each image error) with mocked S3, Bedrock and OCR, plus `IMAGE_UNREADABLE` for a missing key, a key outside `uploads/` and an absent object, and `STORAGE_ERROR` for a read timeout; no `put_object` call in any path; no exception escapes; BillReading has exactly five top-level keys and nine field keys; injection-text example keeps the nine keys and a valid `reader_status`
+    - _Requirements: 1.9, 2.1, 2.4, 2.5, 5.6, 8.1, 8.2, 8.3, 9.3, 9.4, 10.10_
 
   - [ ]* 8.4 Write property test for schema-invalid Haiku responses
     - **Property 9: Schema-invalid Haiku responses always resolve to nine UNREADABLE fields**

@@ -1,8 +1,26 @@
 # Design Document
 
+## Revision 2026-11-27 (overrides any conflicting text below)
+
+The notebooks 04b to 06d fixed the model and runtime on the validation split. These decisions replace the earlier assumptions of this design:
+
+| Topic | Decision | Source |
+|---|---|---|
+| Call path | Called synchronously by Forensics_Followup after the first verdict. Not in the 5-second path. Lambda timeout 30 s, inference limit 20 s. | 06b, 06d: 5.5 to 13.6 s per 10-tile bill on Kaggle CPUs |
+| Model input | `image`, float32, n×3×512×512, RGB 0..1. Normalization and the 3 SRM channels are inside the graph. `Input_Preparer` only converts to RGB, divides by 255 and tiles. | `inference_contract.json` |
+| Model output | `logits`, n×1×512×512. Sigmoid is always applied per tile, then tiles are merged by mean. | `inference_contract.json` |
+| Tile grid | 512 with overlap 64 (step 448). Pad right and bottom with zeros only up to 512 when a side is smaller. Origins `range(0, P-512+1, 448)` plus `P-512` on each axis, where P is the padded side. Every tile is scored (`tile_policy` = `full`). | 04b to 06c; field-only tiles rejected in 06c |
+| Image_Score | `agg_top0_5`: mean of the top `max(1, floor(0.005*N))` values of the whole map, rounded to 4 decimals. Independent of field boxes. | 05b (H1 not supported) |
+| Group_Score | Still computed per Key_Field_Group (top 5% in the bbox). Used only for `image_key_field`, the per-field `above_threshold` and the fusion features. | unchanged |
+| Runtime | fp32 `model.onnx`, one session, `intra_op_num_threads` = vCPU count (`os.sched_getaffinity` or `os.cpu_count`), `inter_op_num_threads` = 1, one tile per `run`. No INT8, no parallel sessions. | 06b (INT8 drift 0.097), 06d (parallel sessions slower) |
+| Thresholds | `src/soibill/forensics/thresholds.json` from 06b (`soibill_vn_synthetic` image 0.9873, field 0.9943; `document_scan` image 0.9884, field 0.9997; `real_phone_screenshot` provisional copy). Each Domain has `tile_policy` `{"mode": "full"}`; any other mode is `THRESHOLDS_UNAVAILABLE`. | 06b, 06c |
+| Config files | `src/soibill/forensics/runtime_plan.json` (model name, ONNX file, precision, tile, overlap, session settings) and `src/soibill/forensics/inference_contract.json`. Model_Version is the `model` key of the runtime plan. | 06d |
+| Lambda | Container image, memory 3,008 to 10,240 MB chosen by measurement (Requirement 15.5), timeout 30 s. | Requirement 15 |
+| Validation check | An integration test recomputes the Image_Score of the 40 benchmark images of 06d when the images are available locally and compares with `data/metrics/val_scores_fp32.csv` (tolerance 0.0001). It is skipped when the images are absent. | Requirement 8.4 |
+
 ## Overview
 
-Forensics_Service is layer 4 of SoiBill: per-field image forensics (Contribution 2). It takes the field bounding boxes already read by layer 1 (bill-reader) and a prepared bill image, runs a segmentation model exported to ONNX on CPU, and turns the resulting pixel-level tampering probabilities into a heatmap, five per-field scores, one image score, and a set of file-level metadata features. It runs in parallel with layer 2 (ledger-reconcile) and layer 3 (consistency-check) so the whole system stays under a 5-second p95.
+Forensics_Service is layer 4 of SoiBill: per-field image forensics (Contribution 2). It takes the field bounding boxes already read by layer 1 (bill-reader) and a prepared bill image, runs a segmentation model exported to ONNX on CPU, and turns the resulting pixel-level tampering probabilities into a heatmap, five per-field scores, one image score, and a set of file-level metadata features. It is called by Forensics_Followup (fusion-and-ui) after the first verdict has been returned, so its run time is outside the 5-second p95 of the first verdict.
 
 Like the other layers, Forensics_Service never concludes RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED. It reports scores, thresholds and flags as evidence only; every decision stays in layer 5 (fusion-and-ui). The only "judgment" this layer makes is the boolean `above_threshold`, which is a locked numeric comparison, not a verdict.
 
@@ -25,17 +43,18 @@ The design goal is the same "thin handler, pure core, isolated I/O" shape as bil
 Code layout (per `tech.md`):
 
 - `src/soibill/forensics/model.py` — Forensics_Model (ONNX Runtime session load/reuse, raw inference call, NaN/Inf and out-of-range post-processing)
-- `src/soibill/forensics/inference.py` — Input_Preparer + tiling/stitching (RGB conversion, alpha compositing, SRM channel, tile grid, overlap averaging, pad/crop)
+- `src/soibill/forensics/inference.py` — Input_Preparer + tiling/stitching (RGB conversion, alpha compositing, divide by 255, tile grid, overlap averaging, pad/crop; no normalization and no SRM, both are inside the ONNX graph)
 - `src/soibill/forensics/heatmap.py` — Heatmap_Builder (8-bit quantization, PNG encode, S3 key generation and upload)
-- `src/soibill/forensics/scoring.py` — Field_Scorer + Image_Scorer (top-5% mean, bbox clipping, Group_Score, Image_Score, tie-break, `above_threshold`)
+- `src/soibill/forensics/scoring.py` — Field_Scorer + Image_Scorer (top-5% mean in a bbox, bbox clipping, Group_Score, top-0.5% Image_Score over the whole map, `image_key_field` tie-break, `above_threshold`)
 - `src/soibill/forensics/threshold.py` — Threshold_Store (load/validate the per-Domain threshold file, no hard-coded values)
 - `src/soibill/forensics/image_meta.py` — Meta_Extractor (ImageMeta: dimensions, format, phone-screen match, JPEG recompression estimate, EXIF Software tag only)
 - `src/soibill/utils/logger.py` — shared Log_Masker (from bill-reader), reused unchanged here
-- `src/soibill/config.py` — shared config module; adds `FORENSICS_MODEL_PATH`, `PHONE_SCREEN_RESOLUTIONS`, tiling/overlap constants
+- `src/soibill/config.py` — shared config module; adds `FORENSICS_MODEL_PATH` and `PHONE_SCREEN_RESOLUTIONS`; tile size and overlap are read from `runtime_plan.json`
 - `aws/lambda/handler_forensics.py` — Forensics_Handler (Lambda entry point, orchestration only)
 - `aws/lambda/Dockerfile` — container image with ONNX Runtime + the exported model file
-- `aws/template.yaml` — SAM: Lambda (container image, 4096-6144 MB, <=15s timeout), reuses `Upload_Bucket`, scoped IAM role
-- `src/soibill/forensics/thresholds.json` (or `.yaml`) — the shipped Threshold_Store file, one entry per Domain, locked on the validation split
+- `aws/template.yaml` — SAM: Lambda (container image, 3,008-10,240 MB chosen by measurement, 30 s timeout), reuses `Upload_Bucket`, scoped IAM role or `ExecutionRoleArn`
+- `src/soibill/forensics/thresholds.json` — the shipped Threshold_Store file written by notebook 06b, one entry per Domain with `tile_policy`, locked on the validation split
+- `src/soibill/forensics/runtime_plan.json` and `src/soibill/forensics/inference_contract.json` — runtime settings and the ONNX input/output contract
 
 ## Architecture
 
@@ -98,10 +117,10 @@ sequenceDiagram
 ### Process boundaries and ownership
 
 - **Forensics_Handler** (`aws/lambda/handler_forensics.py`): env var check (-> `CONFIG_ERROR`), request validation (-> `INVALID_INPUT`), S3 fetch, orchestration of Meta_Extractor / Input_Preparer / Forensics_Model / Heatmap_Builder / Field_Scorer / Image_Scorer, exception containment, `timings_ms` assembly. No scoring math, no tiling math, no ONNX call signature lives here.
-- **Input_Preparer** (`forensics/inference.py`): RGB conversion + alpha compositing, normalization from ONNX metadata, SRM channel computation, the tile grid (coordinates only — pure function of image size, model input size, overlap), pad-to-model-size / crop-back-to-original. Never writes to storage (Requirement 2.7).
+- **Input_Preparer** (`forensics/inference.py`): RGB conversion + alpha compositing, division by 255 (no normalization, no SRM: both are inside the ONNX graph), the tile grid (coordinates only — pure function of image size, model input size, overlap), pad-to-model-size / crop-back-to-original. Never writes to storage (Requirement 2.7).
 - **Forensics_Model** (`forensics/model.py`): owns the ONNX Runtime session (loaded once at process scope), runs tiles through it, stitches overlapping tile outputs by mean, applies the out-of-range -> sigmoid rule, detects NaN/Inf and short-circuits to `MODEL_UNAVAILABLE`/`INVALID_OUTPUT` without ever calling sigmoid on those values. The tile-grid math and the stitching-by-mean math are pure functions independent of the actual ONNX call, so they are tested without a real session.
 - **Heatmap_Builder** (`forensics/heatmap.py`): the pure `v -> round(255*v)` quantization and PNG encoding, plus the S3 key generation (`heatmaps/chk_<random>.png`) and the upload-with-timeout-and-rollback behavior (Requirement 5.3).
-- **Field_Scorer** / **Image_Scorer** (`forensics/scoring.py`): pure functions — bbox clip/round, top-5% mean (Forensic_Score), Group_Score construction, Image_Score max + tie-break, `above_threshold` boolean logic, `missing_key_fields`/flag derivation. No I/O, no exceptions escape; every function is total over its typed input space.
+- **Field_Scorer** / **Image_Scorer** (`forensics/scoring.py`): pure functions — bbox clip/round, top-5% mean (Forensic_Score), Group_Score construction, Image_Score as the top-0.5% mean of the whole map, `image_key_field` max + tie-break, `above_threshold` boolean logic, `missing_key_fields`/flag derivation. No I/O, no exceptions escape; every function is total over its typed input space.
 - **Threshold_Store** (`forensics/threshold.py`): loads and validates the per-Domain threshold file once per execution environment; returns a typed error value (never raises) when the file is missing, unparseable, missing the domain, or out of range.
 - **Meta_Extractor** (`forensics/image_meta.py`): computes `ImageMeta` straight from the image bytes, independent of Forensics_Model, so metadata is still available when the model path fails.
 
@@ -124,8 +143,8 @@ class Tile:
     pad_bottom: int
 
 def to_rgb(image: Image) -> Image: ...                 # alpha composited on white, per 2.1
-def build_model_input(tile_rgb: Image, mean: list[float], std: list[float],
-                       channel_order: str, srm_kernels: list | None) -> np.ndarray: ...
+def build_model_input(tiles_rgb: np.ndarray) -> np.ndarray: ...
+    # uint8 HxWx3 tiles -> float32 n x 3 x 512 x 512 in 0..1 (Inference_Contract); no mean/std, no SRM
 
 def compute_tile_grid(width: int, height: int, model_size: int, overlap: int) -> list[Tile]: ...
     # pure geometry: step = model_size - overlap (>= 1); last tile in each axis is
@@ -161,7 +180,7 @@ def run_tiles(session: InferenceSession, tiles: list[tuple[Tile, np.ndarray]],
 
 def postprocess(raw: np.ndarray) -> np.ndarray | ModelFailure: ...
     # NaN/Inf anywhere -> ModelFailure.INVALID_OUTPUT, sigmoid NOT applied (3.3)
-    # else: any value outside [0,1] -> elementwise sigmoid applied to the whole map (3.2)
+    # else: elementwise sigmoid of the logits of every tile, before merging (3.2)
     # else: returned unchanged
 ```
 
@@ -216,8 +235,10 @@ def group_score(scores: dict[str, float | None]) -> dict[str, float | None]: ...
     # amount_vnd/datetime/txn_id pass through; receiver = max of the two receiver
     # fields among those non-null, or None if both are null (8.2)
 
-def image_score(groups: dict[str, float | None]) \
-        -> tuple[float | None, str | None]: ...
+def image_score(pmap: np.ndarray) -> float: ...
+    # mean of the top max(1, floor(0.005 * pmap.size)) values, rounded to 4 decimals (8.1-8.4)
+
+def image_key_field(groups: dict[str, float | None]) -> str | None: ...
     # (Image_Score, image_key_field); None/None iff every group is None (7.2, 8.1, 8.3, 8.5-8.6);
     # ties broken by KEY_FIELD_GROUPS order
 
@@ -324,7 +345,7 @@ Notes tying this to Requirement 12:
 - `fields` always has exactly 5 entries, fixed order `amount_vnd`, `datetime`, `txn_id`, `receiver_name`, `receiver_account_last4` (12.2), independent of `forensics_status` — the terminal-status builder constructs all five as null-scored when the pipeline stops early.
 - `forensics.image_key_field` is one `Key_Field_Group` name or `null`, and is `null` exactly when `forensics.image_score` is `null` (12.3, 8.5-8.6).
 - `forensics.image_threshold` is `null` only for `INVALID_INPUT` or when the Threshold_Store is unavailable (12.3) — distinct from the per-field `above_threshold`, which is `null` whenever the matching score is `null`.
-- `model_version` is `null` exactly when no model session was loaded for this request (10.2); otherwise the string read from ONNX metadata (3.7).
+- `model_version` is `null` exactly when no model session was loaded for this request (10.2); otherwise the `model` value of `runtime_plan.json` (3.7).
 - `MODEL_UNAVAILABLE`/`INVALID_INPUT` still return all nine keys with every field/`forensics` score null (12.5, 10.1-10.2) — only `CONFIG_ERROR` returns the single-key `{"error_code": "CONFIG_ERROR"}` shape instead (5.4, 14.6), which criteria 12.1-12.4 and 12.6 do not apply to.
 - `timings_ms` always has exactly `load`, `meta`, `inference`, `score`, `store`, `total`, each a non-negative integer, with `total >= max(the other five)` (12.6).
 - No key or string value contains RECEIVED/NOT_FOUND/TAMPERED_SUSPECTED, "fake bill", "scam" or "fraud" (13.1, 13.3); no pixel array, image content, account number or person name appears anywhere (12.9).
@@ -417,7 +438,7 @@ For all Prepared_Image sizes smaller than the model input size in width or heigh
 
 ### Property 7: Model output post-processing never fabricates a score
 
-For all raw model output arrays containing at least one NaN or infinite value, `postprocess` returns `ModelFailure.INVALID_OUTPUT` and does not apply the sigmoid transform to any value. For all raw arrays with no NaN/Inf and at least one value outside `[0.0, 1.0]`, `postprocess` returns the elementwise sigmoid of the whole array, with every output value in `[0.0, 1.0]`. For all raw arrays already within `[0.0, 1.0]`, `postprocess` returns the array unchanged.
+For all raw logit arrays containing at least one NaN or infinite value, `postprocess` returns `ModelFailure.INVALID_OUTPUT` and does not apply the sigmoid transform to any value. For all finite raw logit arrays, `postprocess` returns the elementwise sigmoid, with every output value in `[0.0, 1.0]` and the same shape as the input.
 
 **Validates: Requirements 3.1, 3.2, 3.3, 20.1**
 
@@ -475,9 +496,9 @@ For all combinations of 0 to 4 present `Key_Field_Group` scores, `forensics_stat
 
 **Validates: Requirements 7.3, 7.4, 7.6**
 
-### Property 17: Image_Score is the max of available Group_Scores, never a substituted zero
+### Property 17: Image_Score is the top-0.5% mean of the whole map and ignores field boxes
 
-For all dicts of four Key_Field_Group scores where each is a real number in `[0.0, 1.0]` or `None`, and at least one is non-`None`, `image_score` equals the maximum of the non-`None` values rounded to 4 decimal places, is unaffected by adding scores to non-key fields, and `image_score`/`image_key_field` are both `None` exactly when every group is `None`.
+For all Pixel_Score_Map arrays with values in `[0.0, 1.0]`, `image_score` equals the mean of the highest `max(1, floor(0.005 * N))` values rounded to 4 decimal places, lies between the mean and the maximum of the map, and is identical for every bbox set (including all-null bboxes). `image_key_field` is `None` exactly when every Key_Field_Group score is `None`.
 
 **Validates: Requirements 7.2, 8.1, 8.3, 8.4, 20.2, 20.8**
 
@@ -561,7 +582,7 @@ For all `data/metrics/*.json` fixtures that are empty, not valid JSON, or missin
 
 ### Reflection on property consolidation
 
-- Requirements 7.2, 8.1, 8.2, 8.3 and 20.2 all describe the same `Image_Score = max(available Group_Scores)` computation from different angles (never-substitute-zero, range/rounding, receiver sub-rule, max invariant); they are merged into Property 17 (plus the receiver-specific sub-rule in Property 18) rather than stated four times with the same generator.
+- Requirements 7.2, 8.1, 8.2, 8.3 and 20.2 all describe the same top-0.5% Image_Score computation from different angles (independence from boxes, range/rounding, top-k invariant); they are merged into Property 17 (plus the receiver-specific sub-rule in Property 18) rather than stated four times with the same generator.
 - Requirements 4.2, 4.4, 4.5 and 4.6 (the 8-bit mapping, the quantization round-trip, lossless PNG, and "no drawn overlay") are all consequences of one quantization function tested end-to-end through an actual PNG encode/decode; a passing round-trip bound already implies no extra marks were drawn, so these are merged into Property 9 together with the field-ranking consistency check of 4.3, since both read the same Heatmap array.
 - Requirements 10.1, 10.2 and 10.3 (stop-and-null-everything, still-return-image-meta-and-nine-keys, never-substitute-a-default-score) describe one containment behavior under failure; they are merged into Property 21 together with the partial-tile rule of 10.4, since all four assertions are checked against the same set of injected failure fixtures.
 - Requirements 12.1 through 12.5 (the nine-key shape, the five-entry `fields` list, the `forensics` object shape, the status enum, and the `MODEL_UNAVAILABLE`/`INVALID_INPUT`/`CONFIG_ERROR` shape rules) are merged into one shape property (Property 22), following the same pattern as bill-reader's and ledger-reconcile's structural-shape properties, because testing them separately would re-run the same generator five times for five sub-assertions on the same object.
@@ -582,7 +603,7 @@ For all `data/metrics/*.json` fixtures that are empty, not valid JSON, or missin
 | Forensics_Model | ONNX load error | `MODEL_UNAVAILABLE` / `LOAD_ERROR` | (10.1, 10.5) |
 | Forensics_Model | ONNX Runtime raises during inference | `MODEL_UNAVAILABLE` / `RUNTIME_ERROR` | (10.1, 10.5) |
 | Forensics_Model | NaN/Inf in output | `MODEL_UNAVAILABLE` / `INVALID_OUTPUT` | sigmoid not applied (3.3, 10.1) |
-| Forensics_Model | total run > 3s, or any one tile times out/OOMs | `MODEL_UNAVAILABLE` / `TIMEOUT` | whole image fails, never partial scores (10.4) |
+| Forensics_Model | total run > 20 s, or any one tile times out/OOMs | `MODEL_UNAVAILABLE` / `TIMEOUT` | whole image fails, never partial scores (10.4) |
 | Heatmap_Builder | S3 write fails or exceeds 3s | `heatmap_key = null`, flag `HEATMAP_NOT_STORED` | `forensics_status` unaffected, partial object deleted (5.3) |
 | Field_Scorer | a Scored_Field's bbox is null, `status != READ`, or clips to empty | that field's `forensic_score`/`above_threshold` = null, flag `FIELD_BBOX_MISSING` or `FIELD_BBOX_OUT_OF_IMAGE` | `bbox` in output echoes the unclipped request value (7.1, 7.5, 7.7) |
 | Image_Scorer | 1-3 Key_Field_Group entries missing | `forensics_status = PARTIAL`, `missing_key_fields` lists them | (7.3) |
@@ -596,7 +617,7 @@ Every log line that could otherwise carry an account number, name, image content
 
 ### Unit tests (examples and edge cases)
 
-- `Input_Preparer`: RGB conversion with full and partial alpha on a few concrete images; one normalization/SRM example matching the training notebook's recorded ONNX metadata; the exact-model-input-size boundary (no tiling needed) and the one-pixel-over boundary (two tiles).
+- `Input_Preparer`: RGB conversion with full and partial alpha on a few concrete images; one example checking that the model input is RGB divided by 255 with the shape of Inference_Contract; the exact-model-input-size boundary (no tiling needed) and the one-pixel-over boundary (two tiles).
 - `Forensics_Model`: session-reuse across two calls in the same process (call-count assertion on the loader), a forced single-tile OOM alongside otherwise-successful tiles (must still fail the whole request), the exact `[0,1]` boundary values `0.0`/`1.0` (no sigmoid applied).
 - `Heatmap_Builder`: one example of the S3 write path with a real (mocked) bucket, the exact-3-second timeout boundary, a verification that a partially-written object is deleted after a forced mid-upload failure.
 - `Field_Scorer`/`Image_Scorer`: one example per `Ledger`-style terminal status (`OK`, `PARTIAL` with each of the 4 choose-k missing combinations, `NO_KEY_FIELDS`), the `receiver` group tie between `receiver_name` and `receiver_account_last4`, the exact top-5%-count boundary for a bbox of 1 pixel (`ceil(0.05*1) = 1`).

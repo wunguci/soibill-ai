@@ -4,13 +4,13 @@
 
 This spec covers layer 4 of SoiBill: per-field image forensics (Contribution 2). A seller pastes an image of a bank transfer bill. This layer takes the prepared image and the field bounding boxes read by layer 1 (bill-reader), runs a segmentation model exported to ONNX on CPU, and returns a pixel heatmap, a forensic score for each field, an image score, and a set of image metadata features for fusion.
 
-Flow: prepared image + field bboxes from `BillReading` → Input_Preparer → Forensics_Model (ONNX Runtime, CPU, Lambda container image) → Pixel_Score_Map → Heatmap_Builder (heatmap PNG in S3) → Field_Scorer (mean of the top 5% pixel scores inside each field bbox) → Image_Scorer (maximum over the key field groups) → `ForensicsResult`. In parallel, Meta_Extractor produces `ImageMeta`.
+Flow: prepared image + field bboxes from `BillReading` → Input_Preparer → Forensics_Model (ONNX Runtime, CPU, Lambda container image) → Pixel_Score_Map → Heatmap_Builder (heatmap PNG in S3) → Field_Scorer (mean of the top 5% pixel scores inside each field bbox) → Image_Scorer (mean of the top 0.5% pixel scores of the whole Pixel_Score_Map, `agg_top0_5`) → `ForensicsResult`. In parallel, Meta_Extractor produces `ImageMeta`.
 
 Boundaries:
 - This layer does not conclude RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED. Every decision belongs to layer 5 (fusion-and-ui). This layer reports scores, thresholds and flags as evidence only.
 - Layer 5 receives only `ForensicsResult`, through the data interface in Requirement 12. This layer reads `BillReading` as defined in the bill-reader spec (field bboxes in pixels of the prepared image, `image_size`) and does not change that interface.
-- This layer runs in parallel with layer 2 (ledger reconcile) and layer 3 (consistency check), so that the whole system keeps a p95 under 5 seconds per bill.
-- The model is fine-tuned on Kaggle (SegFormer-B2 with an SRM noise channel, or a document model from ForensicHub) and exported to ONNX by the notebooks in `notebooks/`. Kiro does not edit the notebooks. This spec covers the inference service that consumes the exported model, and the evaluation requirements that read the notebook outputs in `data/metrics/*.json`.
+- This layer is called by Forensics_Followup of the fusion-and-ui spec after the first verdict has been returned to the seller. Its run time therefore does not count toward the 5-second p95 of the first verdict. Its own time target is in Requirement 15. Measurements on Kaggle CPUs (notebooks 06b to 06d) gave 5.5 to 13.6 seconds for a 10-tile bill, which is why the layer does not run inside the 5-second path.
+- The model is SegFormer-B2 with three SRM noise channels (6 input channels), model `soibill-forensics-v2`, fine-tuned on Kaggle in notebook 04b and exported to the fp32 ONNX file `model.onnx`. Notebooks 05b to 06d fixed the following on the validation split: the image score `agg_top0_5` (field-level aggregation H1 was not supported); the fp32 runtime (INT8 rejected, max score drift 0.097); full tiles (field-only tiles rejected in 06c, catch rate fell from 54% to 38%); one ONNX session using all vCPUs (parallel sessions were slower in 06d). This spec does not change notebooks. This spec covers the inference service that consumes the exported model, and the evaluation requirements that read the notebook outputs in `data/metrics/*.json`.
 - The original TruFor model is a baseline on Kaggle only, because of its non-commercial license. It never ships in the product.
 - Code locations: `src/soibill/forensics/` (`model.py`, `inference.py`, `heatmap.py`, `threshold.py`, plus `scoring.py` and `image_meta.py` added by this spec), handler `aws/lambda/handler_forensics.py`, container image `aws/lambda/Dockerfile`, resources in `aws/template.yaml`. The existing files are empty skeletons, and `data/metrics/evaluation-results.json` and `data/metrics/trufor-baseline.json` currently hold empty objects.
 - Data uses only the simulated brands Ví Mẫu, Ngân hàng Sen and Ngân hàng Lúa. The datasets used are non-commercial, and the slides state this. Wording is non-accusatory: user-facing and log text uses phrases such as "suspected edit", and never "fake bill", "scam" or "fraud".
@@ -22,7 +22,8 @@ Boundaries:
 - **Input_Preparer**: The component that loads the image from Upload_Bucket, applies the size limit and builds the model input.
 - **Forensics_Model**: The segmentation model exported to ONNX and run by ONNX Runtime on CPU. It maps an image to one tampering probability per pixel.
 - **Model_Path**: The location of the ONNX file, read from the `FORENSICS_MODEL_PATH` environment variable.
-- **Model_Version**: A string identifying the exported model, read from the model metadata, recorded in `ForensicsResult`.
+- **Model_Version**: A string identifying the exported model, read from the `model` key of Runtime_Plan (`soibill-forensics-v2`), recorded in `ForensicsResult`.
+- **Inference_Contract**: The file `src/soibill/forensics/inference_contract.json`, a copy of `data/metrics/inference_contract.json` written by notebook 04b. It states the ONNX input (`image`, float32, shape n×3×512×512, RGB in 0..1 without normalization), the output (`logits`, n×1×512×512, sigmoid to be applied), the tiling and the image score.
 - **Prepared_Image**: The image after the bill-reader rule that limits the long side to 2,000 pixels, with width and height equal to `image_size` of the `BillReading`.
 - **Pixel_Score_Map**: A two-dimensional array of real numbers in the range 0.0 to 1.0 with one value per pixel of the Prepared_Image (same height and width).
 - **Heatmap**: The 8-bit single-channel PNG rendering of the Pixel_Score_Map, with the same height and width as the Prepared_Image.
@@ -36,9 +37,11 @@ Boundaries:
 - **Forensic_Score**: The mean of the Pixel_Score_Map values over the Top_Fraction pixels inside the Usable_Bbox of a Scored_Field. When the bbox has n pixels, the number of pixels used is `ceil(0.05 * n)`, and at least 1.
 - **Key_Field_Group**: One of four groups used for the image score: `amount_vnd`, `datetime`, `txn_id` and `receiver`. The `receiver` group consists of `receiver_name` and `receiver_account_last4`.
 - **Group_Score**: The score of a Key_Field_Group. For `amount_vnd`, `datetime` and `txn_id`, it is the Forensic_Score of that field. For `receiver`, it is the largest Forensic_Score among the available fields `receiver_name` and `receiver_account_last4`.
-- **Image_Score**: The largest Group_Score over the Key_Field_Group entries that have a Group_Score.
+- **Image_Score**: The mean of the highest `max(1, floor(0.005 * N))` values of the whole Pixel_Score_Map, where N is the number of pixels of the Prepared_Image, rounded to 4 decimal places. This is `agg_top0_5` of notebooks 05b to 06d.
+- **Image_Key_Field**: The Key_Field_Group with the largest Group_Score, used to point the seller and fusion at the most suspicious key field. It does not take part in the Image_Score.
+- **Runtime_Plan**: The file `src/soibill/forensics/runtime_plan.json` that records the ONNX file, precision, tile size, overlap and session settings chosen in notebooks 06b to 06d.
 - **Domain**: A named image source type for which a threshold is calibrated, one of `soibill_vn_synthetic`, `real_phone_screenshot` and `document_scan`.
-- **Threshold_Set**: The per-Domain thresholds `field_threshold`, `image_threshold` and `pixel_threshold`, locked on the validation split and stored in a file under `src/soibill/forensics/`.
+- **Threshold_Set**: The per-Domain thresholds `field_threshold`, `image_threshold` and `pixel_threshold` and the per-Domain `tile_policy`, locked on the validation split and stored in `src/soibill/forensics/thresholds.json` (Threshold_Store).
 - **Above_Threshold**: The boolean that is true when a score is greater than or equal to the matching threshold of the Domain. It is evidence for layer 5 and is not a conclusion.
 - **Forensics_Status**: One value of {`OK`, `PARTIAL`, `NO_KEY_FIELDS`, `MODEL_UNAVAILABLE`, `INVALID_INPUT`}.
 - **Missing_Key_Fields**: The list of Key_Field_Group names that have no Group_Score, in the fixed order `amount_vnd`, `datetime`, `txn_id`, `receiver`.
@@ -84,9 +87,9 @@ Boundaries:
 #### Acceptance Criteria
 
 1. WHEN Input_Preparer receives a decoded image, THE Input_Preparer SHALL convert the image to 3-channel RGB, with the alpha channel of a PNG image composited on a white background.
-2. THE Input_Preparer SHALL build the model input with the same normalization (mean, standard deviation and channel order) as recorded in the metadata of the ONNX file, and SHALL read these values from that metadata instead of hard-coding them.
-3. WHERE the exported model uses the SRM noise channel, THE Input_Preparer SHALL compute the SRM channel with the same fixed filter kernels as the training notebook, recorded in the ONNX metadata.
-4. WHEN the Prepared_Image has a width or height greater than the model input size, THE Input_Preparer SHALL cover the whole image with tiles of the model input size, with an overlap of at least 32 pixels between adjacent tiles. Any tile that extends past the right or bottom edge SHALL be zero-padded as in criterion 6. Forensics_Model SHALL be run on every tile, so that every pixel of the Prepared_Image is covered by at least one tile.
+2. THE Input_Preparer SHALL build the model input as float32 RGB values in the range 0.0 to 1.0 (8-bit value divided by 255), in channel order RGB and layout n×3×512×512, as stated in Inference_Contract, and SHALL apply no mean or standard-deviation normalization, because the exported graph normalizes internally.
+3. THE Input_Preparer SHALL NOT compute the SRM noise channels, because the exported graph computes them from the RGB input. IF the input name, shape or data type of the loaded ONNX session differs from Inference_Contract, THEN THE Forensics_Service SHALL treat the model as not loadable (`MODEL_UNAVAILABLE`, cause `LOAD_ERROR`).
+4. WHEN the Prepared_Image has a width or height greater than the model input size, THE Input_Preparer SHALL cover the whole image with tiles of the model input size, with tiles of 512 by 512 pixels and an overlap of 64 pixels, as recorded in Runtime_Plan and required by the `tile_policy` value `full` of Threshold_Store. Along each axis the tile origins SHALL be the multiples of 448 that keep the tile inside the padded image, plus one tile aligned with the far edge, as in the notebooks. Any tile that extends past the right or bottom edge SHALL be zero-padded as in criterion 6. Forensics_Model SHALL be run on every tile, so that every pixel of the Prepared_Image is covered by at least one tile.
 5. WHEN tile outputs overlap, THE Forensics_Service SHALL combine the overlapping pixel scores by taking their mean.
 6. WHEN the Prepared_Image has a width or height smaller than the model input size, THE Input_Preparer SHALL pad the image with zero values on the right and bottom, along each dimension that is smaller, up to the model input size. THE Forensics_Service SHALL then crop the output back to the Prepared_Image height and width before the Pixel_Score_Map is returned.
 7. THE Input_Preparer SHALL not save the Prepared_Image or any tile to storage.
@@ -98,13 +101,14 @@ Boundaries:
 #### Acceptance Criteria
 
 1. WHEN Input_Preparer returns a model input, THE Forensics_Model SHALL run the ONNX model with ONNX Runtime on CPU and return a Pixel_Score_Map with the same height and width as the Prepared_Image, with every value a real number in the range 0.0 to 1.0.
-2. IF the model output contains a value outside the range 0.0 to 1.0, THEN THE Forensics_Model SHALL apply the sigmoid function to the output, and the final Pixel_Score_Map SHALL contain only values in the range 0.0 to 1.0.
+2. THE Forensics_Model SHALL apply the sigmoid function to every tile output (`logits`) before tiles are merged, as stated in Inference_Contract, and the final Pixel_Score_Map SHALL contain only values in the range 0.0 to 1.0.
 3. IF the model output contains NaN or infinite values, THEN THE Forensics_Service SHALL return a ForensicsResult with `forensics_status` = `MODEL_UNAVAILABLE` and cause category `INVALID_OUTPUT` according to Requirement 10, and SHALL NOT apply the sigmoid of criterion 2 to those values.
 4. THE Forensics_Model SHALL load the ONNX file from Model_Path once at global process scope, and later invocations in the same execution environment SHALL reuse the loaded session without reloading it.
 5. THE Forensics_Model SHALL run in the Lambda container image declared in `aws/lambda/Dockerfile`, which includes ONNX Runtime and the exported model file.
 6. THE Forensics_Service SHALL ship in the product only a model that was fine-tuned by the project on the allowed datasets, and SHALL not include the original TruFor weights or code in the container image or in `src/soibill/`.
 7. THE Forensics_Model SHALL record the Model_Version in every ForensicsResult that was computed by the model.
 8. THE Forensics_Model SHALL produce a bit-identical Pixel_Score_Map (zero difference in every pixel) for two runs on the same image with the same ONNX file, the same ONNX Runtime version and the same Lambda memory configuration.
+9. THE Forensics_Model SHALL run the fp32 file `model.onnx` in one ONNX Runtime session with `intra_op_num_threads` equal to the number of vCPUs available to the function, `inter_op_num_threads` = 1 and one tile per run, as recorded in Runtime_Plan, and SHALL NOT use a quantized model or several concurrent sessions.
 
 ### Requirement 4: Build the heatmap
 
@@ -153,25 +157,26 @@ Boundaries:
 #### Acceptance Criteria
 
 1. IF the `bbox` of a Scored_Field is null, the `status` of that field is not READ, or the bbox is empty after clipping, THEN THE Field_Scorer SHALL set `forensic_score` = null and `above_threshold` = null for that field, and THE Forensics_Service SHALL return that field in `fields` with `bbox` equal to the unclipped value received in the request (null when the request value is null).
-2. IF a Scored_Field has `forensic_score` = null, THEN THE Image_Scorer SHALL compute the Image_Score from the Key_Field_Group entries that still have a Group_Score, and SHALL not replace the missing score with 0.0 or with any other value.
+2. IF a Scored_Field has `forensic_score` = null, THEN THE Forensics_Service SHALL choose `image_key_field` from the Key_Field_Group entries that still have a Group_Score, SHALL not replace the missing score with 0.0 or with any other value, and SHALL compute the Image_Score unchanged, because the Image_Score does not depend on field boxes.
 3. IF at least one and at most three of the four Key_Field_Group entries have no Group_Score, THEN THE Forensics_Service SHALL set `forensics_status` = `PARTIAL` and list the missing groups in `missing_key_fields`.
-4. IF none of the four Key_Field_Group entries has a Group_Score, THEN THE Forensics_Service SHALL set `forensics_status` = `NO_KEY_FIELDS`, `image_score` = null and `image_above_threshold` = null, and SHALL still build and store the Heatmap.
+4. IF none of the four Key_Field_Group entries has a Group_Score, THEN THE Forensics_Service SHALL set `forensics_status` = `NO_KEY_FIELDS` and `image_key_field` = null, SHALL still compute `image_score` and `image_above_threshold` from the whole Pixel_Score_Map, and SHALL still build and store the Heatmap.
 5. IF a Scored_Field has `forensic_score` = null, THEN THE Forensics_Service SHALL add one flag naming that field to `flags`: `FIELD_BBOX_MISSING` when the request `bbox` is null or the field `status` is not READ, or `FIELD_BBOX_OUT_OF_IMAGE` when the request `bbox` is non-null with `status` = READ but empty after clipping. The flag SHALL be added for `receiver_name` and `receiver_account_last4` individually, even when the `receiver` group still has a Group_Score and `forensics_status` = `OK`.
 6. WHEN all four Key_Field_Group entries have a Group_Score, THE Forensics_Service SHALL set `forensics_status` = `OK`, `missing_key_fields` = an empty list and not add a `FIELD_BBOX_MISSING` flag for a key group.
 7. IF a bbox is outside the image so that the clipped bbox is empty, THEN THE Field_Scorer SHALL treat the field as missing according to criterion 1 and add the flag `FIELD_BBOX_OUT_OF_IMAGE`.
 
 ### Requirement 8: Compute the image score
 
-**User Story:** As the fusion layer, I want one image-level score that reflects the most suspicious key field, so that an edit of any one key field raises the score of the whole bill.
+**User Story:** As the fusion layer, I want one image-level score computed exactly as on the validation split, so that the locked thresholds keep their false alarm rate.
 
 #### Acceptance Criteria
 
-1. WHEN at least one Key_Field_Group has a Group_Score, THE Image_Scorer SHALL set the Image_Score to the largest Group_Score over the Key_Field_Group entries that have a Group_Score.
-2. THE Image_Scorer SHALL compute the Group_Score of `receiver` as the largest Forensic_Score among the available fields `receiver_name` and `receiver_account_last4`.
-3. THE Image_Scorer SHALL return an Image_Score that is a real number in the range 0.0 to 1.0, rounded to 4 decimal places, and equal to the largest Group_Score among the Key_Field_Group entries that have a Group_Score.
-4. THE Image_Scorer SHALL not include scores of fields that are not key fields, and SHALL not use the mean or the maximum over the whole image, when computing the Image_Score.
-5. WHEN the Image_Score is computed, THE Image_Scorer SHALL record `image_key_field` as the name of the Key_Field_Group that has the largest Group_Score, and with equal scores SHALL select the first group in the order `amount_vnd`, `datetime`, `txn_id`, `receiver`.
-6. IF `image_score` is not null, THEN THE Forensics_Service SHALL set `image_key_field` to the name of the selected Key_Field_Group (`amount_vnd`, `datetime`, `txn_id` or `receiver`), and IF `image_score` is null, THEN THE Forensics_Service SHALL set `image_key_field` to null.
+1. WHEN Forensics_Model returns a Pixel_Score_Map, THE Image_Scorer SHALL set the Image_Score to the mean of the highest `max(1, floor(0.005 * N))` values of the whole Pixel_Score_Map, where N is its number of pixels (`agg_top0_5`).
+2. THE Image_Scorer SHALL round the Image_Score to 4 decimal places after the mean is computed, and WHEN the Image_Score is compared with `image_threshold`, THE Forensics_Service SHALL use the rounded value.
+3. THE Image_Scorer SHALL compute the Image_Score from the Pixel_Score_Map only, so that it does not depend on the field boxes, the Group_Scores, the field statuses or the Domain.
+4. THE Image_Scorer SHALL use the same formula, tile grid and merge rule as the notebooks that locked the thresholds (05b, 06b), so that for an image of the validation split the Image_Score matches the `new_image` value in `data/metrics/val_scores_fp32.csv` within 0.0001.
+5. WHEN at least one Key_Field_Group has a Group_Score, THE Forensics_Service SHALL set `image_key_field` to the Key_Field_Group with the largest Group_Score, and with equal scores SHALL select the first group in the order `amount_vnd`, `datetime`, `txn_id`, `receiver`. WHEN no Key_Field_Group has a Group_Score, `image_key_field` SHALL be null.
+6. THE Image_Scorer SHALL compute the Group_Score of `receiver` as the largest Forensic_Score among the available fields `receiver_name` and `receiver_account_last4`.
+7. IF `image_score` is null (Requirement 10), THEN THE Forensics_Service SHALL set `image_key_field` to null.
 
 ### Requirement 9: Calibrated per-domain thresholds
 
@@ -179,13 +184,13 @@ Boundaries:
 
 #### Acceptance Criteria
 
-1. THE Threshold_Store SHALL hold, for each of the three Domain values, one `field_threshold`, one `image_threshold` and one `pixel_threshold`, each a real number in the range 0.0 to 1.0, together with the `GLOBAL_SEED`, the validation split file and the date (YYYY-MM-DD) on which they were locked.
-2. THE Threshold_Store SHALL hold `image_threshold` values chosen so that, on the validation split of that Domain after Random_Postprocess, the share of genuine bills with an Image_Score greater than or equal to `image_threshold` is at most 1%.
+1. THE Threshold_Store SHALL hold, for each of the three Domain values, one `field_threshold`, one `image_threshold` and one `pixel_threshold`, each a real number in the range 0.0 to 1.0, and one `tile_policy` object, together with the `GLOBAL_SEED`, the validation split file, the model name, the runtime precision and the date (YYYY-MM-DD) on which they were locked.
+2. THE Threshold_Store SHALL hold `image_threshold` and `field_threshold` values chosen so that, on the validation split of that Domain after Random_Postprocess, the share of genuine bills with a score greater than or equal to the threshold is at most 1%. The rule SHALL be that of notebook 06: scores rounded to 4 decimal places, threshold = the (k+1)-th highest genuine score plus 0.0001, with k = floor(0.01 × number of genuine bills). For `soibill_vn_synthetic` only bills of kind `genuine` count as genuine (F3 bills are excluded). For `real_phone_screenshot`, which has no validation bills, the values SHALL be a copy of `soibill_vn_synthetic` and SHALL be marked provisional in the file.
 3. THE Threshold_Store SHALL hold `pixel_threshold` values chosen on the validation split to maximize pixel-level F1 of the binarized Pixel_Score_Map against the ground-truth mask.
 4. THE Forensics_Service SHALL read thresholds only from Threshold_Store and SHALL contain no threshold values written directly into the scoring code.
 5. WHEN a ForensicsResult is built for a Domain, THE Forensics_Service SHALL set `above_threshold` for each field to true when `forensic_score` is greater than or equal to `field_threshold`, and `image_above_threshold` to true when `image_score` is greater than or equal to `image_threshold`.
 6. IF a score is null, THEN THE Forensics_Service SHALL set the matching `above_threshold` to null and SHALL not set it to false.
-7. IF the Threshold_Store file is missing, cannot be parsed, lacks an entry for the request's Domain, or holds a threshold that is not a real number in the range 0.0 to 1.0, THEN THE Forensics_Service SHALL return `forensics_status` = `MODEL_UNAVAILABLE` with cause category `THRESHOLDS_UNAVAILABLE`, set `image_score`, every `forensic_score`, `heatmap_key` and every `above_threshold` to null, and SHALL NOT use a default threshold.
+7. IF the Threshold_Store file is missing, cannot be parsed, lacks an entry for the request's Domain, holds a threshold that is not a real number in the range 0.0 to 1.0, or holds a `tile_policy` whose `mode` is not `full`, THEN THE Forensics_Service SHALL return `forensics_status` = `MODEL_UNAVAILABLE` with cause category `THRESHOLDS_UNAVAILABLE`, set `image_score`, every `forensic_score`, `heatmap_key` and every `above_threshold` to null, and SHALL NOT use a default threshold.
 8. THE Threshold_Store SHALL NOT be modified by any test split run. IF the lock date in the Threshold_Store is later than the date of the test run, THEN THE Evaluation_Harness SHALL refuse the threshold file and report an error naming the file and both dates.
 9. THE Forensics_Service SHALL set `above_threshold` for evidence only, and SHALL not use the word RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED in any field it generates.
 
@@ -195,7 +200,7 @@ Boundaries:
 
 #### Acceptance Criteria
 
-1. IF the ONNX file cannot be loaded, ONNX Runtime raises an error, the model output contains NaN or infinite values, the model run for one image (all tiles combined) does not finish within 3 seconds, or the Threshold_Store is missing, cannot be parsed, or lacks the request Domain, THEN THE Forensics_Service SHALL stop the run and return a ForensicsResult with `forensics_status` = `MODEL_UNAVAILABLE`, `image_score` = null, every `forensic_score` = null, every `above_threshold` = null, `heatmap_key` = null and `image_above_threshold` = null.
+1. IF the ONNX file cannot be loaded, ONNX Runtime raises an error, the model output contains NaN or infinite values, the model run for one image (all tiles combined) does not finish within the inference limit of 20 seconds, or the Threshold_Store is missing, cannot be parsed, or lacks the request Domain, THEN THE Forensics_Service SHALL stop the run and return a ForensicsResult with `forensics_status` = `MODEL_UNAVAILABLE`, `image_score` = null, every `forensic_score` = null, every `above_threshold` = null, `heatmap_key` = null and `image_above_threshold` = null.
 2. IF `forensics_status` = `MODEL_UNAVAILABLE`, THEN THE Forensics_Service SHALL still return `image_meta` and `timings_ms` computed from the image when the image was decoded, and SHALL still contain the nine top-level keys of Requirement 12 with `model_version` = null when no model was loaded.
 3. THE Forensics_Service SHALL not return a score of 0.0, a default score or the last cached score as a substitute for a failed model run.
 4. IF the model fails because of a memory or timeout condition on one tile, THEN THE Forensics_Service SHALL return `MODEL_UNAVAILABLE` for the whole image and SHALL not return scores based on a partial set of tiles.
@@ -259,23 +264,23 @@ Boundaries:
 2. THE Forensics_Service SHALL not write to the log the image content, the Pixel_Score_Map, the Heatmap content or the bbox coordinates together with a field value.
 3. THE Forensics_Service SHALL read `AWS_REGION`, `UPLOAD_BUCKET`, `FORENSICS_MODEL_PATH` and `GLOBAL_SEED` from environment variables, using the keys in `.env.example`.
 4. THE Forensics_Service SHALL contain no access keys, secrets or credentials in the source code, in the Threshold_Store file or in the container image, and scanning these locations for AWS access key patterns or secret values SHALL return 0 results.
-5. THE Forensics_Handler SHALL run under the IAM role declared in `aws/template.yaml`, whose policies grant only these actions: `s3:GetObject` and `s3:PutObject` on objects in Upload_Bucket, and the CloudWatch Logs actions needed to create a log stream and put log events for its own log group.
+5. THE Forensics_Handler SHALL run under the IAM role declared in `aws/template.yaml`, whose policies grant only these actions: `s3:GetObject` and `s3:PutObject` on objects in Upload_Bucket, and the CloudWatch Logs actions needed to create a log stream and put log events for its own log group. WHERE the stack parameter `ExecutionRoleArn` is non-empty, the function SHALL use that role instead, as defined in the fusion-and-ui spec, Requirement 16.
 6. IF one or more required environment variables (`AWS_REGION`, `UPLOAD_BUCKET`, `FORENSICS_MODEL_PATH`, `GLOBAL_SEED`) are missing or empty when Lambda starts, THEN THE Forensics_Handler SHALL log the name of each missing variable (without logging the value of any variable), refuse to process the request and return the error code `CONFIG_ERROR`.
 7. THE Upload_Bucket SHALL delete the uploaded images 7 days after upload, according to the bill-reader spec, and THE Forensics_Service SHALL create no other persistent copy of the image or of the model input.
 8. THE Forensics_Service SHALL call no paid AWS service other than S3 and CloudWatch Logs at inference time.
 
 ### Requirement 15: Performance, cold start and cost
 
-**User Story:** As the project owner, I want the forensics layer to stay well within the time budget, so that the whole system reaches a p95 under 5 seconds per bill when the layers run in parallel.
+**User Story:** As the project owner, I want the forensics label to reach the seller soon after the first verdict, at a known cost, so that the follow-up stays useful and within budget.
 
 #### Acceptance Criteria
 
-1. WHILE Lambda is in the warm state, THE Forensics_Service SHALL complete each bill of the validation split sample of 20 bills with a p95 of `total` not exceeding 2,000 ms, measured from the moment Forensics_Handler receives the request to the moment it returns the ForensicsResult, over exactly 20 measured invocations (one per bill) run after at least 1 warm-up invocation that is excluded from the statistics, with p95 computed by the nearest-rank method.
-2. WHEN Lambda starts cold, THE Forensics_Handler SHALL load the ONNX session and the Threshold_Store at global process scope and run one warm-up inference on a blank image of the model input size before the first request is served, and SHALL complete a cold-start invocation, including this loading and warm-up, within the maximum timeout declared in `aws/template.yaml` (at most 15 seconds).
+1. WHILE Lambda is in the warm state, THE Forensics_Service SHALL complete each bill of the validation split sample of 20 SoiBill-VN bills with a p95 of `total` not exceeding 15,000 ms on the deployed Lambda, measured from the moment Forensics_Handler receives the request to the moment it returns the ForensicsResult, over exactly 20 measured invocations (one per bill) run after at least 1 warm-up invocation that is excluded from the statistics, with p95 computed by the nearest-rank method. IF the target is not met, THEN THE Evaluation_Harness SHALL report the measured p95 as a negative result, and the model, tile policy and thresholds SHALL NOT be changed to meet it.
+2. WHEN Lambda starts cold, THE Forensics_Handler SHALL load the ONNX session, the Threshold_Store and the Runtime_Plan at global process scope and run one warm-up inference on a blank image of the model input size before the first request is served, and SHALL complete a cold-start invocation, including this loading and warm-up, within the timeout declared in `aws/template.yaml` (30 seconds).
 3. WHEN Lambda starts cold, THE Forensics_Handler SHALL write to the log `cold_start` = true together with the start-up time in milliseconds, and the p95 report SHALL separate the warm-invocation group from the cold-invocation group.
-4. THE Input_Preparer SHALL limit the long side of the Prepared_Image to 2,000 pixels, so that the number of tiles and the inference time are bounded.
-5. WHERE the Lambda memory is configured, THE Forensics_Handler SHALL declare the memory value (between 4,096 MB and 6,144 MB) and the maximum timeout in `aws/template.yaml`, with the maximum timeout not exceeding 15 seconds.
-6. WHEN Forensics_Service finishes a request, THE Forensics_Service SHALL write to the log the values of `timings_ms`, the number of tiles and the `forensics_status`.
+4. THE Input_Preparer SHALL limit the long side of the Prepared_Image to 2,000 pixels, so that the number of tiles (at most 20) and the inference time are bounded.
+5. THE `aws/template.yaml` SHALL declare for Forensics_Handler a timeout of 30 seconds and a memory size from 3,008 MB to 10,240 MB. THE memory size SHALL be the smallest of 3,008 MB, 6,144 MB and 10,240 MB whose measured warm p95 meets criterion 1, or 10,240 MB when none does, limited by the Lambda memory quota of the account, and the measured values SHALL be recorded in `data/metrics/`.
+6. WHEN Forensics_Service finishes a request, THE Forensics_Service SHALL write to the log the values of `timings_ms`, the number of tiles, the number of ONNX threads and the `forensics_status`.
 7. THE Forensics_Service SHALL keep the average Lambda cost for forensics at no more than 0.0030 USD per bill, computed from the billed duration and memory measured on the validation sample of 20 bills.
 
 ### Requirement 16: Measurement rules and datasets
@@ -302,10 +307,10 @@ Boundaries:
 
 #### Acceptance Criteria
 
-1. WHEN testing H1, THE Evaluation_Harness SHALL compute the image-level AUC of three aggregation methods on the same Pixel_Score_Map outputs of the same model: field-level (Image_Score of Requirement 8, computed from the Usable_Bbox of the ground-truth field boxes), whole-image mean (the mean of all Pixel_Score_Map values), and whole-image max (the maximum of all Pixel_Score_Map values).
-2. THE Evaluation_Harness SHALL report the three AUC values on the validation split and on the test split in one table, together with the Reference_Points.
-3. IF the field-level AUC is not higher than both the whole-image mean AUC and the whole-image max AUC on the test split, THEN THE Evaluation_Harness SHALL state in the report that H1 is not supported, as a negative result, and SHALL report the three AUC values to 3 decimal places with the number of genuine and edited images, according to Requirement 16 criterion 11.
-4. THE Evaluation_Harness SHALL use the same genuine and edited images, the same Random_Postprocess and the same model file for the three methods.
+1. WHEN testing H1, THE Evaluation_Harness SHALL compute the image-level AUC of four aggregation methods on the same Pixel_Score_Map outputs of the same model: field-level (the largest Group_Score, computed from the Usable_Bbox of the ground-truth field boxes), whole-image top-0.5% mean (the Image_Score of Requirement 8), whole-image mean (the mean of all Pixel_Score_Map values), and whole-image max (the maximum of all Pixel_Score_Map values).
+2. THE Evaluation_Harness SHALL report the four AUC values on the validation split and on the test split in one table, together with the Reference_Points, and SHALL state that the validation result of notebook 05b did not support H1 and that the product therefore uses the whole-image top-0.5% mean.
+3. IF the field-level AUC is not higher than each of the three whole-image AUC values on the test split, THEN THE Evaluation_Harness SHALL state in the report that H1 is not supported, as a negative result, and SHALL report the four AUC values to 3 decimal places with the number of genuine and edited images, according to Requirement 16 criterion 11.
+4. THE Evaluation_Harness SHALL use the same genuine and edited images, the same Random_Postprocess and the same model file for the four methods.
 5. THE Evaluation_Harness SHALL report the difference between the field-level AUC and the best whole-image AUC, with the number of images used.
 
 ### Requirement 18: Evidence for H2 and the milestone
@@ -346,13 +351,13 @@ Boundaries:
 #### Acceptance Criteria
 
 1. FOR ALL Pixel_Score_Map arrays with values in the range 0.0 to 1.0 and all Usable_Bbox values inside the image, THE Field_Scorer SHALL return a Forensic_Score in the range 0.0 to 1.0 (range property).
-2. FOR ALL ForensicsResult objects with at least one non-null Group_Score, THE Image_Scorer SHALL return an Image_Score equal to the maximum of the non-null Group_Score values (max invariant).
+2. FOR ALL Pixel_Score_Map arrays with values in the range 0.0 to 1.0, THE Image_Scorer SHALL return an Image_Score equal to the mean of the highest `max(1, floor(0.005 * N))` values, not lower than the mean of the whole map and not higher than its maximum (top-k invariant).
 3. FOR ALL pairs of Pixel_Score_Map arrays `A` and `B` of the same shape with `B >= A` pixel by pixel, THE Field_Scorer SHALL return a Forensic_Score for `B` that is greater than or equal to the Forensic_Score for `A` (monotonicity of the top-5% mean).
 4. FOR ALL image shapes with height and width from 1 to 2,000 pixels, THE Heatmap_Builder SHALL return a Heatmap with the same shape as the Prepared_Image, and the Pixel_Score_Map returned by the pipeline SHALL have the same shape (shape property).
 5. FOR ALL valid ForensicsResult objects, THE Forensics_Service SHALL satisfy `deserialize(serialize(r)) == r` (JSON round-trip).
 6. FOR ALL valid ImageMeta objects, THE Meta_Extractor SHALL satisfy `deserialize(serialize(m)) == m` (JSON round-trip).
 7. FOR ALL images and bbox sets, THE Forensics_Service SHALL return identical `forensics_status`, `forensic_score` and `image_score` values, and a Heatmap whose decoded pixel values are identical, for two runs with the same ONNX file, the same Threshold_Store and the same inputs, with `timings_ms` and `heatmap_key` excluded from the comparison (determinism).
-8. FOR ALL bbox sets in which a Scored_Field has a null bbox, THE Image_Scorer SHALL return an Image_Score equal to the maximum over the remaining key groups, SHALL never return a missing field as a score of 0.0, and SHALL set `forensics_status` to `PARTIAL` or `NO_KEY_FIELDS` according to Requirement 7.
+8. FOR ALL bbox sets in which a Scored_Field has a null bbox, THE Image_Scorer SHALL return the same Image_Score as for the same image with every bbox present, the Forensics_Service SHALL never return a missing field as a score of 0.0, and SHALL set `forensics_status` to `PARTIAL` or `NO_KEY_FIELDS` according to Requirement 7.
 9. FOR ALL bboxes with coordinates in the range -500 to 3,000 (including `x_min` >= `x_max`, `y_min` >= `y_max` and boxes partly or fully outside the image), THE Field_Scorer SHALL either return a Forensic_Score in the range 0.0 to 1.0 or `null`, and SHALL not raise an exception.
 10. FOR ALL Pixel_Score_Map arrays, THE Heatmap_Builder SHALL satisfy the quantization round-trip of Requirement 4, criterion 4.
 11. FOR ALL Pixel_Score_Map arrays in which every pixel inside a Usable_Bbox has the same value `v`, THE Field_Scorer SHALL return `v` (constant property).

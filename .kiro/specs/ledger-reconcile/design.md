@@ -1,5 +1,11 @@
 # Design Document
 
+## Revision 2026-11-27 (overrides any conflicting text below)
+
+- Region `us-east-1`, read from `AWS_REGION`.
+- The Ledger_Handler and Consistency_Handler roles stay least-privilege as stated below. WHERE the stack parameter `ExecutionRoleArn` is set, both functions use that role and the template creates no IAM resource (fusion-and-ui Requirement 16.11).
+- Layers 2 and 3 now run in parallel without layer 4 in the first phase of `POST /check`; their interfaces and deadlines are unchanged.
+
 ## Overview
 
 This spec covers layer 2 (Ledger_Reconciler) and layer 3 (Consistency_Checker) of SoiBill. Both layers are pure Python, code-only decision logic that consumes the `BillReading` produced by layer 1 (bill-reader) and run in parallel with layer 4 (forensics-service). Neither layer calls Bedrock or any model endpoint, and neither layer concludes RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED — that decision belongs entirely to layer 5 (fusion-and-ui), which applies the product's hard rules on top of `ReconcileResult` and `ConsistencyResult`.

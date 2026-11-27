@@ -198,7 +198,7 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
 
 - [ ] 8. Declare infrastructure
   - [ ] 8.1 Extend the SAM template
-    - In `aws/template.yaml`: `Ledger_Table` (partition key `seller_id`, sort key `txn_id`, on-demand billing, TTL on `expires_at`), Ledger and Consistency Lambda functions with memory 128 to 1,024 MB and timeout 1 to 5 s, environment variables from parameters (`LEDGER_TABLE`, `AWS_REGION`, tolerances), Ledger role limited to `dynamodb:GetItem` and `dynamodb:Query` on the table plus logs, Consistency role with logs only
+    - In `aws/template.yaml`: `Ledger_Table` (partition key `seller_id`, sort key `txn_id`, on-demand billing, TTL on `expires_at`), Ledger and Consistency Lambda functions with memory 128 to 1,024 MB and timeout 1 to 5 s, environment variables from parameters (`LEDGER_TABLE`, `AWS_REGION`, tolerances), Ledger role limited to `dynamodb:GetItem` and `dynamodb:Query` on the table plus logs, Consistency role with logs only; both roles are created only when the parameter `ExecutionRoleArn` is empty, otherwise both functions use that role; region `us-east-1`
     - Keep the stack rebuildable with one SAM deploy command; no secrets in the template
     - _Requirements: 2.1, 2.3, 2.7, 2.8, 14.6_
 

@@ -1,10 +1,24 @@
 # Design Document
 
+## Revision 2026-11-27 (overrides any conflicting text below)
+
+Forensics (layer 4) needs 5 to 15 s per bill on a Lambda CPU (notebooks 06b to 06d), so it no longer runs inside `POST /check`:
+
+- **First phase** (`POST /check`, p95 <= 5 s): layer 1, then layers 2 and 3 in parallel, then Fusion_Handler with the Pending_Result as ForensicsResult. `layer_status.forensics` is `SKIPPED_CONFIRMED_MATCH` when Confirmed_Match holds, otherwise `PENDING`. Flags: `FORENSICS_PENDING` while pending, none when skipped. `reduced_confidence` is true while pending, false-able when skipped. The Orchestrator writes the item with Followup_Input, then invokes Forensics_Followup asynchronously (`InvocationType=Event`, payload `{"check_id"}`) unless Confirmed_Match holds. CheckResult gains the top-level key `forensics_state` (`PENDING`, `DONE`, `FAILED`, `SKIPPED`).
+- **Follow-up phase** (`aws/lambda/followup.py`, timeout 40 s, 256-512 MB, async retries 0, max event age 60 s): read the item, call layer 4 synchronously (deadline 25 s), call Fusion_Handler on the complete Evidence_Set (explain cutoff 3 s after the call), apply Monotone_Update (Requirement 2.14), write one conditional `UpdateItem` (`forensics_state = PENDING`), remove Followup_Input. The follow-up can never produce RECEIVED (Confirmed_Match is unchanged and Hard rule 1 needs it), so it can only keep the verdict or raise NOT_FOUND to TAMPERED_SUSPECTED.
+- **Followup_Input** (item attribute): the layer 4 request and the first-phase Evidence_Set without the OCR_Line list and with `message`, `status_text`, `app_name` values set to null. No full account number, as for the rest of the item.
+- **Pure functions added to `orchestrator_logic.py`**: `build_followup_input`, `pending_forensics_result`, `forensics_state_after(layer4_status)`, `monotone_update(stored, followup) -> CheckResult`. `monotone_update` is a Hypothesis target: the result Severity is `max` of the two, RECEIVED never appears unless it was stored, and the keep branch changes only the forensics keys and adds `VERDICT_KEPT_AFTER_FORENSICS`.
+- **Seller_App**: while `forensics_state` = `PENDING`, poll `GET /check/{id}` every 2 s for at most 40 s (Requirement 19.10).
+- **Roles**: Orchestrator invokes layers 1-3, Fusion_Handler and Forensics_Followup. Forensics_Followup invokes layer 4 and Fusion_Handler and has `GetItem`/`UpdateItem` on Checks_Table. Bedrock permissions cover the inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0` and its foundation-model ARNs.
+- **Template**: parameter `ExecutionRoleArn` (default empty). Empty: one least-privilege role per function. Set: every function uses it and the template creates no IAM resource (`Conditions: CreateRoles`). `docs/DEPLOY.md` lists the union of permissions the provided role needs. Region `us-east-1`.
+- **Environment**: function names are passed as `READER_FUNCTION`, `LEDGER_FUNCTION`, `CONSISTENCY_FUNCTION`, `FORENSICS_FUNCTION`, `FUSION_FUNCTION`, `FOLLOWUP_FUNCTION` (set by the template, listed in `.env.example`).
+- **Measurement**: `timings_ms.total` of the first phase keeps the 5-second target. The follow-up delay (response to `forensics_state` DONE/FAILED) has a p95 target of 20 s (Requirement 17.8).
+
 ## Overview
 
 Fusion_Service is layer 5 of SoiBill (Contribution 4), together with the Orchestrator that ties all five layers into one HTTP API, the storage of checks, and the web app (Seller_App and Officer_Console). Layers 1 to 4 (bill-reader, ledger-reconcile, consistency-check, forensics-service) each report evidence only; none of them ever concludes RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED. Fusion_Service is where that boundary ends: it turns the four layers' typed outputs (the Evidence_Set) into exactly one of the three Verdicts, through a fixed pipeline of pure Python functions — Feature_Builder, Risk_Model (or Rules_Only_Scorer), Decision_Table, Hard_Rules — with Hard_Rules always running last and never overridable by any model output. Haiku (Claude Haiku 4.5 on Bedrock) only rewrites an evidence summary into one or two Vietnamese sentences; it has no path to influence `verdict`, `risk`, `risk_level` or `flags`.
 
-The Orchestrator is the only Lambda a client talks to. It serves the HTTP API (`POST /uploads`, `POST /check`, the seller routes, the officer routes), calls layer 1 first, then layers 2 to 4 in parallel, then Fusion_Handler once, then writes the result to `Checks_Table`, all inside a 5-second budget. Every partial failure anywhere in that chain degrades to a documented Synthetic_Result or safe default — the Orchestrator never raises an exception out of the handler once a request has passed the input checks of Requirement 1.
+The Orchestrator is the only Lambda a client talks to. It serves the HTTP API (`POST /uploads`, `POST /check`, the seller routes, the officer routes), calls layer 1 first, then layers 2 and 3 in parallel, then Fusion_Handler once, then writes the result to `Checks_Table`, all inside a 5-second budget, and finally starts Forensics_Followup asynchronously, which runs layer 4 and updates the stored check. Every partial failure anywhere in that chain degrades to a documented Synthetic_Result or safe default — the Orchestrator never raises an exception out of the handler once a request has passed the input checks of Requirement 1.
 
 ```
 Seller_App / Officer_Console
@@ -14,14 +28,22 @@ Seller_App / Officer_Console
         |
         |-- 1. bill-reader (layer 1)                    [sequential, <=3000ms]
         |-- 2. ledger-reconcile (layer 2)   -\
-        |-- 3. consistency-check (layer 3)    >-- parallel, <=2200ms (budget-aware)
-        |-- 4. forensics-service (layer 4)  -/
-        |-- 5. Fusion_Handler (aws/lambda/handler_fusion.py)
+        |-- 3. consistency-check (layer 3)  -/  parallel, <=2200ms (budget-aware)
+        |-- 5. Fusion_Handler (aws/lambda/handler_fusion.py)   [forensics = Pending_Result]
         |        Feature_Builder -> Risk_Model | Rules_Only_Scorer -> Decision_Table -> Hard_Rules
         |        -> Explainer (Haiku) -> Explanation_Verifier -> CheckResult
         |
         v
    Checks_Table (DynamoDB, TTL 7d)  +  Upload_Bucket (S3, 7d lifecycle)
+        |
+        |  (only when Confirmed_Match does not hold) async Invoke, InvocationType=Event, {check_id}
+        v
+   Forensics_Followup (aws/lambda/followup.py, timeout 40 s)
+        |-- 4. forensics-service (layer 4)               [sync, <=25000ms]
+        |-- 5. Fusion_Handler on the complete Evidence_Set
+        |-- Monotone_Update -> conditional UpdateItem on Checks_Table (forensics_state PENDING -> DONE | FAILED)
+        v
+   Seller_App polls GET /check/{id} every 2 s (max 40 s)
 ```
 
 Like the three upstream layers, the design goal is "thin handler, pure core, isolated I/O": every function that decides something — the 21-feature vector, the calibrated risk, the Decision_Table rows, the three hard rules, the Explanation_Verifier, the CSV escaper, the clustering function, the Check_Id formatter — is a pure, total function over a typed input, independent of DynamoDB, S3, Bedrock or the system clock (the clock is passed in, never read internally). This is what makes almost the entire decision path Hypothesis-testable without touching AWS, matching Requirement 30 (which is already written in property form) and mirroring the pure/I-O split used in bill-reader, ledger-reconcile and forensics-service.
@@ -41,6 +63,7 @@ Code layout (per `tech.md` and the file list in requirements.md):
 - `src/soibill/config.py` — shared config module; adds `FUSION_MODEL_PATH`, `BEDROCK_EXPLAIN_MODEL_ID`, `RULES_VIOLATION_WEIGHT`, `RULES_LAYOUT_WEIGHT`, the rules-only Threshold_Table, `DAILY_CHECK_LIMIT`, `DEMO_MODE`, `ALLOWED_ORIGIN`, `ALERT_TOPIC_ARN`
 - `aws/lambda/orchestrator.py` — Orchestrator (Lambda entry point: all HTTP routes, layer invocation, storage; orchestration only, no decision logic)
 - `aws/lambda/handler_fusion.py` — Fusion_Handler (Lambda entry point: receives the Evidence_Set, calls `verdict.build_check_result`, returns the CheckResult content)
+- `aws/lambda/followup.py` — Forensics_Followup (asynchronous: layer 4 call, second fusion run, Monotone_Update, conditional update of Checks_Table)
 - `aws/template.yaml` — SAM: API Gateway HTTP API, the two new Lambda functions, `Checks_Table`, `Upload_Bucket` (if not already declared by an earlier spec), CloudFront + S3 static site, JWT authorizer, AWS Budgets
 - `aws/bedrock/prompts.yaml` — adds the `explanation` prompt
 - `docs/API.md` — full route/schema/error documentation
@@ -77,9 +100,6 @@ sequenceDiagram
     and
         Orch->>L3: BillReading
         L3-->>Orch: ConsistencyResult
-    and
-        Orch->>L4: image_key, image_size, domain, fields
-        L4-->>Orch: ForensicsResult
     end
     Orch->>Orch: assemble Evidence_Set (+layer_status, +ledger_linked)
     Orch->>Fusion: Evidence_Set, explain_cutoff
@@ -87,8 +107,38 @@ sequenceDiagram
     Fusion->>Fusion: Explainer (Haiku) -> Explanation_Verifier (budget permitting)
     Fusion-->>Orch: CheckResult (no storage fields)
     Orch->>Orch: assign Check_Id, set queued, layout_fingerprint
-    Orch->>Table: PutItem (CheckResult + owner_hash + seller_hash + image_key)
-    Orch-->>Seller: 200 CheckResult (HTTP), fresh presigned heatmap/image URLs
+    Orch->>Table: PutItem (CheckResult + owner_hash + seller_hash + image_key + Followup_Input)
+    Orch->>Orch: async Invoke Forensics_Followup {check_id} unless Confirmed_Match
+    Orch-->>Seller: 200 CheckResult (forensics_state PENDING or SKIPPED)
+```
+
+### Follow-up flow — Forensics_Followup (asynchronous)
+
+```mermaid
+sequenceDiagram
+    participant Orch as Orchestrator
+    participant FU as Forensics_Followup
+    participant L4 as forensics-service
+    participant Fusion as Fusion_Handler
+    participant Table as Checks_Table
+    participant Seller as Seller_App
+
+    Orch-)FU: Invoke (Event) {check_id}
+    FU->>Table: GetItem(check_id)
+    alt absent, expired, deleted or forensics_state != PENDING
+        FU->>FU: stop, no write
+    else PENDING
+        FU->>L4: stored request (image_key, image_size, domain, 5 fields) (<=25000ms)
+        L4-->>FU: ForensicsResult (or Pending_Result on timeout/error)
+        FU->>Fusion: complete Evidence_Set, explain_cutoff = now + 3000ms
+        Fusion-->>FU: follow-up CheckResult content
+        FU->>FU: Monotone_Update (keep stored decision if follow-up Severity is lower)
+        FU->>Table: UpdateItem ... ConditionExpression forensics_state = PENDING
+    end
+    loop every 2 s, at most 40 s
+        Seller->>Orch: GET /check/{id}
+        Orch-->>Seller: current CheckResult (Cache-Control: no-store)
+    end
 ```
 
 ### Request flow — partial failure and budget containment
@@ -882,6 +932,12 @@ For all generated strings (including HTML tags, script tags, and control charact
 
 **Validates: Requirements 23.8**
 
+### Property 31: Monotone_Update never lowers Severity and never introduces RECEIVED
+
+For all pairs of a stored first-phase CheckResult with a Verdict other than RECEIVED and a follow-up CheckResult, `monotone_update` returns a CheckResult whose Severity equals the larger of the two Severities, whose Verdict is never RECEIVED, and which contains no `FORENSICS_PENDING` flag. When the follow-up Severity is lower, the decision keys of the stored result are unchanged, only `forensics`, `pipeline.forensics`, `pipeline.fusion.layer_status.forensics` and the `forensic_score` values differ, and the flag `VERDICT_KEPT_AFTER_FORENSICS` is present.
+
+**Validates: Requirements 2.14, 2.15**
+
 ### Reflection on property consolidation
 
 - Requirements 4.2, 4.3, 4.4, 4.6, 4.7, 4.8, 4.11, 4.12 and 4.13 all describe sub-cases or qualities of the single `Decision_Table.evaluate` function (which row fires, which flag is added, purity); they are merged into Property 4 rather than stated once per row, mirroring how forensics-service merged its own shape/status sub-criteria.
@@ -893,7 +949,7 @@ For all generated strings (including HTML tags, script tags, and control charact
 - Requirements 9.1 through 9.4 (the seven accept/reject checks, the forbidden-term list, the contradicting-phrase list, Allowed_Numbers) are one verifier-soundness statement and are merged into Property 12, with the mutation-based rejection-sensitivity half kept explicit because it is a distinctly different kind of assertion (inserting a violation must flip acceptance to rejection) called out by name in Requirement 30.10.
 - Requirements 9.8, 11.2, 11.4, 11.5, 11.6, 11.9 and 11.10 (no forbidden/accusatory text anywhere, the verdict/verdict_vi pairing, the fields/consistency shapes, no leaked PII, flags format) are one "shape + forbidden content" statement about the whole CheckResult and are merged into Property 15, matching forensics-service's Property 22 + Property 25 pattern but combined here because Requirement 30.16 already treats shape and forbidden-content as one property.
 - Requirement 11.14 (docs/API.md completeness) and Requirement 6.1/6.3/6.4/6.5/6.7/6.9/6.11/7.2/7.6 (monotone-constraint declaration, threshold-locking procedure, artifact metadata recording, load-once reuse, no-hardcoded-threshold, rules-only constant documentation, no-training-on-user-data, no-I/O-in-Rules_Only_Scorer) are training-time facts, process-lifecycle behaviors, or static/doc/grep checks with no meaningfully varying input space; they are covered by the static checks and example tests in the Testing Strategy below, not by Hypothesis properties, following the IaC/config/one-shot exclusions in the PBT guidance.
-- Requirements 2.1 and 2.2 (call order: reader first, then layers 2-4 in parallel, then Fusion_Handler) describe a fixed sequencing/wiring fact with no input-driven branching beyond what Properties 18 and 19 already cover for the failure paths; the happy-path ordering is verified by a call-order unit test against mocked layer clients, not a Hypothesis property.
+- Requirements 2.1 and 2.2 (call order: reader first, then layers 2 and 3 in parallel, then Fusion_Handler, then the asynchronous Forensics_Followup) describe a fixed sequencing/wiring fact with no input-driven branching beyond what Properties 18 and 19 already cover for the failure paths; the happy-path ordering is verified by a call-order unit test against mocked layer clients, not a Hypothesis property.
 - Requirements 15.1-15.7, 16.4-16.10, 17 (all of it), and Requirements 18 through 21 and 23 (except 23.8) describe infrastructure declarations (API Gateway routes, throttling, CORS, budgets, IAM roles, S3 lifecycle), real-system performance/cost measurements, or UI rendering/accessibility behavior with no pure "for all inputs" transformation; per the PBT exclusion rules for IaC, configuration, and UI rendering, these are covered by snapshot/example/accessibility-audit tests and the Evaluation_Harness, not by Hypothesis properties. The one exception already pulled out is Requirement 23.8 (Property 30), because string-escaping is a genuine pure sanitization function with a large, meaningful input space.
 - Requirements 24 (demo scenarios), 25.1/25.3-25.9, 26, 27, 28 and 29 are evaluation-harness procedures operating on fixed, small example sets or real trained models/deployed infrastructure; they are not generatable "for all inputs" properties and are covered under "Evaluation harness" in the Testing Strategy, with Requirement 25.2 (the single-test-split-run rule) pulled out as Property 29 because, like forensics-service's own Property 29, it is a genuinely pure state-transition rule independent of any dataset.
 

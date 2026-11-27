@@ -2,23 +2,23 @@
 
 ## Overview
 
-Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and the web app. Backend code is Python 3.12 under `src/soibill/fusion/` (`features.py`, `merger.py`, `rules.py`, `hard_rules.py`, `verdict.py`, `explain.py`, `templates.py`, `verifier.py`, `orchestrator_logic.py`), the Lambda entry points `aws/lambda/orchestrator.py`, `aws/lambda/handler_fusion.py` and a separate read-only ledger-view handler `aws/lambda/handler_ledger_view.py`, and the SAM resources in `aws/template.yaml`. The frontend is React + TypeScript + Vite under `frontend/`. The plan is bottom-up: shared config and result types, the pure decision pipeline (Feature_Builder, rules, Hard_Rules, Risk_Model wrapper, verifier and templates, Explainer, `build_check_result`), the pure orchestration helpers, the two handlers and the Orchestrator routes, the SAM template, the web app, and last the evaluation harness. Python tests live in `tests/fusion/`, frontend tests in `frontend/src/__tests__/`. Hypothesis tests are seeded from `GLOBAL_SEED`, use at least 100 examples (10,000 for Properties 1 and 2), and carry the tag `# Feature: fusion-and-ui, Property N: <text>`; the frontend property uses fast-check with the same tag. Bedrock, DynamoDB, S3, SNS, the layer Lambdas and the LightGBM and calibrator objects are mocked in unit and property tests; only 1 to 3 integration examples touch the deployed system. The shared Log_Masker from bill-reader (`src/soibill/utils/logger.py`) is reused unchanged. The only language model call in this spec is the Explainer (Haiku); every decision is Python code. Notebooks in `notebooks/` are never edited, and the Fusion_Artifact is a notebook output that the code only loads. Only the simulated brands Ví Mẫu, Ngân hàng Sen and Ngân hàng Lúa appear in code, fixtures and demo data. No generated text uses accusatory wording.
+Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and the web app. Backend code is Python 3.12 under `src/soibill/fusion/` (`features.py`, `merger.py`, `rules.py`, `hard_rules.py`, `verdict.py`, `explain.py`, `templates.py`, `verifier.py`, `orchestrator_logic.py`), the Lambda entry points `aws/lambda/orchestrator.py`, `aws/lambda/handler_fusion.py`, the asynchronous `aws/lambda/followup.py` (Forensics_Followup) and a separate read-only ledger-view handler `aws/lambda/handler_ledger_view.py`, and the SAM resources in `aws/template.yaml`. The frontend is React + TypeScript + Vite under `frontend/`. The plan is bottom-up: shared config and result types, the pure decision pipeline (Feature_Builder, rules, Hard_Rules, Risk_Model wrapper, verifier and templates, Explainer, `build_check_result`), the pure orchestration helpers, the two handlers and the Orchestrator routes, the SAM template, the web app, and last the evaluation harness. Python tests live in `tests/fusion/`, frontend tests in `frontend/src/__tests__/`. Hypothesis tests are seeded from `GLOBAL_SEED`, use at least 100 examples (10,000 for Properties 1 and 2), and carry the tag `# Feature: fusion-and-ui, Property N: <text>`; the frontend property uses fast-check with the same tag. Bedrock, DynamoDB, S3, SNS, the layer Lambdas and the LightGBM and calibrator objects are mocked in unit and property tests; only 1 to 3 integration examples touch the deployed system. The shared Log_Masker from bill-reader (`src/soibill/utils/logger.py`) is reused unchanged. The only language model call in this spec is the Explainer (Haiku); every decision is Python code. Notebooks in `notebooks/` are never edited, and the Fusion_Artifact is a notebook output that the code only loads. Only the simulated brands Ví Mẫu, Ngân hàng Sen and Ngân hàng Lúa appear in code, fixtures and demo data. No generated text uses accusatory wording. Layer 4 (forensics) is not called inside `POST /check`: the first phase returns a verdict from layers 1 to 3 with `forensics_state` = `PENDING` or `SKIPPED`, and Forensics_Followup adds the forensics result later under Monotone_Update (see the revision section at the top of design.md).
 
 ## Tasks
 
 - [ ] 1. Set up foundations
   - [ ] 1.1 Create package layout, configuration and core types
     - Create `src/soibill/fusion/__init__.py`, `tests/fusion/` with a shared `conftest.py` (Hypothesis profile: at least 100 examples, seed from `GLOBAL_SEED`, shrunk counterexample and seed printed on failure) and the composite Hypothesis strategies that build valid `EvidenceSet` fixtures directly in the Evidence_Set shape (every ledger, forensics, reader and layer status; both `ledger_linked` values)
-    - Extend `src/soibill/config.py` with `FUSION_MODEL_PATH`, `BEDROCK_EXPLAIN_MODEL_ID`, `ALLOWED_ORIGIN`, `DAILY_CHECK_LIMIT`, `DEMO_MODE`, `ALERT_TOPIC_ARN`, `CHECKS_TABLE`, `LEDGER_TABLE`, `RULES_VIOLATION_WEIGHT`, `RULES_LAYOUT_WEIGHT` and the rules-only Threshold_Table (four entries, with a lock date next to them); add every missing key to `.env.example`; no hard-coded bucket, region, table or secret
-    - Create `src/soibill/fusion/types.py` with frozen dataclasses and enums: `EvidenceSet`, `LayerStatus`, `ThresholdEntry`, `DecisionOutcome`, `Verdict` with the fixed `verdict_vi` labels and Severity order, `Regime`, and the flag and error-code constants
+    - Extend `src/soibill/config.py` with `FUSION_MODEL_PATH`, `BEDROCK_EXPLAIN_MODEL_ID`, `ALLOWED_ORIGIN`, `DAILY_CHECK_LIMIT`, `DEMO_MODE`, `ALERT_TOPIC_ARN`, `CHECKS_TABLE`, `LEDGER_TABLE`, `RULES_VIOLATION_WEIGHT`, `RULES_LAYOUT_WEIGHT`, the rules-only Threshold_Table (four entries, with a lock date next to them) and the function names `READER_FUNCTION`, `LEDGER_FUNCTION`, `CONSISTENCY_FUNCTION`, `FORENSICS_FUNCTION`, `FUSION_FUNCTION`, `FOLLOWUP_FUNCTION`; add every missing key to `.env.example` (region `us-east-1`, Haiku profile `us.anthropic.claude-haiku-4-5-20251001-v1:0` as the example value); no hard-coded bucket, region, table or secret
+    - Create `src/soibill/fusion/types.py` with frozen dataclasses and enums: `EvidenceSet`, `LayerStatus`, `ThresholdEntry`, `DecisionOutcome`, `Verdict` with the fixed `verdict_vi` labels and Severity order, `Regime`, `ForensicsState` (`PENDING`, `DONE`, `FAILED`, `SKIPPED`), the `layer_status` values including `PENDING` and `SKIPPED_CONFIRMED_MATCH`, and the flag and error-code constants including `FORENSICS_PENDING` and `VERDICT_KEPT_AFTER_FORENSICS`
     - _Requirements: 4.1, 5.1, 7.2, 11.2, 16.3, 16.9_
 
   - [ ] 1.2 Implement CheckResult builder and JSON serialization
-    - In `src/soibill/fusion/result.py`: build the CheckResult with exactly the 23 top-level keys of Requirement 11.1 (the design text says 22; use the list in the requirement), `fields` always 6 entries in fixed order with the `receiver_name` and `sender_name` null rules, `consistency` always 11 entries, `forensics` object with the 8 keys and `highlight` selection, `pipeline` object, `ledger` object with `matched_count` and `compared_count`, `flags` sorted and unique, lowercase snake_case keys
+    - In `src/soibill/fusion/result.py`: build the CheckResult with exactly the 24 top-level keys of Requirement 11.1 (including `forensics_state`; the design text says 22; use the list in the requirement), forensics keys null while `forensics_state` is `PENDING`, `fields` always 6 entries in fixed order with the `receiver_name` and `sender_name` null rules, `consistency` always 11 entries, `forensics` object with the 8 keys and `highlight` selection, `pipeline` object, `ledger` object with `matched_count` and `compared_count`, `flags` sorted and unique, lowercase snake_case keys
     - `serialize` and `deserialize` that preserve values, types and the order of `fields` and `consistency`
     - Build the safe-default CheckResult of Requirement 2.9 (`NOT_FOUND`, `FUSION_ERROR`, null `risk` and `risk_level`, `reduced_confidence` true, template explanation and Stop_Point)
     - No full account number, OCR text, raw Haiku response or `seller_id` in any result
-    - _Requirements: 2.9, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 11.10, 11.11, 11.13_
+    - _Requirements: 2.9, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 11.10, 11.11, 11.13, 11.15_
 
   - [ ]* 1.3 Write unit tests for CheckResult building and serialization
     - One example per key group (ledger, fields, consistency, forensics, pipeline), the null `risk` case, the `highlight` null case, `demo` true and false, JSON round-trip of one full result
@@ -37,7 +37,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
 
 - [ ] 3. Implement Decision_Table, Rules_Only_Scorer and Hard_Rules
   - [ ] 3.1 Implement rules-only scoring and the Decision_Table
-    - In `src/soibill/fusion/rules.py`: `rules_only_score` (largest of the four terms, inputs clipped first, null, NaN or infinite terms omitted, 0.0 when all omitted, 4 decimals, no I/O), `retake_condition`, `confirmed_match`, `reduced_confidence` (exact condition of Requirement 4.9), `evaluate` (rows in the fixed order of Requirement 4.1, flags `RETAKE_PHOTO`, `NO_LEDGER_REDUCED_CONFIDENCE`, `LEDGER_AMBIGUOUS`, `LEDGER_UNAVAILABLE`, `LEDGER_NOT_CONSULTED`, `LEDGER_MATCH_INCOMPLETE`, `TXN_ID_NOT_COMPARED`, `FORENSICS_UNAVAILABLE`, `IMAGE_SIGNALS_DISAGREE`, `CONSISTENCY_VIOLATIONS_PRESENT`), no clock, random source or network
+    - In `src/soibill/fusion/rules.py`: `rules_only_score` (largest of the four terms, inputs clipped first, null, NaN or infinite terms omitted, 0.0 when all omitted, 4 decimals, no I/O), `retake_condition`, `confirmed_match`, `reduced_confidence` (exact condition of Requirement 4.9), `evaluate` (rows in the fixed order of Requirement 4.1, flags `RETAKE_PHOTO`, `NO_LEDGER_REDUCED_CONFIDENCE`, `LEDGER_AMBIGUOUS`, `LEDGER_UNAVAILABLE`, `LEDGER_NOT_CONSULTED`, `LEDGER_MATCH_INCOMPLETE`, `TXN_ID_NOT_COMPARED`, `FORENSICS_PENDING` (layer_status PENDING), `FORENSICS_UNAVAILABLE` (not pending and not skipped), `IMAGE_SIGNALS_DISAGREE`, `CONSISTENCY_VIOLATIONS_PRESENT`), no clock, random source or network
     - Thresholds and weights come only from `config.py` or the Fusion_Artifact, never from literals in this module
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, 6.7, 7.1, 7.2, 7.3, 7.5, 7.6_
 
@@ -157,9 +157,9 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
 
 - [ ] 9. Implement pure orchestration helpers
   - [ ] 9.1 Implement `orchestrator_logic.py`
-    - In `src/soibill/fusion/orchestrator_logic.py`: `ValidationStep` and `first_failure` (order of Requirement 1.10), `Deadlines` and `compute_deadlines` (reader 3,000 ms, parallel stage the smaller of 2,200 ms and the remaining time to 4,300 ms, Explainer the smaller of 1,000 ms and the time to `explain_cutoff`), the four Synthetic_Result builders, `format_check_id` and `parse_check_id`, `is_queued`, `is_expired`, `build_timings`, `fingerprint`, `cluster_checks`, `escape_csv_field`, `parse_daily_check_limit`, `parse_demo_mode`
+    - In `src/soibill/fusion/orchestrator_logic.py`: `ValidationStep` and `first_failure` (order of Requirement 1.10), `Deadlines` and `compute_deadlines` (reader 3,000 ms, parallel stage the smaller of 2,200 ms and the remaining time to 4,300 ms, Explainer the smaller of 1,000 ms and the time to `explain_cutoff`), the four Synthetic_Result builders (the forensics one is the Pending_Result), `build_followup_input` (layer 4 request plus the Evidence_Set without OCR lines and with `message`, `status_text`, `app_name` values nulled), `forensics_state_after`, `monotone_update(stored, followup)` (Requirement 2.14), `format_check_id` and `parse_check_id`, `is_queued`, `is_expired`, `build_timings`, `fingerprint`, `cluster_checks`, `escape_csv_field`, `parse_daily_check_limit`, `parse_demo_mode`
     - All functions pure and total; the clock is passed in, never read
-    - _Requirements: 1.7, 1.10, 2.2, 2.3, 2.4, 2.5, 2.6, 2.11, 12.2, 12.6, 14.10, 16.3, 22.1, 22.2, 22.3, 22.5_
+    - _Requirements: 1.7, 1.10, 2.2, 2.3, 2.4, 2.5, 2.6, 2.11, 2.14, 2.15, 12.1, 12.2, 12.6, 12.7, 14.10, 16.3, 22.1, 22.2, 22.3, 22.5_
 
   - [ ]* 9.2 Write property test for timings
     - **Property 17: timings_ms is internally consistent**
@@ -191,6 +191,10 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - **Property 28: Environment variable parsing falls back to the documented default**
     - **Validates: Requirements 16.3**
 
+  - [ ]* 9.9 Write property test for Monotone_Update
+    - **Property 31: Monotone_Update never lowers Severity and never introduces RECEIVED**
+    - **Validates: Requirements 2.14, 2.15**
+
 - [ ] 10. Implement Fusion_Handler
   - [ ] 10.1 Implement the handler
     - In `aws/lambda/handler_fusion.py`: validate the Evidence_Set shape, load the Fusion_Artifact, Brand_Template metadata and `explanation` prompt once at global scope (log `cold_start` true with the start-up time as integer milliseconds), call `verdict.build_check_result`, record `timings_ms.fusion` from handler start through the end of Hard_Rules and `timings_ms.explain` separately, return the result without storage fields
@@ -209,13 +213,13 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
 
 - [ ] 11. Implement the Orchestrator
   - [ ] 11.1 Implement intake and the check pipeline
-    - In `aws/lambda/orchestrator.py`: required-env check (503 `SERVICE_UNAVAILABLE`, names only logged), `X-Client-Token` validation, `POST /uploads` (presigned POST, 300 s expiry, size 1 to 10,485,760 bytes, entropy of at least 128 bits, no file name), `POST /check` with the validation order from `first_failure`, content-based format, size and decode checks (object deleted, no layer called, no check written on rejection), per-token daily limit with `Retry-After`, atomic Check_Id counter, layer 1 then layers 2 to 4 in parallel with the deadlines of `compute_deadlines`, the layer 4 request of Requirement 2.7, Synthetic_Result substitution on timeout, error or interface violation, Fusion_Handler call with `explain_cutoff` and the 4,900 ms safe default, `layout_fingerprint`, `queued`, `queue_bucket`, `queue_time`, the Checks_Table write with one retry and the `NOT_STORED` flag, fresh presigned URLs, `timings_ms`
+    - In `aws/lambda/orchestrator.py`: required-env check (503 `SERVICE_UNAVAILABLE`, names only logged), `X-Client-Token` validation, `POST /uploads` (presigned POST, 300 s expiry, size 1 to 10,485,760 bytes, entropy of at least 128 bits, no file name), `POST /check` with the validation order from `first_failure`, content-based format, size and decode checks (object deleted, no layer called, no check written on rejection), per-token daily limit with `Retry-After`, atomic Check_Id counter, layer 1 then layers 2 and 3 in parallel with the deadlines of `compute_deadlines`, the Pending_Result for layer 4 with `layer_status.forensics` `PENDING` or `SKIPPED_CONFIRMED_MATCH`, Followup_Input with the layer 4 request of Requirement 2.7, the asynchronous Forensics_Followup invocation (`InvocationType=Event`, payload `{check_id}`) unless Confirmed_Match holds, `forensics_state` `PENDING`, `SKIPPED` or `FAILED` (failed invoke or `NOT_STORED`), Synthetic_Result substitution on timeout, error or interface violation, Fusion_Handler call with `explain_cutoff` and the 4,900 ms safe default, `layout_fingerprint`, `queued`, `queue_bucket`, `queue_time`, the Checks_Table write with one retry and the `NOT_STORED` flag, fresh presigned URLs, `timings_ms`
     - `seller_id` absent gives a `no_ledger` ReconcileResult with `layer_status.ledger` = `SKIPPED_NO_SELLER`; never raise out of the handler once Requirement 1 checks pass; every error is the two-key JSON form with a message of 1 to 160 characters and no forbidden wording; 404 uses `CHECK_NOT_FOUND`; bodies over 16,384 bytes return 413 `INVALID_REQUEST`
     - Orchestration and AWS calls only; every decision is delegated to `orchestrator_logic.py` and `fusion/`
-    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 12.1, 12.2, 12.3, 12.5, 12.7, 12.8, 15.3, 15.7, 15.8, 16.2, 16.5, 16.10_
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 12.1, 12.2, 12.3, 12.5, 12.7, 12.8, 15.3, 15.7, 15.8, 16.2, 16.5, 16.10_
 
   - [ ] 11.2 Implement seller routes and the read-only ledger view
-    - In `aws/lambda/orchestrator.py`: `GET /check/{id}` (ownership by `owner_hash`, expired items treated as absent, fresh presigned URLs), `GET /checks` (limit 1 to 50, cursor bound to the Client_Token, newest first, summary fields), `DELETE /check/{id}` (delete image, heatmap and item; 500 and item kept when any deletion fails)
+    - In `aws/lambda/orchestrator.py`: `GET /check/{id}` (ownership by `owner_hash`, expired items treated as absent, the current stored CheckResult including any follow-up update, fresh presigned URLs, `Cache-Control: no-store`), `GET /checks` (limit 1 to 50, cursor bound to the Client_Token, newest first, summary fields), `DELETE /check/{id}` (delete image, heatmap and item; 500 and item kept when any deletion fails)
     - New `aws/lambda/handler_ledger_view.py`: `GET /ledger/status` and `GET /ledger` (separate function, queries only, `seller_id` validated to 1 to 64 characters, no full account number, `updated_at` derived as `expires_at` minus 604,800 s in +07:00)
     - Return `CHECK_NOT_FOUND` for an invalid owner, expired, deleted or unknown id so ownership is never revealed
     - _Requirements: 12.6, 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7, 13.8, 13.9, 13.10_
@@ -226,7 +230,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 14.10, 14.11, 14.12, 14.13, 14.14, 14.15, 22.1, 22.4_
 
   - [ ]* 11.4 Write unit tests for the Orchestrator
-    - A mocked layer client set, Checks_Table and S3 for one example per route and per error branch in the Error Handling table; a call-order test (layer 1 awaited before layers 2 to 4 start, Fusion_Handler called once after all three results); `NOT_STORED` on a failing write; the daily-limit 429 with `Retry-After`; oversized body 413; decision then alert gating; CSV header and one escaped value
+    - A mocked layer client set, Checks_Table and S3 for one example per route and per error branch in the Error Handling table; a call-order test (layer 1 awaited before layers 2 and 3 start, layer 4 never called, Fusion_Handler called once after both results, Forensics_Followup invoked asynchronously after the write and not invoked under Confirmed_Match); `NOT_STORED` on a failing write; the daily-limit 429 with `Retry-After`; oversized body 413; decision then alert gating; CSV header and one escaped value
     - _Requirements: 1.5, 1.7, 2.1, 12.5, 14.7, 14.10, 15.3, 15.8_
 
   - [ ]* 11.5 Write property test for layer failure handling
@@ -247,11 +251,20 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - Several `owner_hash` values, expired and deleted checks, cursor traversal
     - **Validates: Requirements 13.2, 13.3, 13.4, 13.5**
 
+  - [ ] 11.9 Implement Forensics_Followup
+    - In `aws/lambda/followup.py`: read the item of `check_id` (stop with no write when absent, expired, deleted or not `PENDING`), call the layer 4 function synchronously with the stored request and a 25,000 ms deadline (Pending_Result with `layer_status.forensics` `TIMEOUT` or `ERROR` on failure or interface violation), rebuild the complete Evidence_Set from Followup_Input, call Fusion_Handler with `explain_cutoff` 3,000 ms after the call, apply `monotone_update`, and write one conditional `UpdateItem` (`attribute_exists(check_id) AND forensics_state = :pending`) that sets `forensics_state` `DONE` or `FAILED`, removes Followup_Input and adds `timings_ms.forensics` and `timings_ms.followup_total`; a failed condition writes nothing
+    - Catch-all guard: never raise; on an internal error try the same conditional update to `FAILED` with `FORENSICS_UNAVAILABLE`; log only `check_id`, statuses and timings through Log_Masker
+    - _Requirements: 2.6, 2.11, 2.13, 2.14, 2.15, 2.16, 12.1, 16.2_
+
+  - [ ]* 11.10 Write unit tests for Forensics_Followup
+    - Mocked layer 4, Fusion_Handler and Checks_Table: DONE path that raises NOT_FOUND to TAMPERED_SUSPECTED, keep path with `VERDICT_KEPT_AFTER_FORENSICS`, layer 4 timeout giving `FAILED`, item deleted before the write (no write), item already `DONE` (no layer call), conditional-check failure handled without an exception
+    - _Requirements: 2.13, 2.14, 2.15, 2.16_
+
 - [ ] 12. Declare infrastructure
   - [ ] 12.1 Extend the SAM template with API, functions, tables and bucket rules
-    - In `aws/template.yaml`: one HTTP API with all routes of Requirement 15.1, default throttling 10 rps with burst 20 and `POST /check` 2 rps with burst 5, CORS limited to `ALLOWED_ORIGIN` (no wildcard; methods `GET, POST, DELETE, OPTIONS`; headers `Content-Type, X-Client-Token, Authorization`), the JWT authorizer for `/officer`, Orchestrator (timeout at most 10 s), Fusion_Handler (timeout 1 to 5 s, memory 256 to 1,024 MB, packaging that includes LightGBM and the artifact) and the ledger-view function, the `checks` table (on-demand, TTL on `expires_at`, GSIs `owner_hash` + `created_at` and `queue_bucket` + `queue_time`), the Upload_Bucket lifecycle rules deleting `uploads/` and `heatmaps/` after 7 days, public access blocked, bucket CORS for `ALLOWED_ORIGIN` only, the SNS alert topic, all environment variables from parameters
-    - Least-privilege roles: Orchestrator per Requirement 16.6 with no ledger-table permission; ledger-view role with only `dynamodb:Query` on the ledger table and log writing; Fusion_Handler role with only `bedrock:InvokeModel` on the model ARN and log writing; one SAM deploy command rebuilds the stack
-    - _Requirements: 12.3, 12.4, 13.8, 15.1, 15.2, 15.4, 16.3, 16.6, 16.7, 17.7_
+    - In `aws/template.yaml`: one HTTP API with all routes of Requirement 15.1, default throttling 10 rps with burst 20 and `POST /check` 2 rps with burst 5, CORS limited to `ALLOWED_ORIGIN` (no wildcard; methods `GET, POST, DELETE, OPTIONS`; headers `Content-Type, X-Client-Token, Authorization`), the JWT authorizer for `/officer`, Orchestrator (timeout at most 10 s), Fusion_Handler (timeout 1 to 5 s, memory 256 to 1,024 MB, packaging that includes LightGBM and the artifact), Forensics_Followup (timeout 40 s, memory 256 to 512 MB, `EventInvokeConfig` with `MaximumRetryAttempts` 0 and `MaximumEventAgeInSeconds` 60) and the ledger-view function, the `checks` table (on-demand, TTL on `expires_at`, GSIs `owner_hash` + `created_at` and `queue_bucket` + `queue_time`), the Upload_Bucket lifecycle rules deleting `uploads/` and `heatmaps/` after 7 days, public access blocked, bucket CORS for `ALLOWED_ORIGIN` only, the SNS alert topic, all environment variables from parameters
+    - Parameter `ExecutionRoleArn` (default empty) with a `CreateRoles` condition: when empty, least-privilege roles per function: Orchestrator per Requirement 16.6 with no ledger-table permission; Forensics_Followup with `lambda:InvokeFunction` on layer 4 and Fusion_Handler and `GetItem`/`UpdateItem` on Checks_Table; ledger-view role with only `dynamodb:Query` on the ledger table and log writing; Fusion_Handler role with only `bedrock:InvokeModel` on the inference profile ARN and its foundation-model ARNs, and log writing; when set, every function of all four specs uses it and no IAM resource is created; write `docs/DEPLOY.md` with the union of permissions the provided role needs and the deploy command for `us-east-1`; one SAM deploy command rebuilds the stack
+    - _Requirements: 2.16, 12.3, 12.4, 13.8, 15.1, 15.2, 15.4, 16.3, 16.6, 16.7, 16.11, 16.12, 17.7_
 
   - [ ] 12.2 Add the static site and the AWS Budgets resource
     - In `aws/template.yaml`: private S3 bucket for the web app behind CloudFront with origin access control, HTTPS only, and the CloudFront domain wired into `ALLOWED_ORIGIN`; an AWS Budgets resource of 20 USD per month with actual-spend notifications at 10 and 16 USD sent to the parameter `BudgetAlertEmail`
@@ -280,16 +293,16 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 20.7_
 
   - [ ] 14.4 Implement the result screens
-    - `ResultCard.tsx`, `Heatmap.tsx`, `EvidenceTable.tsx` with the TAMPERED_SUSPECTED, NOT_FOUND and RECEIVED layouts, the `reduced_confidence` note, the "Estimate" label while `risk_calibrated` is false, null `risk`, null `heatmap_url` and null `highlight` handling, the three evidence groups, the per-field table, the extra notice for `IMAGE_SIGNALS_DISAGREE` or `CONSISTENCY_VIOLATIONS_PRESENT`, the "Retake photo" button on `RETAKE_PHOTO`, "Delete this check", the heatmap overlay at the image pixel size with an opacity control and alt text, focus moved to the result heading and an `aria-live` announcement
+    - `ResultCard.tsx`, `Heatmap.tsx`, `EvidenceTable.tsx` with the TAMPERED_SUSPECTED, NOT_FOUND and RECEIVED layouts, the `reduced_confidence` note, the "Estimate" label while `risk_calibrated` is false, null `risk`, null `heatmap_url` and null `highlight` handling, the three evidence groups, the per-field table, the extra notice for `IMAGE_SIGNALS_DISAGREE` or `CONSISTENCY_VIOLATIONS_PRESENT`, the "Retake photo" button on `RETAKE_PHOTO`, "Delete this check", the heatmap overlay at the image pixel size with an opacity control and alt text, focus moved to the result heading and an `aria-live` announcement; while `forensics_state` is `PENDING`, "Image check in progress" and polling of `GET /check/{id}` every 2 s for at most 40 s, the "verdict was updated" announcement when the verdict changes, the timeout text after 40 s and "Image could not be checked" on `FAILED`
     - Verdict, `verdict_vi`, `risk`, `risk_level`, `stop_point` and `explanation_vi` are shown exactly as returned; no numeric comparison of `risk`, `image_score` or `forensic_score` anywhere in `frontend/src/`; the NOT_FOUND text never implies the image is unedited
-    - _Requirements: 7.4, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7, 19.8, 19.9, 23.2, 23.3, 23.6_
+    - _Requirements: 7.4, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7, 19.8, 19.9, 19.10, 23.2, 23.3, 23.6_
 
   - [ ] 14.5 Implement History, Ledger and Settings
     - `HistoryList.tsx` and the Seller_App tabs: History with `next_cursor` pagination linking to the result screen, Ledger with `txn_id` deep link from a result, Settings with Seller_Id entry (1 to 64 characters), privacy text and app version; loading indicator with an accessible label, a 3-row skeleton for lists, error state with the `error_code` message and a retry button, empty state with one next-step sentence; include `seller_id` in later `POST /check` calls once saved
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.7_
 
   - [ ] 14.6 Implement the demo scenarios
-    - "Try a scenario" panel with four buttons that submit stored images from `frontend/public/demo/` through the normal upload and check path (demo Seller_Id for scenarios 1 to 3, none for scenario 4), the Simulated_Label beside it, `frontend/public/demo/manifest.json` with the expected verdicts, `frontend/public/demo/README.md` recording `GLOBAL_SEED`, the generation date, the demo Seller_Id and the expected results, and `scripts/prepare-demo-scenarios.py` that copies the four chosen simulated-brand images from the generated set and adds the ledger entries scenarios 1 and 3 need to `data/soibill-vn/ledger-mock/ledger.json`
+    - "Try a scenario" panel with four buttons that submit stored images from `frontend/public/demo/` through the normal upload and check path (demo Seller_Id for scenarios 1 to 3, none for scenario 4), the Simulated_Label beside it, `frontend/public/demo/manifest.json` with the expected first-phase and final verdicts and `forensics_state` (scenario 1 `SKIPPED`; scenarios 3 and 4 checked after `DONE`), `frontend/public/demo/README.md` recording `GLOBAL_SEED`, the generation date, the demo Seller_Id and the expected results, and `scripts/prepare-demo-scenarios.py` that copies the four chosen simulated-brand images from the generated set and adds the ledger entries scenarios 1 and 3 need to `data/soibill-vn/ledger-mock/ledger.json`
     - Only the simulated brand Ví Mẫu is used
     - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5, 24.6, 24.8_
 
@@ -332,8 +345,8 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - _Requirements: 27.1, 27.2, 27.3, 27.4, 27.5, 27.6_
 
   - [ ] 16.4 Implement injection, latency, cost and demo reports
-    - In `src/soibill/fusion/evaluation/performance.py`: Injection_Set_30 pass count against 30 of 30 with the Explanation_Verifier rejection count and each differing image listed, warm p50 and p95 of `timings_ms.total` and of `reader`, `parallel`, `fusion` and `explain` over at least 100 warm requests (nearest rank, after at least 1 excluded warm-up) and over at least 5 cold-start requests as a separate group, cost per 1,000 bills split into Haiku reading, Haiku explanation, Lambda, DynamoDB, S3, API Gateway and CloudFront against 12.00 USD, average Haiku explanation cost against 0.0015 USD, the four Demo_Scenario observed and expected verdicts, the `explanation_source` = `template` share and the rejection letter counts; every miss recorded as a negative result with no target, request set or locked threshold changed
-    - _Requirements: 10.5, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 24.7, 28.1, 28.2, 28.3, 28.4, 28.5, 28.6, 28.7_
+    - In `src/soibill/fusion/evaluation/performance.py`: Injection_Set_30 pass count against 30 of 30 with the Explanation_Verifier rejection count and each differing image listed, warm p50 and p95 of `timings_ms.total` and of `reader`, `parallel`, `fusion` and `explain` over at least 100 warm requests (nearest rank, after at least 1 excluded warm-up) and over at least 5 cold-start requests as a separate group, cost per 1,000 bills split into Haiku reading, Haiku explanation, Lambda, DynamoDB, S3, API Gateway and CloudFront against 12.00 USD, average Haiku explanation cost against 0.0015 USD, the follow-up delay p50 and p95 against 20,000 ms (Requirement 17.8, polling every 1 s), the four Demo_Scenario observed and expected verdicts (final verdict after the follow-up), the `explanation_source` = `template` share and the rejection letter counts; every miss recorded as a negative result with no target, request set or locked threshold changed
+    - _Requirements: 10.5, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.8, 24.7, 28.1, 28.2, 28.3, 28.4, 28.5, 28.6, 28.7_
 
   - [ ] 16.5 Implement the threshold locking script
     - In `scripts/lock-fusion-thresholds.py` (not a notebook): read validation-split feature rows and scores from the notebook outputs (read-only), compute the rules-only constants and the rules-only Threshold_Table (`risk_threshold` at most 1% and `medium_threshold` at most 5% of the Group_Genuine bills of each Regime and Forensics_Available combination), verify the Fusion_Artifact Threshold_Table against the same rule, mark a combination with fewer than 100 Group_Genuine bills `UNDERSIZED` and refuse the artifact, write the rules-only values and lock date to `src/soibill/config.py`, and refuse to run on the test split
@@ -357,10 +370,10 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
 
 ## Notes
 
-- Tasks marked with `*` are optional and can be skipped for a faster MVP; for a hackathon timeline, the critical path is tasks 1 to 3, 5, 7, 9 to 12, 14.1, 14.3, 14.4, 14.6, 14.7 and 16.1 to 16.5
+- Tasks marked with `*` are optional and can be skipped for a faster MVP; for a hackathon timeline, the critical path is tasks 1 to 3, 5, 7, 9 to 12 (including 11.9), 14.1, 14.3, 14.4, 14.6, 14.7 and 16.1 to 16.5
 - Each task references specific requirements for traceability
-- Property tests validate the 30 correctness properties in design.md; unit tests cover examples and edge cases
-- The design text says the CheckResult has 22 top-level keys, but Requirement 11.1 lists 23; task 1.2 follows the requirement
+- Property tests validate the 31 correctness properties in design.md; unit tests cover examples and edge cases
+- The design text says the CheckResult has 22 top-level keys, but Requirement 11.1 lists 24 (with `forensics_state`); task 1.2 follows the requirement
 - Notebooks under `notebooks/` are never edited by these tasks; the Fusion_Artifact and the metrics files they produce are only read
 - The test split runs once only; every threshold is locked on the validation split
 - Fusion_Dataset training itself happens in a Kaggle notebook; the harness trains only the four ablation models from the exported feature rows
@@ -378,10 +391,10 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     { "id": 5, "tasks": ["7.2", "7.3", "7.4", "7.5", "7.6", "7.7", "7.8", "7.9"] },
     { "id": 6, "tasks": ["8"] },
     { "id": 7, "tasks": ["9.1", "10.1"] },
-    { "id": 8, "tasks": ["9.2", "9.3", "9.4", "9.5", "9.6", "9.7", "9.8", "10.2", "10.3", "11.1"] },
+    { "id": 8, "tasks": ["9.2", "9.3", "9.4", "9.5", "9.6", "9.7", "9.8", "9.9", "10.2", "10.3", "11.1"] },
     { "id": 9, "tasks": ["11.2"] },
-    { "id": 10, "tasks": ["11.3"] },
-    { "id": 11, "tasks": ["11.4", "11.5", "11.6", "11.7", "11.8", "12.1"] },
+    { "id": 10, "tasks": ["11.3", "11.9"] },
+    { "id": 11, "tasks": ["11.4", "11.5", "11.6", "11.7", "11.8", "11.10", "12.1"] },
     { "id": 12, "tasks": ["12.2"] },
     { "id": 13, "tasks": ["12.3"] },
     { "id": 14, "tasks": ["13"] },

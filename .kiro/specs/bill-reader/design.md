@@ -1,5 +1,12 @@
 # Design Document
 
+## Revision 2026-11-27 (overrides any conflicting text below)
+
+- Input: the handler receives `{"image_key": "uploads/<random>"}` from the Orchestrator and reads the object with `s3:GetObject`. The image never travels in the Lambda payload (6 MB limit). The reader stores no copy of the image (Requirement 2.1); the upload key and its 7-day lifecycle belong to fusion-and-ui.
+- Error mapping: S3 read failure or timeout gives `STORAGE_ERROR`; a missing key, a key outside `uploads/` or an absent object gives `IMAGE_UNREADABLE` (Requirement 1.9).
+- IAM: `s3:GetObject` on `uploads/*` only, `bedrock:InvokeModel` on the inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0` and the foundation-model ARNs it routes to, and logs. The stack parameter `ExecutionRoleArn` replaces the role when set.
+- Region `us-east-1`.
+
 ## Overview
 
 Bill_Reader is layer 1 of SoiBill. It turns a pasted bill image into a `BillReading`: nine extracted fields, each traceable to a source OCR line and a pixel bounding box, plus the full OCR line list, image size, a `reader_status`, and step timings. It never concludes RECEIVED, NOT_FOUND, or TAMPERED_SUSPECTED — that decision belongs entirely to layer 5 (fusion-and-ui).
@@ -7,7 +14,7 @@ Bill_Reader is layer 1 of SoiBill. It turns a pasted bill image into a `BillRead
 The pipeline is a strict, one-directional chain:
 
 ```
-Image -> Image_Validator -> S3 (Upload_Bucket) -> OCR_Engine (PaddleOCR) -> Extractor (Haiku) -> Verifier -> BillReading
+image_key -> S3 get (Upload_Bucket) -> Image_Validator -> OCR_Engine (PaddleOCR) -> Extractor (Haiku) -> Verifier -> BillReading
 ```
 
 The design goal is that **only Python code decides whether a value is trustworthy**. Haiku's role is restricted to proposing a `(value, line_id)` pair per field; the Verifier independently re-derives each value from the OCR line text before it is allowed into the output. This is what makes `Fabricated_Value_Rate = 0` an enforceable invariant rather than a hope.
@@ -42,17 +49,17 @@ sequenceDiagram
     participant Bedrock as Haiku (Bedrock)
     participant Verifier
 
-    Client->>Handler: POST image (base64/multipart)
-    Handler->>Validator: validate(bytes)
-    alt invalid format/size/decode
-        Validator-->>Handler: error code
-        Handler-->>Client: error response (no BillReading fields read)
-    else accepted
-        Validator-->>Handler: prepared image (resized if needed)
-        Handler->>S3: put_object(random key)
-        alt S3 write fails or UPLOAD_BUCKET unset
-            Handler-->>Client: STORAGE_ERROR
-        else stored
+    Client->>Handler: invoke {image_key}
+    Handler->>S3: get_object(image_key)
+    alt UPLOAD_BUCKET unset, read error or read > 5 s
+        Handler-->>Client: STORAGE_ERROR
+    else object read (missing key or bad prefix -> IMAGE_UNREADABLE)
+        Handler->>Validator: validate(bytes)
+        alt invalid format/size/decode
+            Validator-->>Handler: error code
+            Handler-->>Client: error response (no BillReading fields read)
+        else accepted
+            Validator-->>Handler: prepared image (resized if needed)
             Handler->>OCR: recognize(prepared image)
             alt OCR error/timeout or empty lines
                 OCR-->>Handler: OCR_FAILED / OCR_EMPTY
@@ -79,7 +86,7 @@ sequenceDiagram
 ### Process boundaries and ownership
 
 - **Image_Validator** (`utils/image_utils.py`): format sniffing from content (magic bytes), size check, decode check, downscale to long side 2000px. Pure function of bytes in, `(PreparedImage | ErrorCode)` out. No I/O.
-- **Reader_Handler** (`aws/lambda/handler_reader.py`): orchestration, env var checks, S3 I/O, timing collection, log emission, exception containment. Thin — no business logic beyond sequencing and error-status mapping.
+- **Reader_Handler** (`aws/lambda/handler_reader.py`): orchestration, env var checks, S3 read of `image_key` (the image is uploaded by the browser through the presigned POST of fusion-and-ui; the reader writes nothing to S3), timing collection, log emission, exception containment. Thin — no business logic beyond sequencing and error-status mapping.
 - **OCR_Engine** (`bill_reader/ocr.py`): wraps PaddleOCR, owns `line_id` assignment and ordering, Bbox clipping, the 3-second budget, and global-scope model caching for warm reuse (cold start requirement 3.7).
 - **Extractor** (`bill_reader/extractor.py`): owns the Bedrock call, prompt loading, response unwrapping (code-fence stripping), schema validation, retry budget (max 2 calls total across schema and timeout/rate-limit errors combined), and `line_id` cross-check against the sent OCR lines (criterion 4.12).
 - **Verifier** (`bill_reader/verifier.py`): pure, no network/model calls. Field-independent (criterion 7.12). Delegates amount/datetime parsing to `Amount_Normalizer` / `Datetime_Normalizer`.
@@ -344,7 +351,8 @@ For all strings `t` of 0 to 500 characters containing an embedded account number
 | Image_Validator | >10 MB | `IMAGE_TOO_LARGE` | 4xx, same as above |
 | Image_Validator | undecodable / empty | `IMAGE_UNREADABLE` | 4xx, same as above |
 | Reader_Handler (S3) | `UPLOAD_BUCKET` unset/empty | `STORAGE_ERROR` | 5xx-class error code, no OCR call (2.4) |
-| Reader_Handler (S3) | write fails / >5s | `STORAGE_ERROR` | error code within 5s, no partial object left (2.5) |
+| Reader_Handler (S3) | read fails / >5s | `STORAGE_ERROR` | error code within 5s, no OCR call (2.5) |
+| Reader_Handler (S3) | `image_key` missing, not under `uploads/`, or object absent | `IMAGE_UNREADABLE` | no OCR or Haiku call (1.9) |
 | OCR_Engine | timeout (>3s) or runtime error | `reader_status = OCR_FAILED` | valid `BillReading`, all UNREADABLE (3.8) |
 | OCR_Engine | empty line list | `reader_status = OCR_EMPTY` | valid `BillReading`, all UNREADABLE (3.9) |
 | Extractor | schema-invalid after 1 retry | `reader_status = SCHEMA_INVALID` | valid `BillReading`, all UNREADABLE (5.2) |

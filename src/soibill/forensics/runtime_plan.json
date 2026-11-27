@@ -9,53 +9,19 @@
   "overlap": 64,
   "tile_policy": "full",
   "parallel": {
-    "sessions": 3,
-    "intra_op_threads": 2,
+    "sessions": 1,
+    "intra_op_threads": "vcpu_count",
     "inter_op_threads": 1,
     "batch": 1,
-    "assignment": "round-robin by tile index"
+    "assignment": "all tiles in one session, one tile per run"
   },
   "lambda": {
-    "memory_mb": 10240,
-    "vcpu": 6
+    "memory_mb": "measure after deployment: 3008, 6144, 10240",
+    "timeout_s": 30
   },
-  "estimate_lambda": [
-    {
-      "config": "3x2",
-      "vcpu": 6,
-      "domain": "soibill_vn",
-      "p50_s": 13.21,
-      "p95_s": 13.21,
-      "max_s": 13.21
-    },
-    {
-      "config": "3x2",
-      "vcpu": 6,
-      "domain": "aiforge",
-      "p50_s": 6.6,
-      "p95_s": 23.13,
-      "max_s": 23.13
-    },
-    {
-      "config": "6x1",
-      "vcpu": 6,
-      "domain": "soibill_vn",
-      "p50_s": 15.72,
-      "p95_s": 15.72,
-      "max_s": 15.72
-    },
-    {
-      "config": "6x1",
-      "vcpu": 6,
-      "domain": "aiforge",
-      "p50_s": 7.85,
-      "p95_s": 31.43,
-      "max_s": 31.43
-    }
-  ],
-  "budget_p95_s": 3.5,
-  "pass": false,
-  "if_fail": "run forensics asynchronously: return the ledger verdict first, attach the tampering label when ready",
+  "budget_p95_s": 15.0,
+  "pass": null,
+  "if_fail": "forensics runs asynchronously in Forensics_Followup; report the measured p95 as a negative result",
   "kaggle_cpu": {
     "cpu_count": 4,
     "onnxruntime": "1.32.0",
@@ -218,5 +184,7 @@
     "max_abs_diff_vs_06b": 3.5762786865234375e-07,
     "max_abs_diff_between_configs": 0.0
   },
-  "note": "Lambda CPU speed may differ from Kaggle; re-measure p95 after deployment."
+  "note": "Lambda CPU speed may differ from Kaggle; re-measure p95 after deployment.",
+  "corrected_on": "2026-11-27",
+  "correction": "06d showed that one session using all cores is fastest (1x4 beat 2x2 and 4x1 on Kaggle). The 3x2 choice and the Lambda estimate written by 06d were derived from contended per-session timings and are invalid; the Lambda p95 must be measured on the deployed function."
 }
