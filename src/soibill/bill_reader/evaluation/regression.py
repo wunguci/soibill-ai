@@ -255,7 +255,7 @@ def run_regression(
 
 
 def default_reader(image: Path) -> BillReading:
-    """Local pipeline: validate, OCR, Haiku extraction, verification (needs AWS access)."""
+    """Local pipeline: validate, OCR, Nova extraction, verification (needs AWS access)."""
     from soibill.bill_reader import extractor, ocr, verifier
     from soibill.bill_reader.models import (
         READER_STATUS_OK,

@@ -213,7 +213,7 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
 - [ ] 10. Declare infrastructure
   - [ ] 10.1 Write the container image and extend the SAM template
     - In `aws/lambda/Dockerfile`: Python 3.12 Lambda base, ONNX Runtime (CPU) and the exported fp32 `model.onnx` (downloaded from the notebook 04b output, not committed), referenced by `FORENSICS_MODEL_PATH`, plus `thresholds.json`, `runtime_plan.json` and `inference_contract.json`; no TruFor weights or code, no credentials
-    - In `aws/template.yaml`: Forensics function from the container image with memory from the parameter `ForensicsMemoryMb` (allowed 3008, 6144, 10240; default 10240) and timeout 30 s; role from `ExecutionRoleArn` when set (no IAM resource created), otherwise the scoped role below; environment variables from parameters; IAM role limited to `s3:GetObject` and `s3:PutObject` on Upload_Bucket objects plus CloudWatch Logs for its own log group; lifecycle rule deleting objects under `heatmaps/` after 7 days; no Bedrock or other paid-service permission; one SAM deploy command rebuilds the stack
+    - In `aws/template.yaml`: Forensics function from the container image with `MemorySize: 3008` (the sandbox maximum) and timeout 30 s, `Role: !Ref ExecutionRoleArn` (the shared organizer role; no IAM resource created), log group `/aws/lambda/<function name>` with 7-day retention, environment variables from parameters; S3 access comes from the Upload_Bucket policy (fusion-and-ui Requirement 16.6), and the code uses only `s3:GetObject` and `s3:PutObject` on Upload_Bucket objects; `heatmaps/` lifecycle rule of 7 days; no other paid-service call; one SAM deploy command rebuilds the stack; ONNX session uses 2 intra-op threads at 3,008 MB
     - _Requirements: 3.5, 3.6, 5.2, 14.4, 14.5, 14.7, 14.8, 15.2, 15.5_
 
   - [ ]* 10.2 Write smoke tests for infrastructure and security
@@ -246,7 +246,7 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - _Requirements: 9.1, 9.2, 9.3, 9.8, 16.1_
 
   - [ ] 12.6 Implement latency and cost report
-    - In `src/soibill/forensics/evaluation/performance.py`: p95 of `timings_ms.total` by nearest rank over exactly 20 measured warm invocations (one per validation bill) after at least 1 excluded warm-up, against 15,000 ms, for each memory setting measured (3,008, 6,144 and 10,240 MB where the account quota allows), with the chosen memory written to `data/metrics/forensics-lambda-latency.json`; cold-start invocations reported as a separate group against the declared timeout; average Lambda cost per bill from billed duration and memory against 0.0030 USD; misses reported as negative results without changing targets
+    - In `src/soibill/forensics/evaluation/performance.py`: p95 of `timings_ms.total` by nearest rank over exactly 20 measured warm invocations (one per validation bill) after at least 1 excluded warm-up, against 15,000 ms, at 3,008 MB (the sandbox maximum), with the result written to `data/metrics/forensics-lambda-latency.json`; cold-start invocations reported as a separate group against the declared timeout; average Lambda cost per bill from billed duration and memory against 0.0030 USD; misses reported as negative results without changing targets
     - _Requirements: 15.1, 15.2, 15.3, 15.7_
 
   - [ ]* 12.7 Write property test for single test run and stale lock

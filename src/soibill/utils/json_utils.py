@@ -1,4 +1,4 @@
-"""JSON helpers: BillReading (de)serialization, Haiku wrapper stripping, schema validation."""
+"""JSON helpers: BillReading (de)serialization, Nova wrapper stripping, schema validation."""
 
 from __future__ import annotations
 
@@ -94,11 +94,11 @@ def deserialize(text: str) -> BillReading:
     return reading_from_dict(json.loads(text))
 
 
-# --- Haiku output wrapper (yêu cầu 4.11, 5.1) ---------------------------------------------
+# --- Nova output wrapper (yêu cầu 4.11, 5.1) ---------------------------------------------
 
 
 def strip_wrapper(raw_text: str) -> str:
-    """Return the JSON object text inside Haiku output, removing ``` fences and prose.
+    """Return the JSON object text inside Nova output, removing ``` fences and prose.
 
     Prefers a fenced block; otherwise the first balanced-parse JSON object found
     from the first '{'. If nothing parses, returns the stripped input so the
@@ -123,7 +123,7 @@ def strip_wrapper(raw_text: str) -> str:
 
 
 def validate_extraction(obj: Any) -> dict[str, ExtractedField] | None:
-    """Validate the Haiku object; return nine ExtractedField entries or None if invalid.
+    """Validate the Nova object; return nine ExtractedField entries or None if invalid.
 
     Invalid: not a dict, missing key, unknown key, `value` not str/None,
     `line_id` not int/None (bool is not an int), entry not an object with

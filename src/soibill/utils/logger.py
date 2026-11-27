@@ -59,6 +59,9 @@ FORBIDDEN_KEYS = frozenset(
         "response_body",
         "haiku_response",
         "raw_haiku_response",
+        "nova_response",
+        "raw_nova_response",
+        "llm_response",
     }
 )
 

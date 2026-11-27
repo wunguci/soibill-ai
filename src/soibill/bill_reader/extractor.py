@@ -1,11 +1,11 @@
-"""Layer 1: Claude Haiku JSON extraction.
+"""Layer 1: Amazon Nova JSON extraction.
 
-Haiku only proposes ``(value, line_id)`` per field; the Verifier decides what is
+Nova only proposes ``(value, line_id)`` per field; the Verifier decides what is
 trusted. ``extract`` is the only place that loops over Bedrock calls, so the
 shared retry budget (``1 + max_retries`` calls in total, across schema errors and
 timeout/rate-limit errors) is enforced in one spot.
 
-Logging never contains the image, OCR text or the raw Haiku response.
+Logging never contains the image, OCR text or the raw Nova response.
 """
 
 from __future__ import annotations
@@ -267,7 +267,7 @@ def extract(
     model_id: str | None = None,
     prompt_path: str | os.PathLike[str] | None = None,
 ) -> dict[str, ExtractedField] | ExtractorError:
-    """Ask Haiku for the nine fields. At most ``1 + max_retries`` Bedrock calls in total."""
+    """Ask Nova for the nine fields. At most ``1 + max_retries`` Bedrock calls in total."""
     retries = config.resolve_max_retries(config.EXTRACTOR_MAX_RETRIES if max_retries is None else max_retries)
     model = model_id if model_id is not None else config.bedrock_reader_model_id()
     if not model:

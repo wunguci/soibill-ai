@@ -2,7 +2,7 @@
 
 ## Overview
 
-Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bill_reader/`, with shared helpers in `src/soibill/utils/`. The pipeline is built bottom-up: data models and config, pure verification logic, image and OCR handling, the Haiku extractor, then the Lambda handler and SAM infrastructure that wire everything together. The evaluation harness comes last. Tests live in `tests/bill_reader/`. Hypothesis tests use `GLOBAL_SEED` and at least 100 examples. Bedrock, S3 and OCR are mocked in unit and property tests. Notebooks in `notebooks/` are never edited. Only the simulated brands Ví Mẫu, Ngân hàng Sen and Ngân hàng Lúa appear in test data.
+Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bill_reader/`, with shared helpers in `src/soibill/utils/`. The pipeline is built bottom-up: data models and config, pure verification logic, image and OCR handling, the Nova extractor, then the Lambda handler and SAM infrastructure that wire everything together. The evaluation harness comes last. Tests live in `tests/bill_reader/`. Hypothesis tests use `GLOBAL_SEED` and at least 100 examples. Bedrock, S3 and OCR are mocked in unit and property tests. Notebooks in `notebooks/` are never edited. Only the simulated brands Ví Mẫu, Ngân hàng Sen and Ngân hàng Lúa appear in test data.
 
 ## Tasks
 
@@ -17,7 +17,7 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
 
   - [x] 1.2 Implement JSON utilities
     - In `src/soibill/utils/json_utils.py`: `BillReading` serialize/deserialize that preserves values, types and `ocr_lines` order
-    - Code-fence and surrounding-text stripping for Haiku output
+    - Code-fence and surrounding-text stripping for Nova output
     - Schema validation for the nine-key extraction object (missing key, unknown key, wrong types for `value` and `line_id` are all invalid)
     - _Requirements: 4.2, 4.11, 5.1, 8.9, 8.11, 9.7_
 
@@ -78,7 +78,7 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
 - [x] 3. Implement Log_Masker and logging
   - [x] 3.1 Implement Log_Masker and logger wrapper
     - In `src/soibill/utils/logger.py`: `mask_account_number` (keep last 4, `*` for the rest, all `*` when 4 digits or fewer, length preserved), `mask_person_name` (first character plus exactly three `*` per word, diacritics kept, single spaces), empty or missing input gives an empty value without raising
-    - `get_logger` with a filter that masks the sensitive keys; never log image bytes, raw OCR `text` or raw Haiku responses; non-accusatory wording only
+    - `get_logger` with a filter that masks the sensitive keys; never log image bytes, raw OCR `text` or raw Nova responses; non-accusatory wording only
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.11_
 
   - [ ]* 3.2 Write property test for log masking
@@ -147,15 +147,15 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
 
   - [x] 8.2 Write Lambda container image and SAM template
     - `aws/lambda/Dockerfile`: container image with PaddleOCR and ONNX Runtime for `handler_reader.handler`
-    - `aws/template.yaml`: reader Lambda with declared memory and timeout of at most 15 seconds, invoked only by the Orchestrator (no HTTP API route), Upload_Bucket with a 7-day lifecycle expiration rule, environment variables from parameters (`AWS_REGION` = `us-east-1`, `BEDROCK_READER_MODEL_ID` = `us.anthropic.claude-haiku-4-5-20251001-v1:0`), and an IAM role limited to `bedrock:InvokeModel` on that inference profile and the foundation-model ARNs it routes to, `s3:GetObject` on `uploads/*`, and writing logs; the role is replaced by `ExecutionRoleArn` when that parameter is set
+    - `aws/template.yaml`: reader Lambda with declared memory and timeout of at most 15 seconds, invoked only by the Orchestrator (no HTTP API route), Upload_Bucket with a 7-day lifecycle expiration rule, environment variables from parameters (`AWS_REGION` = `us-east-1`, `BEDROCK_READER_MODEL_ID` = `us.amazon.nova-lite-v1:0`), and an IAM role limited to `bedrock:InvokeModel` on that inference profile and the foundation-model ARNs it routes to, `s3:GetObject` on `uploads/*`, and writing logs; the role is replaced by `ExecutionRoleArn` when that parameter is set
     - _Requirements: 2.2, 2.3, 3.6, 10.9, 11.5_
 
   - [ ]* 8.3 Write unit tests for Reader_Handler
     - One example per terminal outcome (`OK`, `OCR_FAILED`, `OCR_EMPTY`, `SCHEMA_INVALID`, `EXTRACTOR_UNAVAILABLE`, `STORAGE_ERROR`, `CONFIG_ERROR`, each image error) with mocked S3, Bedrock and OCR, plus `IMAGE_UNREADABLE` for a missing key, a key outside `uploads/` and an absent object, and `STORAGE_ERROR` for a read timeout; no `put_object` call in any path; no exception escapes; BillReading has exactly five top-level keys and nine field keys; injection-text example keeps the nine keys and a valid `reader_status`
     - _Requirements: 1.9, 2.1, 2.4, 2.5, 5.6, 8.1, 8.2, 8.3, 9.3, 9.4, 10.10_
 
-  - [ ]* 8.4 Write property test for schema-invalid Haiku responses
-    - **Property 9: Schema-invalid Haiku responses always resolve to nine UNREADABLE fields**
+  - [ ]* 8.4 Write property test for schema-invalid Nova responses
+    - **Property 9: Schema-invalid Nova responses always resolve to nine UNREADABLE fields**
     - Malformed bodies from JSON mutations (drop key, add key, wrong type, invalid JSON); mocked Bedrock; assert `SCHEMA_INVALID` and nine UNREADABLE fields
     - **Validates: Requirements 5.1, 5.2, 13.9**
 
@@ -165,7 +165,7 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
 
 - [x] 9. Implement evaluation harness
   - [x] 9.1 Implement OCR_Rules_Baseline
-    - In `src/soibill/bill_reader/evaluation/baseline.py`: OCR plus regex and rules extraction with no Haiku, returning the same nine-field structure
+    - In `src/soibill/bill_reader/evaluation/baseline.py`: OCR plus regex and rules extraction with no Nova, returning the same nine-field structure
     - _Requirements: 12.1, 12.10_
 
   - [x] 9.2 Implement metrics and reporting

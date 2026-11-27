@@ -1,6 +1,6 @@
-"""OCR_Rules_Baseline: OCR + regex/rules extraction, no Haiku (requirements 12.1, 12.10).
+"""OCR_Rules_Baseline: OCR + regex/rules extraction, no Nova (requirements 12.1, 12.10).
 
-Returns the same nine-field structure as the Haiku extractor (``dict[str, ExtractedField]``),
+Returns the same nine-field structure as the Nova extractor (``dict[str, ExtractedField]``),
 so the output goes through ``verifier.verify_all`` and the baseline is measured with the
 same Verifier as Bill_Reader. Rules only know the simulated brands: Ví Mẫu, Ngân hàng Sen,
 Ngân hàng Lúa (labels and txn_id formats follow the notebook 02 templates).

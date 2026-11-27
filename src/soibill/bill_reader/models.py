@@ -75,7 +75,7 @@ class OcrLine:
 
 @dataclass(frozen=True)
 class ExtractedField:
-    """Đề xuất của Haiku: giá trị và dòng OCR nguồn (cả hai có thể là None)."""
+    """Đề xuất của Nova: giá trị và dòng OCR nguồn (cả hai có thể là None)."""
 
     value: str | None
     line_id: int | None

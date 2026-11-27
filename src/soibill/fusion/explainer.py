@@ -1,1 +1,1 @@
-"""Layer 5: Haiku rephrases evidence JSON into one Vietnamese sentence."""
+"""Layer 5: Nova rephrases evidence JSON into one Vietnamese sentence."""

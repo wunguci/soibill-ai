@@ -12,17 +12,15 @@ from __future__ import annotations
 import math
 from typing import Any, Iterable, Mapping
 
-# Haiku 4.5 on-demand Bedrock price, USD per 1M tokens: 1.00 input, 5.00 output.
-# Source: usage.ai/ai/claude-haiku-4-5 and metatext.io Bedrock listing, which
-# match Anthropic's published rate; checked by web search on 2026-08.
-PRICE_INPUT_PER_MTOK = 1.00
-PRICE_OUTPUT_PER_MTOK = 5.00
+# Amazon Nova Lite on-demand Bedrock price in us-east-1, USD per 1M tokens: 0.06 input, 0.24 output
+# (https://aws.amazon.com/nova/pricing/, checked 2026-11-27). Nova Micro is 0.035 / 0.14. Pass other
+# prices to build_report when the reader model is switched (for example to Nova 2 Lite).
+PRICE_INPUT_PER_MTOK = 0.06
+PRICE_OUTPUT_PER_MTOK = 0.24
 
 P95_TARGET_MS = 2500
 MIN_WARM_RUNS = 20
 MIN_WARMUP_EXCLUDED = 1
-INPUT_TOKENS_RANGE = (2700, 3300)
-OUTPUT_TOKENS_RANGE = (360, 440)
 MAX_COST_USD = 0.0055
 
 
@@ -90,16 +88,6 @@ def build_report(
             "value": p95,
             "pass": protocol_ok and p95 is not None and p95 <= P95_TARGET_MS,
         },
-        "avg_input_tokens": {
-            "target": f"{INPUT_TOKENS_RANGE[0]} to {INPUT_TOKENS_RANGE[1]}",
-            "value": avg_in,
-            "pass": avg_in is not None and INPUT_TOKENS_RANGE[0] <= avg_in <= INPUT_TOKENS_RANGE[1],
-        },
-        "avg_output_tokens": {
-            "target": f"{OUTPUT_TOKENS_RANGE[0]} to {OUTPUT_TOKENS_RANGE[1]}",
-            "value": avg_out,
-            "pass": avg_out is not None and OUTPUT_TOKENS_RANGE[0] <= avg_out <= OUTPUT_TOKENS_RANGE[1],
-        },
         "avg_cost_usd": {
             "target": f"<= {MAX_COST_USD}",
             "value": avg_cost,
@@ -111,6 +99,9 @@ def build_report(
         "warm": warm_stats,
         "cold": cold_stats,
         "tokens_runs": n,
+        # Requirement 11.3: token counts are reported, not checked against a range (the range was a Haiku estimate).
+        "avg_input_tokens": avg_in,
+        "avg_output_tokens": avg_out,
         "checks": checks,
         "negative_results": [k for k, v in checks.items() if not v["pass"]],
         "all_pass": all(v["pass"] for v in checks.values()),
@@ -137,6 +128,7 @@ def to_markdown(report: Mapping[str, Any]) -> str:
     lines += [
         "",
         f"Prices: {p['input']} USD per 1M input tokens, {p['output']} USD per 1M output tokens.",
+        f"Average tokens per bill: {_fmt(report['avg_input_tokens'])} input, {_fmt(report['avg_output_tokens'])} output.",
         "",
         "| Check | Target | Value | Result |",
         "|---|---|---|---|",

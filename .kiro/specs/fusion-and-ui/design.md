@@ -1,5 +1,15 @@
 # Design Document
 
+## Revision 2026-11-27b: sandbox account constraints (overrides any conflicting text below)
+
+Confirmed by the organizers' FAQ and by `scripts/aws-role-probe.sh` on 2026-11-27 in account 376642292276, us-east-1:
+- Only Amazon Nova models are usable (no Claude, no Marketplace). Reader: `us.amazon.nova-lite-v1:0` (Nova 2 Lite `us.amazon.nova-2-lite-v1:0` is compared on Regression_Set_20). Explainer: `us.amazon.nova-micro-v1:0`. Both are called through the Bedrock Converse API, so request and response handling are unchanged.
+- No IAM role can be created. Every Lambda uses `hackathon-bedrock-lambda` (no permissions boundary; its inline policy `HackathonBedrockAccess` covers Bedrock and logs). The template grants S3, DynamoDB and Lambda invocation through resource-based policies (bucket policy, `ResourcePolicy` on each table, `AWS::Lambda::Permission`). The probe verified S3 put/get/presigned GET/delete, 404 on a missing key, DynamoDB put/get/update/query/delete, synchronous and asynchronous Lambda invocation, and Nova Lite and Nova Micro calls. All `Condition: CreateRoles` roles are removed; `ExecutionRoleArn` is required.
+- Log groups use the default name `/aws/lambda/<function name>` with 7-day retention.
+- Lambda memory is capped at 3,008 MB (2 vCPU); 6,144 and 10,240 MB are rejected.
+- No access keys: build and deploy from AWS CloudShell (SAM CLI 1.166, Docker 25, about 9.6 GB free disk, 3.7 GB RAM, 2 vCPU).
+- No AWS Budgets resource (Billing blocked; the account freezes at 20 USD). Spend is estimated from logs. All resources are deleted on 15/12/2026.
+
 ## Revision 2026-11-27 (overrides any conflicting text below)
 
 Forensics (layer 4) needs 5 to 15 s per bill on a Lambda CPU (notebooks 06b to 06d), so it no longer runs inside `POST /check`:
@@ -9,14 +19,14 @@ Forensics (layer 4) needs 5 to 15 s per bill on a Lambda CPU (notebooks 06b to 0
 - **Followup_Input** (item attribute): the layer 4 request and the first-phase Evidence_Set without the OCR_Line list and with `message`, `status_text`, `app_name` values set to null. No full account number, as for the rest of the item.
 - **Pure functions added to `orchestrator_logic.py`**: `build_followup_input`, `pending_forensics_result`, `forensics_state_after(layer4_status)`, `monotone_update(stored, followup) -> CheckResult`. `monotone_update` is a Hypothesis target: the result Severity is `max` of the two, RECEIVED never appears unless it was stored, and the keep branch changes only the forensics keys and adds `VERDICT_KEPT_AFTER_FORENSICS`.
 - **Seller_App**: while `forensics_state` = `PENDING`, poll `GET /check/{id}` every 2 s for at most 40 s (Requirement 19.10).
-- **Roles**: Orchestrator invokes layers 1-3, Fusion_Handler and Forensics_Followup. Forensics_Followup invokes layer 4 and Fusion_Handler and has `GetItem`/`UpdateItem` on Checks_Table. Bedrock permissions cover the inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0` and its foundation-model ARNs.
+- **Roles**: Orchestrator invokes layers 1-3, Fusion_Handler and Forensics_Followup. Forensics_Followup invokes layer 4 and Fusion_Handler and has `GetItem`/`UpdateItem` on Checks_Table. Bedrock permissions cover the inference profile `us.amazon.nova-lite-v1:0` and its foundation-model ARNs.
 - **Template**: parameter `ExecutionRoleArn` (default empty). Empty: one least-privilege role per function. Set: every function uses it and the template creates no IAM resource (`Conditions: CreateRoles`). `docs/DEPLOY.md` lists the union of permissions the provided role needs. Region `us-east-1`.
 - **Environment**: function names are passed as `READER_FUNCTION`, `LEDGER_FUNCTION`, `CONSISTENCY_FUNCTION`, `FORENSICS_FUNCTION`, `FUSION_FUNCTION`, `FOLLOWUP_FUNCTION` (set by the template, listed in `.env.example`).
 - **Measurement**: `timings_ms.total` of the first phase keeps the 5-second target. The follow-up delay (response to `forensics_state` DONE/FAILED) has a p95 target of 20 s (Requirement 17.8).
 
 ## Overview
 
-Fusion_Service is layer 5 of SoiBill (Contribution 4), together with the Orchestrator that ties all five layers into one HTTP API, the storage of checks, and the web app (Seller_App and Officer_Console). Layers 1 to 4 (bill-reader, ledger-reconcile, consistency-check, forensics-service) each report evidence only; none of them ever concludes RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED. Fusion_Service is where that boundary ends: it turns the four layers' typed outputs (the Evidence_Set) into exactly one of the three Verdicts, through a fixed pipeline of pure Python functions — Feature_Builder, Risk_Model (or Rules_Only_Scorer), Decision_Table, Hard_Rules — with Hard_Rules always running last and never overridable by any model output. Haiku (Claude Haiku 4.5 on Bedrock) only rewrites an evidence summary into one or two Vietnamese sentences; it has no path to influence `verdict`, `risk`, `risk_level` or `flags`.
+Fusion_Service is layer 5 of SoiBill (Contribution 4), together with the Orchestrator that ties all five layers into one HTTP API, the storage of checks, and the web app (Seller_App and Officer_Console). Layers 1 to 4 (bill-reader, ledger-reconcile, consistency-check, forensics-service) each report evidence only; none of them ever concludes RECEIVED, NOT_FOUND or TAMPERED_SUSPECTED. Fusion_Service is where that boundary ends: it turns the four layers' typed outputs (the Evidence_Set) into exactly one of the three Verdicts, through a fixed pipeline of pure Python functions — Feature_Builder, Risk_Model (or Rules_Only_Scorer), Decision_Table, Hard_Rules — with Hard_Rules always running last and never overridable by any model output. Nova (Amazon Nova on Bedrock) only rewrites an evidence summary into one or two Vietnamese sentences; it has no path to influence `verdict`, `risk`, `risk_level` or `flags`.
 
 The Orchestrator is the only Lambda a client talks to. It serves the HTTP API (`POST /uploads`, `POST /check`, the seller routes, the officer routes), calls layer 1 first, then layers 2 and 3 in parallel, then Fusion_Handler once, then writes the result to `Checks_Table`, all inside a 5-second budget, and finally starts Forensics_Followup asynchronously, which runs layer 4 and updates the stored check. Every partial failure anywhere in that chain degrades to a documented Synthetic_Result or safe default — the Orchestrator never raises an exception out of the handler once a request has passed the input checks of Requirement 1.
 
@@ -31,7 +41,7 @@ Seller_App / Officer_Console
         |-- 3. consistency-check (layer 3)  -/  parallel, <=2200ms (budget-aware)
         |-- 5. Fusion_Handler (aws/lambda/handler_fusion.py)   [forensics = Pending_Result]
         |        Feature_Builder -> Risk_Model | Rules_Only_Scorer -> Decision_Table -> Hard_Rules
-        |        -> Explainer (Haiku) -> Explanation_Verifier -> CheckResult
+        |        -> Explainer (Nova) -> Explanation_Verifier -> CheckResult
         |
         v
    Checks_Table (DynamoDB, TTL 7d)  +  Upload_Bucket (S3, 7d lifecycle)
@@ -55,7 +65,7 @@ Code layout (per `tech.md` and the file list in requirements.md):
 - `src/soibill/fusion/rules.py` — Decision_Table (row evaluation) and Rules_Only_Scorer
 - `src/soibill/fusion/hard_rules.py` — Hard_Rules (HR1, HR2, HR3), run last
 - `src/soibill/fusion/verdict.py` — CheckResult assembly: wires Feature_Builder -> Risk_Model/Rules_Only_Scorer -> Decision_Table -> Hard_Rules -> Explainer -> Explanation_Verifier into one `build_check_result` entry point
-- `src/soibill/fusion/explain.py` — Explainer (Evidence_JSON construction, Haiku call, candidate return)
+- `src/soibill/fusion/explain.py` — Explainer (Evidence_JSON construction, Nova call, candidate return)
 - `src/soibill/fusion/templates.py` — Explanation_Template and Stop_Point fixed text, per Verdict and condition
 - `src/soibill/fusion/verifier.py` — Explanation_Verifier (accept/reject rules, forbidden terms, verdict-contradicting phrases)
 - `src/soibill/fusion/orchestrator_logic.py` — pure orchestration decisions used by `orchestrator.py`: Synthetic_Result builders, deadline arithmetic, Check_Id formatting/parsing, `queued` rule, Layout_Fingerprint/Cluster functions, CSV field escaping, validation-rule ordering
@@ -104,7 +114,7 @@ sequenceDiagram
     Orch->>Orch: assemble Evidence_Set (+layer_status, +ledger_linked)
     Orch->>Fusion: Evidence_Set, explain_cutoff
     Fusion->>Fusion: Feature_Builder -> Risk_Model|Rules_Only_Scorer -> Decision_Table -> Hard_Rules
-    Fusion->>Fusion: Explainer (Haiku) -> Explanation_Verifier (budget permitting)
+    Fusion->>Fusion: Explainer (Nova) -> Explanation_Verifier (budget permitting)
     Fusion-->>Orch: CheckResult (no storage fields)
     Orch->>Orch: assign Check_Id, set queued, layout_fingerprint
     Orch->>Table: PutItem (CheckResult + owner_hash + seller_hash + image_key + Followup_Input)
@@ -206,7 +216,7 @@ sequenceDiagram
         Expl-->>Handler: candidate string or none (timeout/error/bad JSON)
         Handler->>Ver: verify(candidate, Allowed_Numbers)
         alt accepted
-            Ver-->>Handler: explanation_vi, explanation_source=haiku
+            Ver-->>Handler: explanation_vi, explanation_source=nova
         else rejected or no candidate
             Ver-->>Handler: Explanation_Template text, explanation_source=template, flag EXPLANATION_REJECTED (if rejected)
         end
@@ -267,7 +277,7 @@ sequenceDiagram
 - **Risk_Model** (`fusion/merger.py`): owns the Fusion_Artifact (LightGBM model + isotonic calibrator + Threshold_Table), loaded once at process scope; `score()` is the only place that calls into LightGBM/the calibrator.
 - **Rules_Only_Scorer** and **Decision_Table** (`fusion/rules.py`): pure functions — Rules_Only_Scorer computes the deterministic fallback Risk; Decision_Table maps (Evidence_Set, Risk) to a candidate Verdict, risk_level and flags, reading no clock, no random source, no network.
 - **Hard_Rules** (`fusion/hard_rules.py`): pure function (candidate Verdict, Evidence_Set, Risk, Risk_Source) -> (final Verdict, risk, risk_raw, risk_level, hard_rules_applied). The only place allowed to escalate Severity after the Decision_Table.
-- **Explainer** (`fusion/explain.py`): builds the reduced Evidence_JSON, calls Haiku once (no retry), parses the JSON response; owns the only Bedrock call in this spec.
+- **Explainer** (`fusion/explain.py`): builds the reduced Evidence_JSON, calls Nova once (no retry), parses the JSON response; owns the only Bedrock call in this spec.
 - **Explanation_Verifier** (`fusion/verifier.py`): pure function candidate string + Allowed_Numbers -> accept/reject + failed-check letter. Owns the forbidden-term and verdict-contradicting-phrase lists as the single source of truth (Requirement 9.3).
 - **Explanation_Template** / **Stop_Point** (`fusion/templates.py`): pure lookup tables, each entry guaranteed (by property test) to itself pass Explanation_Verifier.
 - **`verdict.build_check_result`** (`fusion/verdict.py`): the pure composition root wiring the six components above into one CheckResult, independent of Lambda/Bedrock/DynamoDB (Bedrock is called through an injected client so this function is Hypothesis-testable with a mock).
@@ -645,7 +655,7 @@ The frontend never computes a verdict, a risk level or a threshold: every render
                "fusion": {"hard_rules_applied": [], "risk_source": "model",
                           "layer_status": {"reader": "OK", "ledger": "OK", "consistency": "OK", "forensics": "OK"}}},
   "explanation_vi": "Sổ cái xác nhận giao dịch này, số tiền và mã giao dịch khớp.",
-  "explanation_source": "haiku",
+  "explanation_source": "nova",
   "stop_point": "Số trong sổ cái là số tiền bạn đã nhận.",
   "model_version": "fusion-2024-11-20",
   "demo": false,
@@ -662,7 +672,7 @@ Notes tying this to Requirement 11:
 - `consistency` is always exactly 11 entries in `Rule_Id` order (11.6).
 - `forensics.heatmap_url`/`image_url` are presigned GET URLs generated fresh on every read, valid 900 seconds, never stored (11.7, 13.1).
 - `pipeline` groups one small summary per layer plus `fusion` (11.8).
-- No full account number, OCR text, raw Haiku response or `seller_id` anywhere; no generated string contains RECEIVED/NOT_FOUND/TAMPERED_SUSPECTED except the `verdict` value itself, except the lowercase ledger status values which are exempt (11.9).
+- No full account number, OCR text, raw Nova response or `seller_id` anywhere; no generated string contains RECEIVED/NOT_FOUND/TAMPERED_SUSPECTED except the `verdict` value itself, except the lowercase ledger status values which are exempt (11.9).
 - `flags` is a lexicographically sorted list of unique upper-case codes (11.10).
 - Two runs on the same Evidence_Set and Fusion_Artifact give the same CheckResult except `check_id`, `created_at`, `expires_at`, `heatmap_url`, `image_url`, `timings_ms`, `explanation_vi`, `explanation_source` and the flag `EXPLANATION_REJECTED` (11.12).
 - JSON round-trip (`deserialize(serialize(r)) == r`) preserves order and types of `fields` and `consistency` (11.13).
@@ -739,7 +749,7 @@ RULES_ONLY_THRESHOLDS: dict[tuple[str, bool], ThresholdEntry]  # same 4-entry sh
     "member_set_50": {"flagged": 1, "total": 50},
     "latency": {"warm": {"p50": 1900, "p95": 3400}, "cold": {"p50": 4200, "p95": 4900}},
     "cost_per_1000": 9.84,
-    "explanation_source_share": {"template": 0.12, "haiku": 0.88},
+    "explanation_source_share": {"template": 0.12, "nova": 0.88},
     "demo_scenarios": "... 4 entries, observed vs expected ...",
     "negative_results": ["... K1/K2/K3 entries ..."]
   }
@@ -971,8 +981,8 @@ For all pairs of a stored first-phase CheckResult with a Verdict other than RECE
 | Fusion_Handler | timeout (>4900ms total) or raised error | safe-default CheckResult, `verdict=NOT_FOUND`, flag `FUSION_ERROR` | never RECEIVED (2.9) |
 | Fusion_Artifact | missing/corrupt/mismatched/stale | `Rules_Only_Scorer` used, flag `FUSION_MODEL_UNAVAILABLE` | valid CheckResult still returned (6.8) |
 | Risk | NaN/Inf/out-of-range | replaced by Rules_Only_Scorer value, flag `RISK_INVALID` | (5.9) |
-| Haiku call | timeout, error, bad JSON | `Explanation_Template` used, `explanation_source=template` | no retry (8.6) |
-| Haiku call | <300ms budget remaining | skipped, `Explanation_Template` used | (8.7) |
+| Nova call | timeout, error, bad JSON | `Explanation_Template` used, `explanation_source=template` | no retry (8.6) |
+| Nova call | <300ms budget remaining | skipped, `Explanation_Template` used | (8.7) |
 | Explanation_Verifier | candidate rejected | `Explanation_Template` used, flag `EXPLANATION_REJECTED` with failed-check letter | (9.5) |
 | Checks_Table write | fails after one retry | CheckResult still returned (200), flag `NOT_STORED` | later `GET /check/{id}` returns `CHECK_NOT_FOUND` (12.5) |
 | `GET /check/{id}` | wrong owner, expired, or not found | 404 `CHECK_NOT_FOUND` | never distinguishes the three causes to the caller (13.2) |
@@ -983,7 +993,7 @@ For all pairs of a stored first-phase CheckResult with a Verdict other than RECE
 | Required env var | missing/empty at start | 503 `SERVICE_UNAVAILABLE`, only variable names logged | (16.5) |
 | Any unexpected error | not otherwise handled | 500 `INTERNAL_ERROR` | JSON error form of Requirement 1.8 (15.7) |
 
-Every error body has exactly `error_code` and `message`; `message` is 1-160 English characters containing none of RECEIVED, NOT_FOUND, TAMPERED_SUSPECTED, "fake", "scam" or "fraud" (case-insensitive) (1.8). `CHECK_NOT_FOUND` is used for the 404 case specifically so no error code is confused with the NOT_FOUND Verdict (1.9). Every log line that could carry an account number, a name, the Client_Token, the Officer token, the raw Haiku response, the Evidence_JSON names, OCR text or image content is suppressed or routed through the shared `Log_Masker` first (16.1-16.2).
+Every error body has exactly `error_code` and `message`; `message` is 1-160 English characters containing none of RECEIVED, NOT_FOUND, TAMPERED_SUSPECTED, "fake", "scam" or "fraud" (case-insensitive) (1.8). `CHECK_NOT_FOUND` is used for the 404 case specifically so no error code is confused with the NOT_FOUND Verdict (1.9). Every log line that could carry an account number, a name, the Client_Token, the Officer token, the raw Nova response, the Evidence_JSON names, OCR text or image content is suppressed or routed through the shared `Log_Masker` first (16.1-16.2).
 
 ## Testing Strategy
 

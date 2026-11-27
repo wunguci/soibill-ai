@@ -1,5 +1,15 @@
 # Design Document
 
+## Revision 2026-11-27b: sandbox account constraints (overrides any conflicting text below)
+
+Confirmed by the organizers' FAQ and by `scripts/aws-role-probe.sh` on 2026-11-27 in account 376642292276, us-east-1:
+- Only Amazon Nova models are usable (no Claude, no Marketplace). Reader: `us.amazon.nova-lite-v1:0` (Nova 2 Lite `us.amazon.nova-2-lite-v1:0` is compared on Regression_Set_20). Explainer: `us.amazon.nova-micro-v1:0`. Both are called through the Bedrock Converse API, so request and response handling are unchanged.
+- No IAM role can be created. Every Lambda uses `hackathon-bedrock-lambda` (no permissions boundary; its inline policy `HackathonBedrockAccess` covers Bedrock and logs). The template grants S3, DynamoDB and Lambda invocation through resource-based policies (bucket policy, `ResourcePolicy` on each table, `AWS::Lambda::Permission`). The probe verified S3 put/get/presigned GET/delete, 404 on a missing key, DynamoDB put/get/update/query/delete, synchronous and asynchronous Lambda invocation, and Nova Lite and Nova Micro calls. All `Condition: CreateRoles` roles are removed; `ExecutionRoleArn` is required.
+- Log groups use the default name `/aws/lambda/<function name>` with 7-day retention.
+- Lambda memory is capped at 3,008 MB (2 vCPU); 6,144 and 10,240 MB are rejected.
+- No access keys: build and deploy from AWS CloudShell (SAM CLI 1.166, Docker 25, about 9.6 GB free disk, 3.7 GB RAM, 2 vCPU).
+- No AWS Budgets resource (Billing blocked; the account freezes at 20 USD). Spend is estimated from logs. All resources are deleted on 15/12/2026.
+
 ## Revision 2026-11-27 (overrides any conflicting text below)
 
 The notebooks 04b to 06d fixed the model and runtime on the validation split. These decisions replace the earlier assumptions of this design:
