@@ -147,3 +147,18 @@ def ocr_timeout_s() -> float:
     except (TypeError, ValueError):
         return OCR_TIMEOUT_DEFAULT_S
     return value if 1.0 <= value <= 12.0 else OCR_TIMEOUT_DEFAULT_S
+
+
+# --- Forensics (forensics-service 14.3) -----------------------------------------------------
+def forensics_model_path() -> str:
+    """Path of the ONNX model from `FORENSICS_MODEL_PATH`; empty when unset."""
+    return _env("FORENSICS_MODEL_PATH")
+
+
+# Required environment variables for the Forensics_Handler.
+REQUIRED_FORENSICS_ENV = (
+    "AWS_REGION",
+    "UPLOAD_BUCKET",
+    "FORENSICS_MODEL_PATH",
+    "GLOBAL_SEED",
+)

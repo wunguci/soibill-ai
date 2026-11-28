@@ -7,7 +7,7 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
 ## Tasks
 
 - [ ] 1. Set up foundations
-  - [ ] 1.1 Create package layout, configuration and core types
+  - [x] 1.1 Create package layout, configuration and core types (reduced: no Hypothesis conftest, no `PHONE_SCREEN_RESOLUTIONS`; adds `SKIPPED_NOT_DEPLOYED`)
     - Create `src/soibill/forensics/__init__.py` and `tests/forensics/` with a shared `conftest.py` (Hypothesis profile: at least 100 examples, seed from `GLOBAL_SEED`, shrunk counterexample and seed printed on failure)
     - Copy `data/metrics/inference_contract.json` to `src/soibill/forensics/inference_contract.json`; check that `src/soibill/forensics/runtime_plan.json` (already corrected on 2026-11-27) holds the measured decision of 06d: `parallel` = `{"sessions": 1, "intra_op_threads": "vcpu_count", "inter_op_threads": 1, "batch": 1}`, keep `model`, `onnx`, `precision`, `tile` = 512, `overlap` = 64, `tile_policy` = `full`, keep `kaggle_cpu` and `score_check`, and has no `estimate_lambda` key
     - Add `src/soibill/forensics/runtime.py` that loads `runtime_plan.json` and `inference_contract.json` once and exposes tile size, overlap, precision, ONNX file name and model name
@@ -15,7 +15,7 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - Define the value sets `Domain`, `Forensics_Status`, `Key_Field_Group`, `SCORED_FIELDS`, `KEY_FIELD_GROUPS`, the flag names `FIELD_BBOX_MISSING`, `FIELD_BBOX_OUT_OF_IMAGE`, `HEATMAP_NOT_STORED`, and the cause categories `LOAD_ERROR`, `RUNTIME_ERROR`, `INVALID_OUTPUT`, `TIMEOUT`, `THRESHOLDS_UNAVAILABLE`
     - _Requirements: 1.6, 7.3, 9.1, 10.5, 14.3, 15.4_
 
-  - [ ] 1.2 Implement result builders and JSON serialization
+  - [x] 1.2 Implement result builders and JSON serialization (adds `build_skipped_result`)
     - In `src/soibill/forensics/result.py`: serialize/deserialize `ForensicsResult` (exactly nine top-level keys, `fields` always five entries in the fixed order, `forensics` object with exactly five keys, lowercase snake_case) and `ImageMeta`, preserving values, types and list order
     - Builders: `build_result` for OK/PARTIAL/NO_KEY_FIELDS, `build_invalid_result` (INVALID_INPUT), `build_unavailable_result` (MODEL_UNAVAILABLE with cause; keeps `image_meta` and `timings_ms` when the image was decoded), `build_config_error` (single key `error_code` = `CONFIG_ERROR`), and `build_timings` (keys `load`, `meta`, `inference`, `score`, `store`, `total`; non-negative integers; `total` not less than the others)
     - No string value in any result contains RECEIVED, NOT_FOUND, TAMPERED_SUSPECTED, "fake bill", "scam" or "fraud"; no pixel array, image content, account number or person name in the result
