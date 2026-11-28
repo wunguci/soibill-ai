@@ -1,5 +1,5 @@
 # Brand_Template: ngan_hang_sen. Sinh bởi scripts/build-brand-templates.py
-# GLOBAL_SEED: 42. Ngày sinh: 2026-11-27. Nguồn giá trị: 245 bill genuine train.
+# GLOBAL_SEED: 42. Ngày sinh: 2026-11-28. Nguồn giá trị: 245 bill genuine train; dải OCR từ 245 bill (ocr_train_lines.json, dải >= 5% bill).
 # Tọa độ chuẩn hóa 0..1. Tỉ lệ cỡ chữ là xấp xỉ từ bbox trường, không phải
 # số đo dòng OCR. Chỉ thương hiệu giả lập; không có logo hay ảnh nhúng.
 brand: ngan_hang_sen
@@ -60,7 +60,7 @@ zones:
 - - 0.0
   - 0.0
   - 1.0
-  - 0.1126
+  - 0.12
 - - 0.0
   - 0.1545
   - 1.0

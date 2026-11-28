@@ -41,6 +41,9 @@ PAD_TRAIN = 0.01
 PAD_UNSEEN = 0.02
 MIN_TOLERANCE = 0.10
 GROWTH: list[float] = []
+OCR_LINES = GEN / "ocr_train_lines.json"
+OCR_BIN = 0.005
+OCR_MIN_SHARE = 0.05
 
 
 def r4(x: float) -> float:
@@ -58,6 +61,42 @@ def load_train_boxes(brand: str) -> list[dict[str, list[float]]]:
             fields = json.loads(row["fields"])
             out.append({k: [b[0] / w, b[1] / h, b[2] / w, b[3] / h] for k, b in fields.items()})
     return out
+
+
+def load_ocr_bands(brand: str, path: Path = OCR_LINES) -> tuple[list[list[float]], int] | None:
+    """Dải y có dòng OCR trên >= 5% bill train của brand; None nếu không có file/bill."""
+    if not path.exists():
+        return None
+    bills = [b["lines"] for b in json.loads(path.read_text(encoding="utf-8"))["bills"].values()
+             if b["brand"] == brand]
+    if not bills:
+        return None
+    return ocr_bands(bills), len(bills)
+
+
+def ocr_bands(bills: list[list[list[float]]]) -> list[list[float]]:
+    """Mỗi bill: danh sách [y_tâm, y_min, y_max]. Trả các đoạn [y0, y1] đã gộp (chưa đệm)."""
+    nbin = int(round(1.0 / OCR_BIN))
+    count = [0] * nbin
+    for lines in bills:
+        covered = set()
+        for _, y0, y1 in lines:
+            lo = max(0, int(y0 / OCR_BIN))
+            hi = min(nbin - 1, int(y1 / OCR_BIN))
+            covered.update(range(lo, hi + 1))
+        for i in covered:
+            count[i] += 1
+    need = OCR_MIN_SHARE * len(bills)
+    bands: list[list[float]] = []
+    start = None
+    for i in range(nbin + 1):
+        keep = i < nbin and count[i] >= need
+        if keep and start is None:
+            start = i
+        elif not keep and start is not None:
+            bands.append([r4(start * OCR_BIN), r4(i * OCR_BIN)])
+            start = None
+    return bands
 
 
 def median_box(boxes: list[list[float]]) -> list[float]:
@@ -89,6 +128,10 @@ def build_brand(key: str, bt: dict, train: list[dict[str, list[float]]] | None):
             y0 = max(0.0, min(b[1] for b in bs) - PAD_TRAIN)
             y1 = min(1.0, max(b[3] for b in bs) + PAD_TRAIN)
             zones.append([0.0, r4(y0), 1.0, r4(y1)])
+        ocr = load_ocr_bands(key)
+        if ocr is not None:
+            for b0, b1 in ocr[0]:
+                zones.append([0.0, r4(max(0.0, b0 - PAD_TRAIN)), 1.0, r4(min(1.0, b1 + PAD_TRAIN))])
         ratios = heights_ratio(train)
         expected = {k: r4(statistics.median(r[k] for r in ratios)) for k in FONT_KEYS}
         devs = sorted(abs(r[k] - expected[k]) for r in ratios for k in FONT_KEYS)
@@ -106,6 +149,8 @@ def build_brand(key: str, bt: dict, train: list[dict[str, list[float]]] | None):
         print(f"{key}: footer_top={footer_top}; footer bắt đầu trên ngưỡng ở {miss}/{len(train)} bill")
         message_y1 = footer_y0 = None
         source = f"{len(train)} bill genuine train"
+        if ocr is not None:
+            source += f"; dải OCR từ {ocr[1]} bill (ocr_train_lines.json, dải >= 5% bill)"
     else:
         an = bt["anchors_normalized"]
         anchors = {k: [r4(v) for v in an[k]] for k in FIELD_KEYS}

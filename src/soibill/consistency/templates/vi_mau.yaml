@@ -1,5 +1,5 @@
 # Brand_Template: vi_mau. Sinh bởi scripts/build-brand-templates.py
-# GLOBAL_SEED: 42. Ngày sinh: 2026-11-27. Nguồn giá trị: 280 bill genuine train.
+# GLOBAL_SEED: 42. Ngày sinh: 2026-11-28. Nguồn giá trị: 280 bill genuine train; dải OCR từ 280 bill (ocr_train_lines.json, dải >= 5% bill).
 # Tọa độ chuẩn hóa 0..1. Tỉ lệ cỡ chữ là xấp xỉ từ bbox trường, không phải
 # số đo dòng OCR. Chỉ thương hiệu giả lập; không có logo hay ảnh nhúng.
 brand: vi_mau
@@ -60,11 +60,7 @@ zones:
 - - 0.0
   - 0.0
   - 1.0
-  - 0.046
-- - 0.0
-  - 0.0854
-  - 1.0
-  - 0.8488
+  - 0.91
 footer_top: 0.7318
 footer_line_patterns:
 - (?i)^\s*Giao\s+dịch\s+đã\s+được\s+Ví\s+Mẫu\s+xử\s+lý\s*[.]?\s*$

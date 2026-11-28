@@ -1,5 +1,5 @@
 # Brand_Template: ngan_hang_lua. Sinh bởi scripts/build-brand-templates.py
-# GLOBAL_SEED: 42. Ngày sinh: 2026-11-27. Nguồn giá trị: brand_templates.json (không có bill train).
+# GLOBAL_SEED: 42. Ngày sinh: 2026-11-28. Nguồn giá trị: brand_templates.json (không có bill train).
 # Tọa độ chuẩn hóa 0..1. Tỉ lệ cỡ chữ là xấp xỉ từ bbox trường, không phải
 # số đo dòng OCR. Chỉ thương hiệu giả lập; không có logo hay ảnh nhúng.
 brand: ngan_hang_lua

@@ -11,6 +11,7 @@ import math
 import re
 import time
 from dataclasses import dataclass
+from difflib import SequenceMatcher
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -53,7 +54,27 @@ BRAND_DEPENDENT_RULES = frozenset(
 
 STATUS_BAR_MAX_Y_FRACTION = 0.08
 LAYOUT_MIN_ANCHORED_FIELDS = 3
+# Ngưỡng SequenceMatcher cho status_text: RapidOCR (PP-OCRv5 latin) làm rơi hoặc đổi chữ có dấu chồng
+# ("Chuyển tiền" thành "Chuyn tin" / "Chuyên tin"), cho tỉ lệ 0,95-0,98 trên bill thật; câu khác nghĩa
+# như "Chuyển tiền thất bại" chỉ đạt 0,76. Tỉ lệ đo được: biến thể OCR 0,952 và 0,977; "Chuyển tiền không
+# thành công" 0,880 (câu phủ định vẫn gần), nên ngưỡng 0,90 cộng với bộ chặn phủ định bên dưới.
+STATUS_TEXT_MIN_RATIO = 0.90
+# Từ phủ định/chưa xong (đã chuẩn hóa, khớp nguyên từ): nếu giá trị có từ này mà cụm chấp nhận không có,
+# đường khớp mờ không được chấp nhận (khớp chính xác vẫn quyết định như cũ).
+STATUS_TEXT_NEGATION_TOKENS = ("KHONG", "THAT BAI", "LOI", "HUY", "DANG XU LY", "CHO")
 _VN_TZ = timezone(timedelta(hours=7))
+
+
+def _has_token(text: str, token: str) -> bool:
+    return re.search(rf"(?<![A-Z0-9]){re.escape(token)}(?![A-Z0-9])", text) is not None
+
+
+def _status_fuzzy_match(observed: str, phrase: str) -> bool:
+    for token in STATUS_TEXT_NEGATION_TOKENS:
+        if _has_token(observed, token) and not _has_token(phrase, token):
+            return False
+    return SequenceMatcher(None, observed, phrase).ratio() >= STATUS_TEXT_MIN_RATIO
+
 _TIME_PATTERN = re.compile(r"(?<!\d)([01]\d|2[0-3]):([0-5]\d)(?!\d)")
 _TEMPLATE_DIR = Path(__file__).resolve().parent / "templates"
 _ENCODINGS = ("", "yymmdd", "yy_doy")
@@ -493,7 +514,11 @@ def evaluate(
         na("status_text_expected", _missing(["status_text"]))
     else:
         accepted = {normalize_name(p) for p in template.status_text_phrases} - {""}
-        ok = normalize_name(fields["status_text"].value) in accepted
+        observed = normalize_name(fields["status_text"].value)
+        ok = bool(observed) and any(
+            observed == p or _status_fuzzy_match(observed, p)
+            for p in accepted
+        )
         put(
             "status_text_expected",
             ok,

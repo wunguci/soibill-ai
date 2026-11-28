@@ -262,6 +262,23 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
   - [x] 12.2 Checkpoint - Ensure all tests pass
     - Run `.venv\Scripts\python -m pytest tests -q`; ask the user if questions arise.
 
+- [x] 13. Fix consistency false alarms seen on the AWS smoke test (2026-11-28)
+  - [x] 13.1 Tolerant status phrase match
+    - Problem: RapidOCR (PP-OCRv5 latin) drops or changes letters with stacked diacritics: `Chuyển tiền thành công` is read as `Chuyn tin thành công` or `Chuyên tin thành công`, so `status_text_expected` fails on genuine Ví Mẫu bills
+    - In `src/soibill/consistency/rules.py` (rule 4, `status_text_expected`): accept `status_text` when, after `strip_diacritics` (from `validators.py`), lowercasing and whitespace collapse, it equals an accepted phrase or has `difflib.SequenceMatcher` ratio >= 0.85 with one; put the 0.85 constant next to the other rule constants with a comment on why
+    - Unit tests: both OCR variants above pass on Ví Mẫu; `Chuyển tiền thất bại`, `Đang xử lý` and an empty value still fail; the other brands' phrases unchanged
+    - _Requirements: 7.5_
+  - [x] 13.2 Rebuild Brand_Template zones from real OCR on train bills
+    - Problem: zones are built only from labelled field boxes, so the app header (back arrow `<` and title `Chi tiết giao dịch`, y about 0.066 on Ví Mẫu) falls between zones and `footer_odd_lines` flags it on every genuine bill. Gaps also exist on Ngân hàng Sen (0.113 to 0.155) and Ngân hàng Lúa (0.105 to 0.112)
+    - New script `scripts/ocr-train-lines.py`: run the production OCR (`soibill.bill_reader.ocr.recognize` on `validate_and_prepare` output, same settings as the Lambda) on genuine bills of the TRAIN split only (refuse val and test ids), save per bill only normalised line centres and heights (y centre, y_min, y_max, no text) to `data/soibill-vn/generated/ocr_train_lines.json` with `GLOBAL_SEED`, date and OCR model names; resumable; print progress
+    - `scripts/build-brand-templates.py`: add the vertical bands covered by OCR lines that appear on at least 5% of a brand's train bills (merge with the field-box zones, same padding and merge logic) when that file exists; footer_top, anchors, patterns and font ratios unchanged; regenerate the three YAML files and record the source in their header comment
+    - Do not change the layout distance limit 0.105 (it uses anchors, not zones); thresholds are not tuned on val or test
+    - Unit tests: band extraction keeps a line seen on >= 5% of bills and drops rarer ones; a header line at y 0.066 on Ví Mẫu is inside a zone after the rebuild; a line in a real gap is still odd
+    - Add `ocr_train_lines.json` to the `.gitignore` allow-list under `data/soibill-vn/generated/` (it holds no text, names or account numbers)
+    - _Requirements: 7.5_
+  - [x] 13.3 Checkpoint - Ensure all tests pass
+    - Run `.venv\Scripts\python -m pytest tests -q`; ask the user if questions arise.
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -294,7 +311,9 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
     { "id": 16, "tasks": ["10.7", "10.8"] },
     { "id": 17, "tasks": ["11"] },
     { "id": 18, "tasks": ["12.1"] },
-    { "id": 19, "tasks": ["12.2"] }
+    { "id": 19, "tasks": ["12.2"] },
+    { "id": 20, "tasks": ["13.1", "13.2"] },
+    { "id": 21, "tasks": ["13.3"] }
   ]
 }
 ```

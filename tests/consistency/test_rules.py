@@ -220,3 +220,20 @@ def test_footer_odd_lines_tolerates_missing_diacritics_and_keeps_foreign_lines()
     ]
     r = by_rule(evaluate(bill(ocr_lines=lines), request_time=NOW, layout_limit=0.2))["footer_odd_lines"]
     assert r["passed"] is False and r["detail"] == "7"
+
+
+def _status_passed(text):
+    res = evaluate(bill(fields={"status_text": rf(text, (250, 360, 750, 420))}), request_time=NOW, layout_limit=0.2)
+    return by_rule(res)["status_text_expected"]["passed"]
+
+
+def test_status_text_tolerates_ocr_diacritic_loss():
+    assert _status_passed("Chuyn tin thành công") is True
+    assert _status_passed("Chuyên tin thành công") is True
+    assert _status_passed("chuyen   tien thanh cong") is True
+    assert _status_passed("Chuyển tiền thất bại") is False
+    assert _status_passed("Chuyển tiền không thành công") is False
+    assert _status_passed("Chuyen tien khong thanh cong") is False
+    assert _status_passed("Giao dịch đang xử lý") is False
+    assert _status_passed("Đang xử lý") is False
+    assert _status_passed("") is False

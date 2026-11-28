@@ -488,6 +488,64 @@
         "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
         "timestamp": 1795854476601
       }
+    ],
+    "13.1 Tolerant status phrase match": [
+      {
+        "executionId": "d1e2334a-b95e-4cec-9a9d-95a015d3a3fe",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795855531249
+      },
+      {
+        "executionId": "d1e2334a-b95e-4cec-9a9d-95a015d3a3fe",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795855555103
+      },
+      {
+        "executionId": "d1e2334a-b95e-4cec-9a9d-95a015d3a3fe",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795857623489
+      }
+    ],
+    "13.2 Rebuild Brand_Template zones from real OCR on train bills": [
+      {
+        "executionId": "d1e2334a-b95e-4cec-9a9d-95a015d3a3fe",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795855531320
+      },
+      {
+        "executionId": "d1e2334a-b95e-4cec-9a9d-95a015d3a3fe",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795855558546
+      },
+      {
+        "executionId": "d1e2334a-b95e-4cec-9a9d-95a015d3a3fe",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795857522190
+      }
+    ],
+    "13.3 Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "d1e2334a-b95e-4cec-9a9d-95a015d3a3fe",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795855531383
+      },
+      {
+        "executionId": "d1e2334a-b95e-4cec-9a9d-95a015d3a3fe",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795857629967
+      },
+      {
+        "executionId": "d1e2334a-b95e-4cec-9a9d-95a015d3a3fe",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795857888434
+      }
+    ],
+    "13. Fix consistency false alarms seen on the AWS smoke test (2026-11-28)": [
+      {
+        "executionId": "d1e2334a-b95e-4cec-9a9d-95a015d3a3fe",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795857888538
+      }
     ]
   }
 }

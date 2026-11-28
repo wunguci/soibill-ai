@@ -68,3 +68,4 @@ HANDOFF_DATA.sha256
 # Real reader runs (hold OCR text and names); summaries go to data/metrics
 data/reader-runs/
 VAL_IMAGES.sha256
+!data/soibill-vn/generated/ocr_train_lines.json
