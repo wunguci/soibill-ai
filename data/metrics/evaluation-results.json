@@ -1,21 +1,33 @@
 {
   "ledger_reconcile": {
     "validation_lock": {
-      "input_source": "ground_truth_fields",
-      "note": "Calibrated on ground-truth field values from labels.csv, not on Bill_Reader output. Re-run once real Bill_Reader outputs exist.",
+      "input_source": "reader_run",
+      "source": "reader_run:val-nova2lite-20261128b",
+      "reader_run": {
+        "run_name": "val-nova2lite-20261128b",
+        "date": "2026-11-28",
+        "model_id": "us.amazon.nova-2-lite-v1:0",
+        "prompts_sha256": "2eeab0f86b5616ccd2597f6ba8d20fe2b4c75207b2f7325bda73dc5135e6789a",
+        "GLOBAL_SEED": 42,
+        "genuine_bills": 112,
+        "read_ok": 112,
+        "missing": 0,
+        "reader_error": 0
+      },
+      "note": "Calibrated on saved Bill_Reader readings; a missing or error reading is kept as an all-UNREADABLE reading. Request time, Seller_Id and ledger as in the ground-truth lock.",
       "locked_on": "validation",
       "val_split_file": "data/splits/val.txt",
       "global_seed": 42,
-      "lock_date": "2026-11-27",
+      "lock_date": "2026-11-28",
       "request_time_rule": "bill datetime + 120 s",
       "group_sizes": {
         "Group_Genuine": 112
       },
-      "choice_rule": "Spec default if it reaches the target; else the smallest value that reaches it; else the lowest rate, ties to the smallest value.",
+      "choice_rule": "Spec default if it reaches the target; else the smallest value that reaches it; else the default is kept and a negative result is recorded.",
       "values": {
         "LEDGER_TXN_TIME_TOLERANCE_S": 300,
         "LEDGER_FUZZY_WINDOW_S": 1800,
-        "LAYOUT_DISTANCE_LIMIT": 0.105
+        "LAYOUT_DISTANCE_LIMIT": 0.1039
       },
       "false_alarm_target_percent": 1.0,
       "time_tolerance": {
@@ -85,16 +97,16 @@
         "rate_percent": 0.0
       },
       "layout_distance_limit": {
-        "value": 0.105,
+        "value": 0.1039,
         "k": 1,
-        "distances_n": 112,
+        "distances_n": 111,
         "violations": 0,
         "violation_percent": 0.0
       },
       "genuine_rule_violations_at_locked_limit": {
         "brand_known": {
-          "violations": 0,
-          "percent": 0.0
+          "violations": 1,
+          "percent": 0.9
         },
         "txn_id_format": {
           "violations": 0,
@@ -137,7 +149,113 @@
           "percent": 0.0
         }
       },
-      "negative_results": []
+      "negative_results": [],
+      "previous_ground_truth_lock": {
+        "values": {
+          "LEDGER_TXN_TIME_TOLERANCE_S": 300,
+          "LEDGER_FUZZY_WINDOW_S": 1800,
+          "LAYOUT_DISTANCE_LIMIT": 0.105
+        },
+        "input_source": "ground_truth_fields",
+        "lock_date": "2026-11-27",
+        "group_sizes": {
+          "Group_Genuine": 112
+        },
+        "false_alarm_at_locked_values": {
+          "false_alarms": 0,
+          "size": 112,
+          "rate_percent": 0.0
+        }
+      },
+      "change": {
+        "LEDGER_TXN_TIME_TOLERANCE_S": {
+          "old": 300,
+          "new": 300,
+          "changed": false
+        },
+        "LEDGER_FUZZY_WINDOW_S": {
+          "old": 1800,
+          "new": 1800,
+          "changed": false
+        },
+        "LAYOUT_DISTANCE_LIMIT": {
+          "old": 0.105,
+          "new": 0.1039,
+          "changed": true
+        }
+      }
+    }
+  },
+  "bill_reader": {
+    "val_runs": {
+      "val-nova2lite-20261128b": {
+        "run": {
+          "date": "2026-11-28",
+          "function": "soibill-reader",
+          "model_id": "us.amazon.nova-2-lite-v1:0",
+          "memory_mb": 3008,
+          "prompts_sha256": "2eeab0f86b5616ccd2597f6ba8d20fe2b4c75207b2f7325bda73dc5135e6789a",
+          "GLOBAL_SEED": 42,
+          "postprocess_applied": false
+        },
+        "n_records": 195,
+        "n_error": 0,
+        "latency": {
+          "warmup_excluded": 1,
+          "measured": 194,
+          "warm": {
+            "client_ms": {
+              "n": 193,
+              "p50": 3036,
+              "p95": 4285
+            },
+            "total_ms": {
+              "n": 193,
+              "p50": 3006,
+              "p95": 4259
+            }
+          },
+          "cold": {
+            "client_ms": {
+              "n": 1,
+              "p50": 6041,
+              "p95": 6041
+            },
+            "total_ms": {
+              "n": 1,
+              "p50": 5591,
+              "p95": 5591
+            }
+          },
+          "p95_total_warm_target_ms": 2500,
+          "p95_total_warm_pass": false
+        },
+        "accuracy": {
+          "split": "validation (not the reported test figure)",
+          "n_bills": 195,
+          "n_reading_failures": 0,
+          "field_accuracy": {
+            "app_name": 48.2,
+            "status_text": 0.0,
+            "amount_vnd": 100.0,
+            "datetime": 100.0,
+            "sender_name": 99.5,
+            "receiver_name": 100.0,
+            "receiver_account_last4": 100.0,
+            "txn_id": 100.0,
+            "message": 96.4
+          },
+          "field_accuracy_folded": {
+            "app_name": 99.5,
+            "status_text": 100.0
+          },
+          "fabricated_value_rate": {
+            "percent": 0.0,
+            "violations": 0,
+            "read_fields": 1751
+          }
+        }
+      }
     }
   }
 }

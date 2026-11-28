@@ -1,0 +1,227 @@
+{
+  "set": "Regression_Set_20",
+  "date": "2026-11-28",
+  "prompts_sha256": "2eeab0f86b5616ccd2597f6ba8d20fe2b4c75207b2f7325bda73dc5135e6789a",
+  "bills": {
+    "vn_00017": {
+      "app_name": false,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00051": {
+      "app_name": false,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00075": {
+      "app_name": false,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00091": {
+      "app_name": false,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00247": {
+      "app_name": false,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00283": {
+      "app_name": false,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00336": {
+      "app_name": false,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00343": {
+      "app_name": false,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00375": {
+      "app_name": false,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00394": {
+      "app_name": false,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00418": {
+      "app_name": true,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00431": {
+      "app_name": true,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00463": {
+      "app_name": true,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00481": {
+      "app_name": true,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00497": {
+      "app_name": true,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00570": {
+      "app_name": true,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00625": {
+      "app_name": true,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00633": {
+      "app_name": true,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00717": {
+      "app_name": true,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    },
+    "vn_00735": {
+      "app_name": true,
+      "status_text": false,
+      "amount_vnd": true,
+      "datetime": true,
+      "sender_name": true,
+      "receiver_name": true,
+      "receiver_account_last4": true,
+      "txn_id": true,
+      "message": true
+    }
+  }
+}

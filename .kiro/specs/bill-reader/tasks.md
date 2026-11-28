@@ -329,13 +329,19 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
   - [x] 16.4 Init waits for the warm-up up to 8 s; the first request waits before reading S3
     - Seen on AWS after 16.1: init 911 ms, but the first two smoke requests failed with `STORAGE_ERROR` because the warm-up thread (import 4.5 s, engine 13.8 s, inference 8.2 s outside init) starved the 5 s S3 read
     - `handler_reader._warm_ocr` waits for the thread until `_INIT_BUDGET_S` (8 s) after process start, so init keeps its boosted CPU and still ends under 10 s; `handler` waits for the thread before `_read_object` (key `ocr_wait`); if it is still not ready after validate the reading is OCR_FAILED
-    - Tests in `tests/bill_reader/test_handler_warmup.py`. Not yet measured on AWS
+    - Tests in `tests/bill_reader/test_handler_warmup.py`. Measured on AWS 2026-11-28: Init Duration 3989 ms, reader_init total 3735 ms (import 856, engine 1910, warm 704), cold smoke request OK with ocr_wait 0; one sample only
 
 - [x] 17. Footer rule on genuine bills (2026-11-28)
   - [x] 17.1 `footer_odd_lines`: tolerate OCR damage in the footer zone
     - `consistency/rules.py`: a footer line is accepted when it matches the template pattern, is close (folded `difflib` ratio >= 0.80) to the template phrase, is a whole-word tail of the phrase cut by OCR (e.g. `Sen`), or is close (>= 0.75) to an app button label (`Chia sẻ`, `Lưu ảnh`). Text outside every zone is still odd
     - Measured on the val run `val-nova2lite-20261128b`: genuine bills flagged 24 of 111 before, 0 after; non-genuine bills flagged 25 of 82 before (same rate as genuine, so the old rule did not separate them), 1 after
     - Tests: `tests/consistency/test_footer_fuzzy.py`
+
+- [x] 18. Record the real validation run (2026-11-28)
+  - [x] 18.1 Lock, report and reference from `val-nova2lite-20261128b`
+    - `calibration --readings-dir`: LEDGER_TXN_TIME_TOLERANCE_S 300, LEDGER_FUZZY_WINDOW_S 1800 (unchanged), LAYOUT_DISTANCE_LIMIT 0.105 to 0.1039; false alarm 0 of 112; no negative results. Not applied to `aws/template.yaml` or `config.py` (the layout limit is the only difference)
+    - `run_report` wrote `bill_reader.val_runs` to `data/metrics/evaluation-results.json`: warm p95 of `timings_ms.total` 4259 ms against the 2500 ms target (`p95_total_warm_pass: false`, a negative result); Fabricated_Value_Rate 0 of 1751; exact `app_name` 48.2% and `status_text` 0.0% (OCR drops diacritics), folded 99.5% and 100.0%
+    - `regression --record --from-run`: new reference for Regression_Set_20 (all 20 bills are val), prompt sha256 `2eeab0f86b56` (LF hash)
 
 ## Notes
 
