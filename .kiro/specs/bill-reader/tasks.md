@@ -327,6 +327,12 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
   - [x] 16.3 Checkpoint - Ensure all tests pass
     - Run `.venv\Scripts\python -m pytest tests -q` and `.venv\Scripts\cfn-lint aws\template.yaml`; ask the user if questions arise.
 
+- [x] 17. Footer rule on genuine bills (2026-11-28)
+  - [x] 17.1 `footer_odd_lines`: tolerate OCR damage in the footer zone
+    - `consistency/rules.py`: a footer line is accepted when it matches the template pattern, is close (folded `difflib` ratio >= 0.80) to the template phrase, is a whole-word tail of the phrase cut by OCR (e.g. `Sen`), or is close (>= 0.75) to an app button label (`Chia sẻ`, `Lưu ảnh`). Text outside every zone is still odd
+    - Measured on the val run `val-nova2lite-20261128b`: genuine bills flagged 24 of 111 before, 0 after; non-genuine bills flagged 25 of 82 before (same rate as genuine, so the old rule did not separate them), 1 after
+    - Tests: `tests/consistency/test_footer_fuzzy.py`
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP

@@ -42,6 +42,10 @@ BRAND_NAMES = {
 BRAND_UNKNOWN = "UNKNOWN"
 # Ngưỡng khớp mờ tên Brand (đã bỏ dấu, hạ chữ thường). Đo trên val: "Ví Mu" 0,909; Sen so Lúa 0,769.
 BRAND_MIN_RATIO = 0.85
+# Footer: OCR có thể làm mất ký tự, vì vậy một dòng ở chân trang sẽ được chấp nhận nếu văn bản đã được xử lý (gấp gọn) của nó gần khớp với cụm từ mẫu. Các nhãn nút trên giao diện ứng dụng cũng được chấp nhận. Kết quả được đo lường trên tập dữ liệu val.
+FOOTER_MIN_RATIO = 0.80
+FOOTER_BUTTON_RATIO = 0.75
+FOOTER_BUTTON_LABELS = ("chia se", "luu anh")
 
 # Bảy luật phụ thuộc Brand (yêu cầu 10.2).
 BRAND_DEPENDENT_RULES = frozenset(
@@ -386,6 +390,37 @@ def _compute_layout_distance(bill_fields: dict, template, image_size: Any) -> fl
     return layout_distance(centers, template.anchors)
 
 
+def _pattern_phrase(pattern: str) -> str:
+    """Literal phrase of a footer regex built by build-brand-templates.py, folded."""
+    from soibill.utils.text_fold import fold
+
+    s = pattern.replace("(?i)", "").replace(r"^\s*", "").replace(r"\s*[.]?\s*$", "")
+    s = s.replace(r"\s+", " ")
+    return fold(s)
+
+
+def _footer_line_ok(text: str, patterns: list, phrases: list[str]) -> bool:
+    """True when a footer-zone line is an expected footer line (exact pattern, damaged phrase,
+    a whole-word tail of a phrase cut by OCR, or an app button label)."""
+    from difflib import SequenceMatcher
+
+    from soibill.consistency.validators import strip_diacritics
+    from soibill.utils.text_fold import fold
+
+    plain = strip_diacritics(text)
+    if any(p.search(plain) for p in patterns):
+        return True
+    f = fold(text)
+    if not f:
+        return False
+    for phrase in phrases:
+        if SequenceMatcher(None, f, phrase).ratio() >= FOOTER_MIN_RATIO:
+            return True
+        if (" " + phrase).endswith(" " + f):  # OCR cut the sentence, this is its last word(s)
+            return True
+    return any(SequenceMatcher(None, f, b).ratio() >= FOOTER_BUTTON_RATIO for b in FOOTER_BUTTON_LABELS)
+
+
 def _find_odd_lines(ocr_lines: list, template, image_size: Any) -> list[int]:
     """`line_id` của các Odd_Line, tăng dần."""
     from soibill.consistency.validators import is_in_any_zone, normalized_center, strip_diacritics
@@ -394,6 +429,7 @@ def _find_odd_lines(ocr_lines: list, template, image_size: Any) -> list[int]:
     if wh is None:
         return []
     patterns = [re.compile(strip_diacritics(p)) for p in template.footer_line_patterns]
+    phrases = [_pattern_phrase(p) for p in template.footer_line_patterns]
     odd: list[int] = []
     for line in ocr_lines:
         if isinstance(line, tuple):
@@ -405,8 +441,7 @@ def _find_odd_lines(ocr_lines: list, template, image_size: Any) -> list[int]:
             continue
         is_odd = not is_in_any_zone(center, template.zones)
         if not is_odd and center[1] >= template.footer_top:
-            plain = strip_diacritics(text)
-            is_odd = not any(p.search(plain) for p in patterns)
+            is_odd = not _footer_line_ok(text, patterns, phrases)
         if is_odd:
             odd.append(line_id)
     return sorted(odd)
