@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import os
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
@@ -98,19 +99,98 @@ def _get_s3_client() -> Any:
 # --- Cold start ----------------------------------------------------------------------------
 
 
-def _warm_ocr() -> None:
-    """Load the OCR model during Lambda init (3.7). Skipped outside Lambda; never raises."""
-    if not os.environ.get("AWS_LAMBDA_FUNCTION_NAME") or os.environ.get("SOIBILL_WARM_OCR") == "0":
-        return
+# Lambda gives the init phase 10 s and kills it after that. The OCR runtime import, the engine
+# build and the first inference took 9.75-10 s together on AWS, so none of them runs in init:
+# one daemon thread does all three after init returns and the first request waits for it.
+_WARM_DONE = threading.Event()
+_WARM_LOCK = threading.Lock()
+_WARM_THREAD: threading.Thread | None = None
+_WAIT_RESERVE_S = 6.0  # time kept for OCR (5 s) and the extractor after the wait
+_LAMBDA_TIMEOUT_S = 15.0  # reader timeout in aws/template.yaml, used when there is no context
+
+
+def _import_ocr_runtime() -> None:
+    import onnxruntime  # noqa: F401
+    import rapidocr  # noqa: F401
+
+
+def _warm_worker(t_init: float) -> None:
+    """Import the OCR runtime, build the engine, run one inference; log ``reader_init``. Never raises."""
+    stats: dict[str, Any] = {"import_ms": int(_STARTUP_MS)}
+    stage = "ocr_import"
     try:
+        t = time.perf_counter()
+        _import_ocr_runtime()
+        stats["ocr_import_ms"] = _ms(t, time.perf_counter())
+        stage = "engine"
+        t = time.perf_counter()
+        ocr.get_model()
+        stats["engine_ms"] = _ms(t, time.perf_counter())
+        stage = "warm"
+        t = time.perf_counter()
         ocr.warm_up()
-    except Exception as exc:  # noqa: BLE001 - lazy load on first request instead
+        stats["warm_ms"] = _ms(t, time.perf_counter())
+        stats["warm_ok"] = True
+    except Exception as exc:  # noqa: BLE001 - the first request loads the model lazily instead
         detail = str(exc)[:200] if isinstance(exc, OSError) else None  # a path, never OCR text
-        log.warning("ocr_warmup_failed", extra={"error_type": type(exc).__name__, "error_detail": detail})
+        stats.update({"warm_ok": False, "failed_stage": stage})
+        try:
+            log.warning("ocr_warmup_failed", extra={"error_type": type(exc).__name__, "error_detail": detail})
+        except Exception:  # noqa: BLE001
+            pass
+    finally:
+        stats["total_ms"] = _ms(t_init, time.perf_counter())
+        try:
+            log.info("reader_init", extra=stats)
+        except Exception:  # noqa: BLE001
+            pass
+        _WARM_DONE.set()
 
 
-_warm_ocr()
+def _warm_ocr() -> bool:
+    """Start the OCR warm-up thread (3.7). Only in Lambda; at most one thread; never raises."""
+    global _WARM_THREAD
+    if not os.environ.get("AWS_LAMBDA_FUNCTION_NAME") or os.environ.get("SOIBILL_WARM_OCR") == "0":
+        return False
+    with _WARM_LOCK:
+        if _WARM_THREAD is not None:
+            return False
+        try:
+            _WARM_DONE.clear()
+            _WARM_THREAD = threading.Thread(
+                target=_warm_worker, args=(_T_IMPORT,), name="ocr-warm", daemon=True
+            )
+            _WARM_THREAD.start()
+        except Exception as exc:  # noqa: BLE001
+            _WARM_THREAD = None
+            _WARM_DONE.set()
+            log.warning("ocr_warmup_failed", extra={"error_type": type(exc).__name__, "error_detail": None})
+            return False
+    return True
+
+
+def _remaining_s(context: Any, t0: float) -> float:
+    getter = getattr(context, "get_remaining_time_in_millis", None)
+    if callable(getter):
+        try:
+            return max(0.0, float(getter()) / 1000.0)
+        except Exception:  # noqa: BLE001
+            pass
+    return max(0.0, _LAMBDA_TIMEOUT_S - (time.perf_counter() - t0))
+
+
+def _wait_for_warm(context: Any, t0: float) -> tuple[bool, int]:
+    """Wait for the warm-up thread, keeping ``_WAIT_RESERVE_S`` of the Lambda time. (ready, waited_ms)."""
+    if _WARM_THREAD is None or _WARM_DONE.is_set():
+        return True, 0
+    budget = max(0.0, _remaining_s(context, t0) - _WAIT_RESERVE_S)
+    t = time.perf_counter()
+    ready = _WARM_DONE.wait(budget)
+    return ready, _ms(t, time.perf_counter())
+
+
 _STARTUP_MS = int((time.perf_counter() - _T_IMPORT) * 1000)
+_warm_ocr()
 
 
 # --- Helpers -------------------------------------------------------------------------------
@@ -136,7 +216,7 @@ def _safe_lines(lines: list[OcrLine]) -> list[OcrLine]:
 
 
 def _finish_timings(timings: dict[str, int], t0: float) -> dict[str, int]:
-    out = {k: max(0, int(timings.get(k, 0))) for k in ("validate", "store", "ocr", "extract", "verify")}
+    out = {k: max(0, int(timings.get(k, 0))) for k in ("validate", "store", "ocr_wait", "ocr", "extract", "verify")}
     out["total"] = max(_ms(t0, time.perf_counter()), sum(out.values()))
     return out
 
@@ -248,6 +328,10 @@ def handler(event: Any, context: Any = None) -> dict[str, Any]:
         size = ImageSize(prepared.width, prepared.height)
 
         stage = "ocr"
+        ready, timings["ocr_wait"] = _wait_for_warm(context, t0)
+        if not ready:  # the engine is still loading; answer before the Lambda timeout
+            log.warning("ocr_warmup_wait_exceeded", extra={"ocr_wait_ms": timings["ocr_wait"]})
+            return _done(_terminal_unreadable(READER_STATUS_OCR_FAILED, size, _finish_timings(timings, t0)), t0, cold)
         t = time.perf_counter()
         lines = ocr.recognize(prepared, timeout_s=config.ocr_timeout_s())
         timings["ocr"] = _ms(t, time.perf_counter())

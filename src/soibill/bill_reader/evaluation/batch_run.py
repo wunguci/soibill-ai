@@ -211,6 +211,31 @@ def _count_saved(run_dir: Path) -> dict[str, int]:
     return {"ok": ok, "error": err, "cold": cold}
 
 
+EXIT_CREDENTIALS_EXPIRED = 75
+_EXPIRED_CODES = {"ExpiredToken", "ExpiredTokenException", "RequestExpired"}
+
+
+def is_expired_token(exc: BaseException) -> bool:
+    """True for a botocore ClientError whose error code says the credentials expired (no botocore import)."""
+    response = getattr(exc, "response", None)
+    if not isinstance(response, dict):
+        return False
+    return (response.get("Error") or {}).get("Code") in _EXPIRED_CODES
+
+
+def _try_delete(s3: Any, bucket: str, key: str, echo) -> bool:
+    """Delete the uploaded object. Returns True when the credentials expired; other failures are only logged.
+
+    Only the key is logged; the bucket lifecycle removes a leftover object after 7 days.
+    """
+    try:
+        s3.delete_object(Bucket=bucket, Key=key)
+    except Exception as exc:
+        echo(f"delete failed for {key}")
+        return is_expired_token(exc)
+    return False
+
+
 def run(
     root: Path,
     run_name: str,
@@ -240,17 +265,23 @@ def run(
     config = lam.get_function_configuration(FunctionName=function)
     env = (config.get("Environment") or {}).get("Variables") or {}
     n = len(todo)
+    saved_now = 0
+    expired = False
     try:
         for i, row in enumerate(todo, 1):
             bill_id = row["id"]
             path = _image_path(root, row)
             data, ext = _prepare_image(path, row["image"], seed, postprocess)
             key = f"{UPLOAD_PREFIX}eval-{run_name}/{bill_id}.{ext}"
-            s3.put_object(Bucket=bucket, Key=key, Body=data)
             try:
+                s3.put_object(Bucket=bucket, Key=key, Body=data)
                 response, ferr, ms, cold = invoke_one(lam, function, key)
-            finally:
-                s3.delete_object(Bucket=bucket, Key=key)
+            except Exception as exc:
+                if not is_expired_token(exc):
+                    raise
+                expired = True  # nothing saved for this bill; a rerun retries it
+                _try_delete(s3, bucket, key, echo)
+                break
             status = _classify(ferr, response)
             record = {
                 "id": bill_id,
@@ -263,7 +294,11 @@ def run(
             (run_dir / f"{bill_id}.json").write_text(
                 json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
             )
+            saved_now += 1
             echo(f"{i}/{n} {bill_id} {status} {ms} {'cold' if cold else 'warm'}")
+            if _try_delete(s3, bucket, key, echo):
+                expired = True
+                break
     finally:
         counts = _count_saved(run_dir)
         summary = {
@@ -281,6 +316,9 @@ def run(
         }
         (run_dir / "run.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         echo(f"run.json: ok={counts['ok']} error={counts['error']} cold={counts['cold']}")
+    if expired:
+        echo(f"credentials expired after {saved_now} bills; rerun resumes")
+        return EXIT_CREDENTIALS_EXPIRED
     return 0
 
 
@@ -349,9 +387,14 @@ def main(argv: list[str] | None = None, s3: Any = None, lam: Any = None) -> int:
         bucket = args.bucket or lookup_bucket(args.stack, args.region)
         return run(root, args.run_name, s3, lam, bucket, args.function, seed, ids, args.limit,
                    args.max_usd, args.postprocess)
-    except (BatchRunError, SplitAccessError) as exc:
-        print(f"LỖI: {exc}", file=sys.stderr)
-        return 2
+    except Exception as exc:
+        if is_expired_token(exc):
+            print("credentials expired after 0 bills; rerun resumes")
+            return EXIT_CREDENTIALS_EXPIRED
+        if isinstance(exc, (BatchRunError, SplitAccessError)):
+            print(f"LỖI: {exc}", file=sys.stderr)
+            return 2
+        raise
 
 
 if __name__ == "__main__":

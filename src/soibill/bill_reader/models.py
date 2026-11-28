@@ -44,7 +44,7 @@ FIELD_STATUSES: frozenset[str] = frozenset({FIELD_STATUS_READ, FIELD_STATUS_UNRE
 
 FieldStatus = Literal["READ", "UNREADABLE"]
 
-TIMING_KEYS: tuple[str, ...] = ("validate", "store", "ocr", "extract", "verify", "total")
+TIMING_KEYS: tuple[str, ...] = ("validate", "store", "ocr_wait", "ocr", "extract", "verify", "total")
 
 
 @dataclass(frozen=True)

@@ -113,6 +113,85 @@ def test_limit_ids_and_error_status(root):
     assert (summary["n_ok"], summary["n_error"]) == (1, 1)
 
 
+class ExpiredError(Exception):
+    def __init__(self):
+        super().__init__("ExpiredToken")
+        self.response = {"Error": {"Code": "ExpiredToken"}}
+
+
+class ExpiringS3(FakeS3):
+    """Raises ExpiredToken on the nth call of ``op`` (and every call after)."""
+
+    def __init__(self, op, nth):
+        super().__init__()
+        self.op, self.nth, self.count = op, nth, 0
+
+    def _tick(self, op):
+        if op == self.op:
+            self.count += 1
+            if self.count >= self.nth:
+                raise ExpiredError()
+
+    def put_object(self, Bucket, Key, Body):
+        self._tick("put")
+        super().put_object(Bucket, Key, Body)
+
+    def delete_object(self, Bucket, Key):
+        self._tick("delete")
+        super().delete_object(Bucket, Key)
+
+
+def _saved(root):
+    return sorted(p.stem for p in (root / "data/reader-runs/r1").glob("vn_*.json"))
+
+
+def test_expired_on_delete_saves_record_then_exits_75_and_rerun_resumes(root):
+    s3 = ExpiringS3("delete", 2)
+    code, out = _run(root, s3, FakeLambda())
+    assert code == 75
+    assert _saved(root) == ["vn_1", "vn_2"]
+    assert (root / "data/reader-runs/r1/run.json").is_file()
+    assert out[-1] == "credentials expired after 2 bills; rerun resumes"
+    assert any("delete failed for uploads/eval-r1/vn_2.jpg" in line for line in out)
+    lam = FakeLambda()
+    code, _ = _run(root, FakeS3(), lam)
+    assert code == 0 and lam.calls == ["uploads/eval-r1/vn_3.jpg"]
+
+
+def test_expired_on_put_saves_nothing_for_that_bill(root):
+    code, out = _run(root, ExpiringS3("put", 2), FakeLambda())
+    assert code == 75 and _saved(root) == ["vn_1"]
+    assert out[-1] == "credentials expired after 1 bills; rerun resumes"
+
+
+def test_expired_on_invoke_saves_nothing_for_that_bill(root):
+    class ExpiringLambda(FakeLambda):
+        def invoke(self, FunctionName, Payload, LogType):
+            if len(self.calls) == 1:
+                raise ExpiredError()
+            return super().invoke(FunctionName, Payload, LogType)
+
+    code, _ = _run(root, FakeS3(), ExpiringLambda())
+    assert code == 75 and _saved(root) == ["vn_1"]
+
+
+def test_other_delete_failure_is_logged_and_run_continues(root):
+    class BrokenDelete(FakeS3):
+        def delete_object(self, Bucket, Key):
+            raise RuntimeError("boom")
+
+    code, out = _run(root, BrokenDelete(), FakeLambda())
+    assert code == 0 and _saved(root) == ["vn_1", "vn_2", "vn_3"]
+    assert sum(line.startswith("delete failed for ") for line in out) == 3
+
+
+def test_main_returns_75_on_expiry(root, capsys):
+    argv = ["--root", str(root), "run", "--run-name", "r1", "--bucket", "bkt", "--seed", "42"]
+    code = br.main(argv, s3=ExpiringS3("put", 1), lam=FakeLambda())
+    assert code == 75
+    assert "credentials expired after 0 bills; rerun resumes" in capsys.readouterr().out
+
+
 def test_cost_guard_refuses_before_any_call(root):
     s3, lam = FakeS3(), FakeLambda()
     with pytest.raises(br.BatchRunError, match="max-usd"):

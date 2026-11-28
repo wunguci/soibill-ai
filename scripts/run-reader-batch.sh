@@ -17,13 +17,24 @@
 # Cost: about 0.0015 USD per bill, about 0.30 USD for the 195 bills. Progress lines: i/n id status ms cold|warm.
 # Results are copied back through the read-write mount; then copy data/reader-runs/<run-name> to the laptop
 # (for example `zip -r run.zip data/reader-runs/<run-name>` and Actions > Download file).
+# Exit code 75 means the credentials expired mid-run: `run` repeats with fresh credentials, at most 20 rounds.
 set -u
 cd "$(dirname "$0")/.."
 export AWS_PAGER=""
-( eval "$(aws configure export-credentials --format env)"
-  docker run --rm -v "$PWD":/w \
-    -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN -e AWS_REGION=us-east-1 \
-    -e GLOBAL_SEED="${GLOBAL_SEED:-42}" -e HOME=/tmp -e PYTHONUNBUFFERED=1 \
-    -e PYTHONPATH=/w/src:/var/task -w /w \
-    --entrypoint python readerfunction:soibill -m soibill.bill_reader.evaluation.batch_run "$@" 2>&1 \
-    | grep -v "RapidOCR\] main.py" )
+rounds=1
+[ "${1:-}" = "run" ] && rounds=20
+rc=0
+for round in $(seq 1 "$rounds"); do
+  ( set -o pipefail
+    eval "$(aws configure export-credentials --format env)"
+    docker run --rm -v "$PWD":/w \
+      -e AWS_ACCESS_KEY_ID -e AWS_SECRET_ACCESS_KEY -e AWS_SESSION_TOKEN -e AWS_REGION=us-east-1 \
+      -e GLOBAL_SEED="${GLOBAL_SEED:-42}" -e HOME=/tmp -e PYTHONUNBUFFERED=1 \
+      -e PYTHONPATH=/w/src:/var/task -w /w \
+      --entrypoint python readerfunction:soibill -m soibill.bill_reader.evaluation.batch_run "$@" 2>&1 \
+      | grep -v "RapidOCR\] main.py" )
+  rc=$?
+  [ $rc -eq 75 ] || break
+  echo "credentials refreshed, round $round"
+done
+exit $rc

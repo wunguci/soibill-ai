@@ -703,6 +703,37 @@
         "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
         "timestamp": 1795862355845
       }
+    ],
+    "16.1 Keep the reader's init phase under the 10-second Lambda limit": [
+      {
+        "executionId": "5f61ac9c-2658-4006-aeb5-ee7d5214dd28",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795863540988
+      },
+      {
+        "executionId": "5f61ac9c-2658-4006-aeb5-ee7d5214dd28",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795863546536
+      }
+    ],
+    "16.2 Batch runner survives credential expiry": [
+      {
+        "executionId": "5f61ac9c-2658-4006-aeb5-ee7d5214dd28",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795863541076
+      },
+      {
+        "executionId": "5f61ac9c-2658-4006-aeb5-ee7d5214dd28",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795863546999
+      }
+    ],
+    "16.3 Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "5f61ac9c-2658-4006-aeb5-ee7d5214dd28",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795863541196
+      }
     ]
   }
 }

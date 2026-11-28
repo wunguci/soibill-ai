@@ -308,6 +308,25 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
   - [x] 15.5 Checkpoint - Ensure all tests pass
     - Run `.venv\Scripts\python -m pytest tests -q` and `.venv\Scripts\cfn-lint aws\template.yaml`; ask the user if questions arise.
 
+- [x] 16. Cold start and long batch runs on AWS (2026-11-28)
+  - [x] 16.1 Keep the reader's init phase under the 10-second Lambda limit
+    - Problem seen on AWS: `INIT_REPORT Init Duration: 9999.53 ms Phase: init Status: timeout`, then the first invoke re-runs init inside its 15-second budget and fails with `Sandbox.Timedout`. Earlier deploys were at 9,752 ms and 10,000 ms. Max memory used is about 450 MB
+    - Measure first: log at the end of init one JSON line `reader_init` with `import_ms` (soibill and botocore imports), `ocr_import_ms` (rapidocr and onnxruntime import), `engine_ms` (RapidOCR engine build), `warm_ms` (first inference) and `total_ms`
+    - Change `handler_reader._warm_ocr` so init only does the imports and the engine build; the first warm-up inference runs in a daemon background thread started at the end of init. `ocr.get_model()` and `ocr.recognize` must be thread-safe with that thread (existing lock or a new one; the first real call waits for the warm-up to finish instead of building a second engine). The build-time check in the Dockerfile (`warm_up` returns the rendered text, model files present) stays as it is
+    - If import plus engine build alone can exceed 8 s, also defer the engine build to the background thread, so init returns quickly and the first request waits on the same lock
+    - The OCR timeout of the first request must not count the time spent waiting for the warm-up: log `ocr_wait_ms` separately in `timings_ms` (new key; `total` still at least the sum) and start the OCR timeout after the wait
+    - Unit tests with a slow fake model factory: init returns before the warm-up finishes; a request during warm-up waits and gets the result; only one engine is built; no exception escapes
+    - Do not change the reader timeout (15 s), memory or the image layout
+    - _Requirements: 3.7, 11.2, 11.4_
+  - [x] 16.2 Batch runner survives credential expiry
+    - Problem seen on AWS: the CloudShell credentials exported once by `scripts/run-reader-batch.sh` expired after about 100 bills (`ExpiredToken` on `DeleteObject`), so the run stopped
+    - `batch_run.run`: on an `ExpiredToken` or `ExpiredTokenException` client error, stop cleanly, make sure `run.json` is written, and exit with code 75; a bill whose invoke completed before the error is saved if its response is available; a failed delete is logged by key only (the bucket lifecycle removes the object after 7 days)
+    - `scripts/run-reader-batch.sh`: loop: export fresh credentials in a subshell, run the container, and repeat while the exit code is 75, at most 20 rounds; any other exit code ends the loop with that code
+    - Unit tests with a fake client raising `ExpiredToken` on the nth call: exit code 75, earlier bills saved, rerun resumes
+    - _Requirements: 12.6_
+  - [x] 16.3 Checkpoint - Ensure all tests pass
+    - Run `.venv\Scripts\python -m pytest tests -q` and `.venv\Scripts\cfn-lint aws\template.yaml`; ask the user if questions arise.
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -340,7 +359,9 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     { "id": 16, "tasks": ["14.1"] },
     { "id": 17, "tasks": ["15.1", "15.2", "15.3"] },
     { "id": 18, "tasks": ["15.4"] },
-    { "id": 19, "tasks": ["15.5"] }
+    { "id": 19, "tasks": ["15.5"] },
+    { "id": 20, "tasks": ["16.1", "16.2"] },
+    { "id": 21, "tasks": ["16.3"] }
   ]
 }
 ```
