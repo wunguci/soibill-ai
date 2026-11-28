@@ -8,8 +8,8 @@ Người bán dán ảnh bill chuyển khoản và nhận một trong ba kết l
 
 | Lớp | Spec | Trạng thái |
 |---|---|---|
-| 1. Đọc bill (OCR + Nova Lite + kiểm tra từng trường) | `bill-reader` | Xong, đang thử deploy |
-| 2. Đối soát sổ, 3. Kiểm tra mẫu bill | `ledger-reconcile` | Xong, đang thử deploy |
+| 1. Đọc bill (OCR + Nova + kiểm tra từng trường) | `bill-reader` | Xong, đã chạy trên AWS |
+| 2. Đối soát sổ, 3. Kiểm tra mẫu bill | `ledger-reconcile` | Xong, đã chạy trên AWS |
 | 4. Pháp y ảnh (ONNX trên Lambda) | `forensics-service` | **Chưa làm (0/66 task)** |
 | 5. Hợp nhất, giải thích, API, web app | `fusion-and-ui` | **Chưa làm (0/90 task)** |
 
@@ -24,7 +24,8 @@ Quy tắc sản phẩm, đo lường và công nghệ nằm ở `.kiro/steering/
 
 - **Không có access key, không tạo được IAM role hay user.** Mọi thao tác AWS làm trong CloudShell (us-east-1). Xem `docs/DEPLOY.md`.
 - **Mọi Lambda dùng role `hackathon-bedrock-lambda`** qua tham số `ExecutionRoleArn`. Role này chỉ có Bedrock (Nova) và CloudWatch Logs. Quyền S3, DynamoDB và gọi Lambda **phải** cấp bằng resource policy trong `aws/template.yaml`: bucket policy, `ResourcePolicy` của bảng, `AWS::Lambda::Permission`. Không được thêm `AWS::IAM::*`.
-- **Chỉ Amazon Nova.** Đọc bill dùng `us.amazon.nova-lite-v1:0`, giải thích dùng `us.amazon.nova-micro-v1:0`. Không dùng được Claude.
+- **Chỉ Amazon Nova.** Đọc bill chuyển sang `us.amazon.nova-2-lite-v1:0` (xem mục 7), giải thích dùng `us.amazon.nova-micro-v1:0`. Không dùng được Claude.
+- **Cần quyền vào AWS console** của tài khoản đội (CloudShell) để deploy. Hỏi trưởng nhóm; không ghi mật khẩu vào repo hay nhóm chat chung.
 - **Lambda tối đa 3.008 MB (2 vCPU).** Forensics chạy ONNX 2 luồng.
 - **Không có AWS Budgets hay Billing.** Tài khoản tự khóa ở 20 USD và bị xóa ngày 15/12/2026.
 - **Log ở `/aws/lambda/<tên hàm>`**, khai báo trong template với 7 ngày lưu.
@@ -51,14 +52,23 @@ py -m venv .venv
 .venv\Scripts\cfn-lint aws\template.yaml       # phải ra 0 lỗi
 ```
 
-Dữ liệu không có trong git, cần tải từ Kaggle (tài khoản `penguinguci`):
+Model và ảnh không nằm trong git. Trưởng nhóm gửi file `soibill-handoff-data.zip` (khoảng 611 MB, 4.970 file) qua Google Drive. File zip chứa:
 
-| Cần | Lấy từ | Đặt vào |
-|---|---|---|
-| `model.onnx` (110 MB) | Output notebook `soibill-04b-forensics-training-v2`, thư mục `soibill-forensics-v2/` | `models/forensics/model.onnx` |
-| Ảnh SoiBill-VN (`images/`, `masks/`, `clean/`…) | Output notebook `soibill-02-generate-soibill-vn`, thư mục `soibill-vn/` | `data/soibill-vn/generated/` (trừ `demo/` và `ledger.json`, hai thứ này đã có trong git) |
+| Thứ | Đường dẫn |
+|---|---|
+| Mô hình pháp y (105 MB) | `models/forensics/model.onnx` |
+| Ảnh SoiBill-VN | `data/soibill-vn/generated/images`, `clean`, `masks`, `edited_clean`, `f2_pending` |
+| Mã SHA-256 của từng file | `HANDOFF_DATA.sha256` |
 
-`labels.csv`, `ledger.json`, `data/splits/*`, ảnh demo và `data/metrics/*` đã có trong git.
+Giải nén **vào thư mục gốc của repo** (đường dẫn trong zip đã đúng), rồi kiểm tra:
+
+```powershell
+Expand-Archive ..\soibill-handoff-data.zip -DestinationPath . -Force
+.venv\Scripts\python scripts\handoff_data.py verify   # phải in "OK: every file matches"
+```
+
+Đã có trong git: `labels.csv`, `subsets.json`, `manifest.json`, sổ giả `data/soibill-vn/ledger-mock/ledger.json`, `data/splits/*`, `data/metrics/*` và ảnh demo `frontend/public/demo/`.
+Không cần: `data/raw/` (khoảng 32 GB) chỉ dùng cho huấn luyện trên Kaggle. `.env` tạo bằng cách copy `.env.example`; sandbox không có access key.
 
 Máy Windows: khi chạy script có in tiếng Việt, đặt `$env:PYTHONIOENCODING='utf-8'`. Nếu console không hiện gì, ghi output ra file rồi đọc.
 
@@ -88,7 +98,9 @@ Code dùng chung nên tái sử dụng:
 
 ## 7. Việc đang dở và rủi ro
 
-- Đang thử deploy reader, ledger và consistency bằng `scripts/smoke-test-layers.sh`. Kết quả mong đợi: demo 1 `match`, demo 2 `not_found`, demo 3 `mismatch`.
+- Reader, ledger và consistency đã chạy trên AWS (stack `soibill`, us-east-1). Lần smoke cuối với Nova Lite: demo 1 ra `not_found` vì Nova lấy tên shop làm người gửi; consistency báo nhầm `amount_format` và `footer_odd_lines` do OCR đọc `đ` thành `d` và mất dấu.
+- Trưởng nhóm đang làm 4 bản sửa cho lỗi trên: đổi reader sang Nova 2 Lite (9/9 trường đúng trên 3 demo), biến `BEDROCK_TIMEOUT_S` (template đặt 6 giây), kiểm tra vai người gửi/người nhận theo dòng nhãn, và cho `amount_format`, `footer_odd_lines` chấp nhận chữ mất dấu. Pull bản mới trước khi sửa `aws/template.yaml`. Sau khi xong, `scripts/smoke-test-layers.sh` phải ra: demo 1 `match`, demo 2 `not_found`, demo 3 `mismatch`.
+- `datetime_plausible` báo lỗi trên cả 3 demo vì ngày trên bill (29/11) sau ngày chạy. Đây là đúng thiết kế.
 - Prompt đọc bill chưa chạy với Nova thật. Cần đo trên Regression_Set_20 (`python -m soibill.bill_reader.evaluation.regression --record`).
 - Thông số lớp sổ (dung sai 300 giây, cửa sổ 1.800 giây, ngưỡng bố cục 0,105) đang khóa bằng nhãn đúng. Phải khóa lại khi có output thật của reader.
 - Ảnh F2 (250 ảnh trong `f2_pending/`) chưa được sinh bằng Nova Canvas. Kịch bản demo 4 cần F2.

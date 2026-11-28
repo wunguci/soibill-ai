@@ -60,3 +60,7 @@ Thumbs.db
 
 # Scratch
 .scratch/
+
+# Handoff data manifest (comes inside soibill-handoff-data.zip)
+HANDOFF_DATA.sha256
+*.zip
