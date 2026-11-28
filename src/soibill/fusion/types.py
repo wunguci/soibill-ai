@@ -165,6 +165,9 @@ FLAG_FUSION_ERROR = "FUSION_ERROR"
 FLAG_EXPLANATION_REJECTED = "EXPLANATION_REJECTED"
 FLAG_NOT_STORED = "NOT_STORED"
 FLAG_VERDICT_KEPT_AFTER_FORENSICS = "VERDICT_KEPT_AFTER_FORENSICS"
+# The same transaction code already matched the ledger in an earlier check (docs/DECISIONS.md).
+# The Orchestrator detects it; fusion only records the flag and does not change the verdict.
+FLAG_TXN_ALREADY_CHECKED = "TXN_ALREADY_CHECKED"
 
 # API error codes.
 ERROR_INVALID_REQUEST = "INVALID_REQUEST"

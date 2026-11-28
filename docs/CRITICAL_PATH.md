@@ -14,13 +14,14 @@ Lý do bỏ hoặc hoãn từng task được ghi ngay trong `tasks.md` của m�
 |---|---|---|---|
 | 1.1, 1.2, 2.1, 3.1, 3.2, 3.3*, 3.4*, 5.2 | Kiểu, CheckResult, features, Decision_Table, Hard_Rules, templates | trước mốc 1 | Xong |
 | 7.1 | `build_check_result` | 1 | Xong |
+| 1.5 (thêm) | Siết Confirmed_Match, cờ `TXN_ALREADY_CHECKED` ở phía fusion | 1.5 | Xong. Phần lưu và tra mã giao dịch đã khớp nằm trong 11.1 (mốc 2) |
 | 8 | Checkpoint | 1 | Xong |
 | 4.1 | Nạp Fusion_Artifact (LightGBM) | - | Hoãn: chờ trưởng nhóm; đang chạy rules-only. `build_check_result` đã nhận `model` để gắn sau |
 | 5.1 | Explanation_Verifier | - | Bỏ: không có Explainer nên không có ứng viên cần kiểm; template được test trực tiếp |
 | 6.1 | Explainer Nova Micro | - | Bỏ: quyết định 2 |
 | 9.1 | `orchestrator_logic.py` | 2 | Rút gọn: thứ tự kiểm tra, deadline (không có Explainer), Synthetic_Result, Check_Id, hết hạn. Bỏ followup, Monotone_Update, cụm radar, CSV |
 | 10.1 | Fusion_Handler | 2 | Làm |
-| 11.1 | Tiếp nhận và `POST /check` | 2 | Làm, gồm **bộ đếm lượt theo Client_Token** (`DAILY_CHECK_LIMIT`, `UpdateItem` có điều kiện, 429 `RATE_LIMITED` kèm `Retry-After`) và bộ đếm Check_Id (429 `DAILY_CAPACITY`). Không gọi Forensics_Followup |
+| 11.1 | Tiếp nhận và `POST /check` | 2 | Làm, gồm **dấu mã giao dịch đã khớp** (`TXN_ALREADY_CHECKED`, `PutItem` có điều kiện), **bộ đếm lượt theo Client_Token** (`DAILY_CHECK_LIMIT`, `UpdateItem` có điều kiện, 429 `RATE_LIMITED` kèm `Retry-After`) và bộ đếm Check_Id (429 `DAILY_CAPACITY`). Không gọi Forensics_Followup |
 | 11.2 | Route người bán | 2 | Rút gọn: `GET /check/{id}` và `DELETE /check/{id}` (xóa theo yêu cầu, 16.8). Bỏ `GET /checks` (history) và ledger view |
 | 11.3 | Route Officer | - | Bỏ: ngoài phạm vi |
 | 11.9 | Forensics_Followup | - | Bỏ: ngoài phạm vi và phương án A |

@@ -36,12 +36,13 @@ def ledger(
     matched_on: tuple[str, ...] = ("amount_vnd", "txn_id", "datetime"),
     mismatched: tuple[str, ...] = (),
     reason: str = "NONE",
+    candidates: int = 0,
 ) -> dict:
     return {
         "ledger": {
             "status": status, "reason": reason, "txn_id": "FT1",
             "matched_on": list(matched_on), "mismatched_fields": list(mismatched),
-            "candidates_count": 1, "detail": "fixture",
+            "candidates_count": candidates, "detail": "fixture",
         },
         "fields": [
             {

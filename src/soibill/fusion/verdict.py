@@ -28,6 +28,7 @@ from soibill.fusion.templates import explanation_template, stop_point_for, templ
 from soibill.fusion.types import (
     FLAG_FUSION_MODEL_UNAVAILABLE,
     FLAG_RISK_INVALID,
+    FLAG_TXN_ALREADY_CHECKED,
     EvidenceSet,
     ThresholdEntry,
 )
@@ -100,14 +101,20 @@ def build_check_result(
     demo: bool,
     timings_ms: dict,
     model: RiskModel | None = None,
+    txn_already_checked: bool = False,
     heatmap_url: str | None = None,
     image_url: str | None = None,
 ) -> dict:
     """Build the CheckResult of one Evidence_Set. Raises only on a malformed layer result, which
-    the caller turns into the safe default of requirement 2.9."""
+    the caller turns into the safe default of requirement 2.9.
+
+    `txn_already_checked` is set by the Orchestrator when the matched transaction code was
+    already matched in an earlier check; it only adds the flag TXN_ALREADY_CHECKED."""
     vector = build(evidence)
     risk, entry, risk_source, model_version, flags = _score(evidence, vector, model)
     flags |= set(vector.flags)
+    if txn_already_checked:
+        flags.add(FLAG_TXN_ALREADY_CHECKED)
 
     candidate = evaluate(evidence, risk, entry)
     flags |= set(candidate.flags)

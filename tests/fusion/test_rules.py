@@ -154,9 +154,20 @@ def test_match_without_amount_follows_row4_with_incomplete_flag():
 
 
 def test_txn_id_not_compared_flag_with_received():
-    ev = _ev(ledger_=h.ledger("match", matched_on=("amount_vnd", "datetime")))
+    # Bill without a readable txn_id, single fuzzy candidate, three fields matched.
+    ev = _ev(
+        reading_=h.reading(unreadable=("txn_id",)),
+        ledger_=h.ledger("match", matched_on=("amount_vnd", "datetime", "sender_name"), candidates=1),
+    )
     out = evaluate(ev, 0.0, ENTRY)
     assert out.verdict is Verdict.RECEIVED and "TXN_ID_NOT_COMPARED" in out.flags
+
+
+def test_txn_id_read_but_not_matched_is_not_received():
+    ev = _ev(ledger_=h.ledger("match", matched_on=("amount_vnd", "datetime")))
+    out = evaluate(ev, 0.0, ENTRY)
+    assert out.verdict is Verdict.NOT_FOUND
+    assert {"TXN_ID_NOT_COMPARED", "LEDGER_MATCH_INCOMPLETE"} <= out.flags
 
 
 def test_no_ledger_never_received():

@@ -14,6 +14,7 @@ from typing import Any
 
 from soibill import config
 from soibill.fusion.features import forensics_available
+from soibill.ledger.matcher import normalize_txn_id
 from soibill.fusion.types import (
     FLAG_CONSISTENCY_VIOLATIONS_PRESENT,
     FLAG_FORENSICS_PENDING,
@@ -119,11 +120,42 @@ def retake_condition(evidence: EvidenceSet) -> bool:
     )
 
 
+def bill_has_txn_id(evidence: EvidenceSet) -> bool:
+    """The bill reading has a READ, non-empty `txn_id`."""
+    field = _dict(_dict(evidence.bill_reading).get("fields")).get("txn_id")
+    return (
+        isinstance(field, dict)
+        and field.get("status") == "READ"
+        and isinstance(field.get("value"), str)
+        and normalize_txn_id(field["value"]) != ""
+    )
+
+
+# Fields that must all match when the bill has no readable txn_id (docs/DECISIONS.md).
+NO_TXN_REQUIRED_FIELDS = ("amount_vnd", "datetime", "sender_name")
+
+
 def confirmed_match(evidence: EvidenceSet) -> bool:
-    """`match`, `amount_vnd` in `matched_on`, and at least two matched fields."""
+    """Confirmed_Match, stricter than the glossary (docs/DECISIONS.md, 28/11):
+
+    - `ledger.status` must be `match` (so `ambiguous` is never confirmed);
+    - bill with a readable `txn_id`: `txn_id` and `amount_vnd` both in `matched_on`;
+    - bill without a readable `txn_id`: `amount_vnd`, `datetime` and `sender_name` all in
+      `matched_on`, and `candidates_count` = 1.
+
+    Both branches imply the glossary condition (`amount_vnd` matched, at least 2 fields).
+    """
     ledger = _ledger(evidence)
-    matched = _list(ledger.get("matched_on"))
-    return ledger.get("status") == "match" and "amount_vnd" in matched and len(matched) >= 2
+    if ledger.get("status") != "match":
+        return False
+    matched = set(_list(ledger.get("matched_on")))
+    if "amount_vnd" not in matched:
+        return False
+    if bill_has_txn_id(evidence):
+        return "txn_id" in matched
+    count = ledger.get("candidates_count")
+    single = isinstance(count, int) and not isinstance(count, bool) and count == 1
+    return set(NO_TXN_REQUIRED_FIELDS) <= matched and single
 
 
 def reduced_confidence(evidence: EvidenceSet, risk_source: str) -> bool:
@@ -158,7 +190,7 @@ def _ledger_flags(evidence: EvidenceSet) -> set[str]:
         flags.add(FLAG_LEDGER_NOT_CONSULTED)
     elif status == "match":
         matched = _list(ledger.get("matched_on"))
-        if "amount_vnd" not in matched:
+        if not confirmed_match(evidence):
             flags.add(FLAG_LEDGER_MATCH_INCOMPLETE)
         if "txn_id" not in matched and "txn_id" not in _list(ledger.get("mismatched_fields")):
             flags.add(FLAG_TXN_ID_NOT_COMPARED)

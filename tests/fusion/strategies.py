@@ -61,7 +61,7 @@ def ledger_results(draw) -> dict:
             "txn_id": draw(st.none() | _text),
             "matched_on": [n for n in COMPARED_FIELDS if n in matched],
             "mismatched_fields": [n for n in COMPARED_FIELDS if n in mismatched],
-            "candidates_count": 0,
+            "candidates_count": draw(st.integers(0, 3)),
             "detail": "fixture",
         },
         "fields": fields,
@@ -158,16 +158,22 @@ def evidence_sets(draw) -> EvidenceSet:
 
 # Fast variant for the 10,000-example hard-rule properties. Hard rules read only the ledger, so
 # the other layers are drawn from a few prebuilt fixtures.
-_READING_FIXTURES = [
-    {
-        "fields": {
-            k: {"value": "x", "line_id": 1, "bbox": [0.0, 0.0, 1.0, 1.0], "status": "READ"}
-            for k in FIELD_KEYS
-        },
-        "ocr_lines": [], "image_size": {"width": 1, "height": 1},
+def _light_reading(status: str, txn_read: bool) -> dict:
+    fields = {
+        k: {"value": "x", "line_id": 1, "bbox": [0.0, 0.0, 1.0, 1.0], "status": "READ"}
+        for k in FIELD_KEYS
+    }
+    if not txn_read:
+        fields["txn_id"] = {"value": None, "line_id": None, "bbox": None, "status": "UNREADABLE"}
+    return {
+        "fields": fields, "ocr_lines": [], "image_size": {"width": 1, "height": 1},
         "reader_status": status, "timings_ms": {"total": 1},
     }
-    for status in ("OK", "OCR_EMPTY")
+
+
+# Readable and unreadable txn_id, with OK and failed reader status.
+_READING_FIXTURES = [
+    _light_reading(status, txn) for status in ("OK", "OCR_EMPTY") for txn in (True, False)
 ]
 _CONSISTENCY_FIXTURES = [
     {
@@ -184,13 +190,14 @@ _FORENSICS_FIXTURES = [
 ]
 
 
-def _light_ledger(status: str, matched_mask: int, mismatched_mask: int, reason: str) -> dict:
+def _light_ledger(status: str, matched_mask: int, mismatched_mask: int, reason: str,
+                  candidates: int) -> dict:
     matched = [n for i, n in enumerate(COMPARED_FIELDS) if matched_mask >> i & 1]
     mismatched = [n for i, n in enumerate(COMPARED_FIELDS) if mismatched_mask >> i & 1]
     return {
         "ledger": {
             "status": status, "reason": reason, "txn_id": None, "matched_on": matched,
-            "mismatched_fields": mismatched, "candidates_count": 0, "detail": "fixture",
+            "mismatched_fields": mismatched, "candidates_count": candidates, "detail": "fixture",
         },
         "fields": [],
         "timings_ms": {"lookup": 0, "match": 0, "total": 0},
@@ -203,6 +210,7 @@ _LIGHT_LEDGERS = st.builds(
     st.integers(0, 31),
     st.integers(0, 31),
     st.sampled_from(RECONCILE_REASONS),
+    st.integers(0, 3),
 )
 
 
