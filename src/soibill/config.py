@@ -162,3 +162,90 @@ REQUIRED_FORENSICS_ENV = (
     "FORENSICS_MODEL_PATH",
     "GLOBAL_SEED",
 )
+
+
+# --- Fusion and Orchestrator (fusion-and-ui 16.3, 7.2) ---------------------------------------
+# BEDROCK_EXPLAIN_MODEL_ID is not read: the Nova Explainer is out of scope, explanations are
+# fixed templates. The key stays in `.env.example`.
+DAILY_CHECK_LIMIT_DEFAULT = 200
+
+
+def fusion_model_path() -> str:
+    """Path of the Fusion_Artifact from `FUSION_MODEL_PATH`; empty when unset (rules-only)."""
+    return _env("FUSION_MODEL_PATH")
+
+
+def checks_table() -> str:
+    return _env("CHECKS_TABLE")
+
+
+def allowed_origin() -> str:
+    return _env("ALLOWED_ORIGIN")
+
+
+def alert_topic_arn() -> str:
+    """Optional SNS topic ARN from `ALERT_TOPIC_ARN`; empty when unset."""
+    return _env("ALERT_TOPIC_ARN")
+
+
+def daily_check_limit() -> int:
+    """`DAILY_CHECK_LIMIT` as an integer from 1 to 100,000; 200 when missing or invalid."""
+    raw = _env("DAILY_CHECK_LIMIT")
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return DAILY_CHECK_LIMIT_DEFAULT
+    return value if 1 <= value <= 100_000 else DAILY_CHECK_LIMIT_DEFAULT
+
+
+def demo_mode() -> bool:
+    """True only when `DEMO_MODE` is exactly `true` (case-insensitive); anything else is false."""
+    return _env("DEMO_MODE").lower() == "true"
+
+
+def reader_function() -> str:
+    return _env("READER_FUNCTION")
+
+
+def ledger_function() -> str:
+    return _env("LEDGER_FUNCTION")
+
+
+def consistency_function() -> str:
+    return _env("CONSISTENCY_FUNCTION")
+
+
+def forensics_function() -> str:
+    return _env("FORENSICS_FUNCTION")
+
+
+def fusion_function() -> str:
+    return _env("FUSION_FUNCTION")
+
+
+def followup_function() -> str:
+    return _env("FOLLOWUP_FUNCTION")
+
+
+# Required environment variables of the Orchestrator (requirement 16.5).
+REQUIRED_ORCHESTRATOR_ENV = (
+    "AWS_REGION",
+    "UPLOAD_BUCKET",
+    "CHECKS_TABLE",
+    "LEDGER_TABLE",
+    "ALLOWED_ORIGIN",
+)
+
+# Rules-only scorer (requirement 7.2). PROVISIONAL: these values are placeholders, not locked on
+# the validation split. `RULES_ONLY_LOCK_DATE` stays None until they are locked (<= 1% false
+# alarms for `risk`, <= 5% for `medium`); do not treat them as measured results.
+RULES_VIOLATION_WEIGHT = 0.2
+RULES_LAYOUT_WEIGHT = 5.0
+RULES_ONLY_LOCK_DATE: str | None = None
+# (regime, forensics_available) -> (risk_threshold, medium_threshold)
+RULES_ONLY_THRESHOLDS: dict[tuple[str, bool], tuple[float, float]] = {
+    ("linked", True): (0.5, 0.3),
+    ("linked", False): (0.5, 0.3),
+    ("no_ledger", True): (0.5, 0.3),
+    ("no_ledger", False): (0.5, 0.3),
+}

@@ -7,13 +7,13 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
 ## Tasks
 
 - [ ] 1. Set up foundations
-  - [ ] 1.1 Create package layout, configuration and core types
+  - [x] 1.1 Create package layout, configuration and core types (no `BEDROCK_EXPLAIN_MODEL_ID` getter: Explainer dropped; rules-only values are provisional)
     - Create `src/soibill/fusion/__init__.py`, `tests/fusion/` with a shared `conftest.py` (Hypothesis profile: at least 100 examples, seed from `GLOBAL_SEED`, shrunk counterexample and seed printed on failure) and the composite Hypothesis strategies that build valid `EvidenceSet` fixtures directly in the Evidence_Set shape (every ledger, forensics, reader and layer status; both `ledger_linked` values)
     - Extend `src/soibill/config.py` with `FUSION_MODEL_PATH`, `BEDROCK_EXPLAIN_MODEL_ID`, `ALLOWED_ORIGIN`, `DAILY_CHECK_LIMIT`, `DEMO_MODE`, `ALERT_TOPIC_ARN`, `CHECKS_TABLE`, `LEDGER_TABLE`, `RULES_VIOLATION_WEIGHT`, `RULES_LAYOUT_WEIGHT`, the rules-only Threshold_Table (four entries, with a lock date next to them) and the function names `READER_FUNCTION`, `LEDGER_FUNCTION`, `CONSISTENCY_FUNCTION`, `FORENSICS_FUNCTION`, `FUSION_FUNCTION`, `FOLLOWUP_FUNCTION`; add every missing key to `.env.example` (region `us-east-1`, Nova profile `us.amazon.nova-lite-v1:0` as the example value); no hard-coded bucket, region, table or secret
     - Create `src/soibill/fusion/types.py` with frozen dataclasses and enums: `EvidenceSet`, `LayerStatus`, `ThresholdEntry`, `DecisionOutcome`, `Verdict` with the fixed `verdict_vi` labels and Severity order, `Regime`, `ForensicsState` (`PENDING`, `DONE`, `FAILED`, `SKIPPED`), the `layer_status` values including `PENDING` and `SKIPPED_CONFIRMED_MATCH`, and the flag and error-code constants including `FORENSICS_PENDING` and `VERDICT_KEPT_AFTER_FORENSICS`
     - _Requirements: 4.1, 5.1, 7.2, 11.2, 16.3, 16.9_
 
-  - [ ] 1.2 Implement CheckResult builder and JSON serialization
+  - [x] 1.2 Implement CheckResult builder and JSON serialization
     - In `src/soibill/fusion/result.py`: build the CheckResult with exactly the 24 top-level keys of Requirement 11.1 (including `forensics_state`; the design text says 22; use the list in the requirement), forensics keys null while `forensics_state` is `PENDING`, `fields` always 6 entries in fixed order with the `receiver_name` and `sender_name` null rules, `consistency` always 11 entries, `forensics` object with the 8 keys and `highlight` selection, `pipeline` object, `ledger` object with `matched_count` and `compared_count`, `flags` sorted and unique, lowercase snake_case keys
     - `serialize` and `deserialize` that preserve values, types and the order of `fields` and `consistency`
     - Build the safe-default CheckResult of Requirement 2.9 (`NOT_FOUND`, `FUSION_ERROR`, null `risk` and `risk_level`, `reduced_confidence` true, template explanation and Stop_Point)
