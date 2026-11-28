@@ -25,7 +25,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - _Requirements: 11.1, 11.5, 11.6, 11.7, 11.13_
 
 - [ ] 2. Implement Feature_Builder
-  - [ ] 2.1 Implement the feature vector
+  - [x] 2.1 Implement the feature vector
     - In `src/soibill/fusion/features.py`: `FEATURE_NAMES` (21, fixed order), `FeatureVector`, `build` (pure, total, never raises; NaN for null sources and for features 12 to 16 when Forensics_Available is false while 17 to 20 still come from ImageMeta; out-of-range values clipped, infinite values become NaN, both with `EVIDENCE_OUT_OF_RANGE`; NaN in stays NaN with no flag), `feature_names_match`
     - No free text of the bill is read by any feature
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
@@ -36,22 +36,22 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - **Validates: Requirements 3.1, 3.2, 3.4, 3.5, 30.14**
 
 - [ ] 3. Implement Decision_Table, Rules_Only_Scorer and Hard_Rules
-  - [ ] 3.1 Implement rules-only scoring and the Decision_Table
+  - [x] 3.1 Implement rules-only scoring and the Decision_Table (SKIPPED_NOT_DEPLOYED: no flag, reduced_confidence true)
     - In `src/soibill/fusion/rules.py`: `rules_only_score` (largest of the four terms, inputs clipped first, null, NaN or infinite terms omitted, 0.0 when all omitted, 4 decimals, no I/O), `retake_condition`, `confirmed_match`, `reduced_confidence` (exact condition of Requirement 4.9), `evaluate` (rows in the fixed order of Requirement 4.1, flags `RETAKE_PHOTO`, `NO_LEDGER_REDUCED_CONFIDENCE`, `LEDGER_AMBIGUOUS`, `LEDGER_UNAVAILABLE`, `LEDGER_NOT_CONSULTED`, `LEDGER_MATCH_INCOMPLETE`, `TXN_ID_NOT_COMPARED`, `FORENSICS_PENDING` (layer_status PENDING), `FORENSICS_UNAVAILABLE` (not pending and not skipped), `IMAGE_SIGNALS_DISAGREE`, `CONSISTENCY_VIOLATIONS_PRESENT`), no clock, random source or network
     - Thresholds and weights come only from `config.py` or the Fusion_Artifact, never from literals in this module
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11, 4.12, 4.13, 6.7, 7.1, 7.2, 7.3, 7.5, 7.6_
 
-  - [ ] 3.2 Implement Hard_Rules
+  - [x] 3.2 Implement Hard_Rules
     - In `src/soibill/fusion/hard_rules.py`: `SEVERITY`, `HardRulesOutcome`, `apply` (HR1: RECEIVED only for a Confirmed_Match, else NOT_FOUND; HR2: mismatched `amount_vnd` gives at least TAMPERED_SUSPECTED; risk floored to `risk_threshold` with `risk_raw` kept and `risk_level` high on escalation; `hard_rules_applied` lists only `HR1` or `HR2` that changed the verdict)
     - Only keeps or raises Severity, idempotent, identical code path for `risk_source` `model` and `rules_only`
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.10_
 
-  - [ ]* 3.3 Write property test for hard rule 1
+  - [x]* 3.3 Write property test for hard rule 1
     - **Property 1: Hard rule 1, RECEIVED requires Confirmed_Match**
     - At least 10,000 generated examples
     - **Validates: Requirements 5.2, 30.1, 30.3**
 
-  - [ ]* 3.4 Write property test for hard rule 2
+  - [x]* 3.4 Write property test for hard rule 2
     - **Property 2: Hard rule 2, mismatched amount always escalates**
     - At least 10,000 generated examples
     - **Validates: Requirements 5.3, 30.2, 30.3**
@@ -84,7 +84,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - In `src/soibill/fusion/verifier.py`: `FORBIDDEN_TERMS`, `CONTRADICTING_PHRASES` (single source of truth, including the Vietnamese equivalents of "valid", "genuine" and "verified" for NOT_FOUND and TAMPERED_SUSPECTED), `RejectReason` (a to g), `verify` (checks a to g in order, case-insensitive after Unicode NFC), `allowed_numbers` and the allowed-term list builder
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 10.4_
 
-  - [ ] 5.2 Implement templates and stop points
+  - [x] 5.2 Implement templates and stop points
     - In `src/soibill/fusion/templates.py`: `explanation_template` for each Verdict and each condition `default`, `no_ledger`, `retake`, `ledger_unavailable`, `clean_image`, and `stop_point` with precedence retake, then ledger unavailable, then no ledger, then the Verdict default; Vietnamese text keyed to the English reference texts of Requirement 9
     - No text states or implies that the image is unedited, genuine or verified
     - _Requirements: 9.6, 9.7, 9.8, 9.9_

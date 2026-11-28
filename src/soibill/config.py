@@ -236,9 +236,10 @@ REQUIRED_ORCHESTRATOR_ENV = (
     "ALLOWED_ORIGIN",
 )
 
-# Rules-only scorer (requirement 7.2). PROVISIONAL: these values are placeholders, not locked on
-# the validation split. `RULES_ONLY_LOCK_DATE` stays None until they are locked (<= 1% false
-# alarms for `risk`, <= 5% for `medium`); do not treat them as measured results.
+# Rules-only scorer (requirement 7.2). CHUA HIEU CHINH TREN VAL (not calibrated on val):
+# these values are placeholders, not locked on the validation split, and must not be tuned to
+# fit a demo. `RULES_ONLY_LOCK_DATE` stays None until they are locked (<= 1% false alarms for
+# `risk`, <= 5% for `medium`); do not treat them as measured results.
 RULES_VIOLATION_WEIGHT = 0.2
 RULES_LAYOUT_WEIGHT = 5.0
 RULES_ONLY_LOCK_DATE: str | None = None
