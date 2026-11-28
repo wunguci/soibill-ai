@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import re
 import unicodedata
 from datetime import datetime
@@ -15,6 +16,12 @@ from soibill.bill_reader.models import (
     VerifiedField,
     unreadable_field,
 )
+from soibill.utils.text_fold import fold
+
+# Fixed brand strings that OCR often damages (dropped or swapped diacritics). Only these two
+# keys may pass on a folded similarity instead of an exact substring.
+FUZZY_KEYS: frozenset[str] = frozenset({"app_name", "status_text"})
+FUZZY_RATIO = 0.85
 
 # --- Amount_Normalizer -------------------------------------------------------
 
@@ -156,6 +163,17 @@ def _verify_string_field(value: str, text: str) -> bool:
         return False
 
 
+def _fuzzy_line_match(value: str, text: str) -> bool:
+    """Folded (no diacritics, lower case) difflib ratio of value vs the whole OCR line."""
+    try:
+        a, b = fold(value), fold(text)
+        if not a or not b:
+            return False
+        return difflib.SequenceMatcher(None, a, b).ratio() >= FUZZY_RATIO
+    except Exception:
+        return False
+
+
 def _check_value(key: str, value: str, text: str) -> bool:
     if key == "amount_vnd":
         return _verify_amount(value, text)
@@ -183,7 +201,12 @@ def verify_field(
         if line is None:
             return unreadable_field()
         if not _check_value(key, value, line.text):
-            return unreadable_field()
+            if key in FUZZY_KEYS and _fuzzy_line_match(value, line.text):
+                # Tolerant path: the READ value is the cited OCR line verbatim (never the
+                # model's text), so the value is still a substring of its source line.
+                value = line.text
+            else:
+                return unreadable_field()
         return VerifiedField(
             value=value, line_id=line.line_id, bbox=line.bbox, status=FIELD_STATUS_READ
         )

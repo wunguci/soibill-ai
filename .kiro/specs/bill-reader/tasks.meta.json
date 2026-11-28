@@ -587,6 +587,122 @@
         "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
         "timestamp": 1795854469731
       }
+    ],
+    "14.1 Write a diagnosis report, no behaviour change": [
+      {
+        "executionId": "5fbdd428-b4d8-4fc8-8b8a-4cdec7bc8239",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795859926005
+      },
+      {
+        "executionId": "5fbdd428-b4d8-4fc8-8b8a-4cdec7bc8239",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795859930654
+      },
+      {
+        "executionId": "5fbdd428-b4d8-4fc8-8b8a-4cdec7bc8239",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795860926015
+      }
+    ],
+    "14. Diagnose the first real validation run (val-nova2lite-20261128)": [
+      {
+        "executionId": "5fbdd428-b4d8-4fc8-8b8a-4cdec7bc8239",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795860926157
+      }
+    ],
+    "15.1 Fix the evaluation metrics": [
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861292758
+      },
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861298553
+      },
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861752989
+      }
+    ],
+    "15.2 Prompt: roles by label, receiver first": [
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861292835
+      },
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861299620
+      },
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861753746
+      }
+    ],
+    "15.3 roles.py: tolerant labels, move instead of drop": [
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861292950
+      },
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861299913
+      },
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861754282
+      }
+    ],
+    "15.4 Verifier: tolerant match for app_name and status_text only": [
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861293067
+      },
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861759484
+      },
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795862280407
+      }
+    ],
+    "15.5 Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795861293181
+      },
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795862280733
+      },
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795862355673
+      }
+    ],
+    "15. Fixes from the validation-run diagnosis (docs/reports/val-run-20261128-diagnosis.md)": [
+      {
+        "executionId": "c0e67c58-00a8-4e9d-a19c-0d58496c132a",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795862355845
+      }
     ]
   }
 }

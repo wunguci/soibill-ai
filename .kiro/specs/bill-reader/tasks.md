@@ -276,6 +276,38 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
   - [x] 13.4 Checkpoint - Ensure all tests pass
     - Run `.venv\Scripts\python -m pytest tests -q` and `.venv\Scripts\cfn-lint aws\template.yaml`; ask the user if questions arise.
 
+- [x] 14. Diagnose the first real validation run (val-nova2lite-20261128)
+  - [x] 14.1 Write a diagnosis report, no behaviour change
+    - Input: `data/reader-runs/val-nova2lite-20261128/` (195 saved readings, all `ok`), `labels.csv` (val rows only), `.scratch/report.txt`, `.scratch/calibration.txt`, `data/soibill-vn/ledger-mock/ledger.json`
+    - Explain each suspicious figure with counts and 3 to 5 masked examples each (mask names to first letter plus `***`, account numbers to last 4): (a) Fabricated_Value_Rate 11.66% = exactly 195 READ fields, one per bill: which key, and whether this is a metric bug (e.g. comparing against the wrong text) or real; (b) `status_text` 0.0% and `app_name` 48.7% accuracy: split by brand, show gt versus READ value; (c) `sender_name` 66.2% and `receiver_name` 66.7%: split by outcome (READ wrong value, UNREADABLE after the role check in `roles.py`, swapped), and by whether the gt name has stacked diacritics; (d) ledger false alarms 27 of 112 genuine bills: distribution of ledger status and reason, and which compared field fails; (e) consistency `brand_known` 10.7% and `footer_odd_lines` 21.4% on genuine bills: brand, the detected brand, and the odd line positions and text; (f) why `prompts_sha256` differs between `run.json` (a181bc...) and the local regression reference (faf53a...), e.g. CRLF versus LF checkout
+    - For each finding classify: metric or evaluation bug, reader bug, rule or template bug, or a real limit to report as a negative result; propose the smallest fix
+    - Output `docs/reports/val-run-20261128-diagnosis.md` (masked, no full names or account numbers); do not change source code, thresholds or metrics files; use only val ids
+    - Put any helper script in `.scratch/`
+
+- [x] 15. Fixes from the validation-run diagnosis (docs/reports/val-run-20261128-diagnosis.md)
+  - [x] 15.1 Fix the evaluation metrics
+    - `metrics.is_fabricated`: for string keys, mask the READ value with the same digit-run masking function that `handler_reader._safe_lines` applies to returned OCR lines before the substring check (import it, do not copy it); numeric and normalised keys (`amount_vnd`, `datetime`, `receiver_account_last4`) unchanged. Re-running on `data/reader-runs/val-nova2lite-20261128` must give 0 fabricated fields
+    - `metrics.build_report` and `run_report.py`: add a folded accuracy column next to the exact one for `app_name` and `status_text` (diacritics removed with the consistency `strip_diacritics`, case and whitespace normalised, `difflib` ratio >= 0.90); the exact figure stays the headline and is listed as a negative result when below target
+    - `regression.prompts_sha256`: hash the content with CRLF converted to LF; add `.gitattributes` with `aws/bedrock/prompts.yaml text eol=lf` and `*.sh text eol=lf`
+    - Unit tests for all three
+    - _Requirements: 12.2, 12.3, 12.4_
+  - [x] 15.2 Prompt: roles by label, receiver first
+    - In `aws/bedrock/prompts.yaml`: state that `receiver_name` is the name next to a receiver label (Người nhận, Tên người thụ hưởng, Đến) and `sender_name` the name next to a sender label (Từ, Người chuyển), that the receiver usually appears first on these bills, and that a name must never be used for both; reorder the example so the receiver comes first. Do not add anything that asks the model to judge genuineness. Keep the nine-key output and all existing rules
+    - Update any test that pins the prompt text or hash
+    - _Requirements: 4.2, 4.3_
+  - [x] 15.3 roles.py: tolerant labels, move instead of drop
+    - Label matching tolerant to OCR damage: after the existing folding, also accept a label when its consonant skeleton (vowels removed) matches a known label's skeleton and when the folded line starts with a known label prefix of at least 3 letters (e.g. `nguoi nhn`, `ten nguoi thu`); keep whole-label matching so ordinary words like `Tuan` are not labels
+    - When a READ name sits under the other role's label and the other field is UNREADABLE or holds the same value, move it to the correct field (value, line_id, bbox) instead of setting it UNREADABLE; when both are READ under swapped labels keep the swap; when the same value is in both fields keep only the role its label supports
+    - Never invent values; never raise. Unit tests with masked OCR label variants seen in the diagnosis report
+    - _Requirements: 7.5, 7.12_
+  - [x] 15.4 Verifier: tolerant match for app_name and status_text only
+    - In `verifier.py`: when the exact substring check fails for `app_name` or `status_text`, accept the field if the folded value has `difflib` ratio >= 0.85 with the folded text of the cited OCR line; the READ value then becomes the cited OCR line text verbatim (so Property 1, no fabricated READ values, still holds). All other keys keep exact matching
+    - In `src/soibill/consistency/validators.py` or the brand detector: detect the brand from a damaged `app_name` (e.g. `Ví Mu`, `Ví Mãu`) by folded `difflib` ratio >= 0.85 against each template brand name; unknown stays unknown below that
+    - Unit tests, including that `amount_vnd`, `txn_id`, names and account digits are still exact, and that existing property tests still pass
+    - _Requirements: 7.5, 7.11_
+  - [x] 15.5 Checkpoint - Ensure all tests pass
+    - Run `.venv\Scripts\python -m pytest tests -q` and `.venv\Scripts\cfn-lint aws\template.yaml`; ask the user if questions arise.
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -304,7 +336,11 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     { "id": 12, "tasks": ["11.5"] },
     { "id": 13, "tasks": ["13.1", "13.3"] },
     { "id": 14, "tasks": ["13.2"] },
-    { "id": 15, "tasks": ["13.4"] }
+    { "id": 15, "tasks": ["13.4"] },
+    { "id": 16, "tasks": ["14.1"] },
+    { "id": 17, "tasks": ["15.1", "15.2", "15.3"] },
+    { "id": 18, "tasks": ["15.4"] },
+    { "id": 19, "tasks": ["15.5"] }
   ]
 }
 ```

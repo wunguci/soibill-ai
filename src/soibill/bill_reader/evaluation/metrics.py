@@ -7,13 +7,25 @@ so the reader is correct when it returns UNREADABLE.
 
 from __future__ import annotations
 
+import difflib
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-from soibill.bill_reader.models import FIELD_KEYS, FIELD_STATUS_READ, BillReading
+from soibill.bill_reader.models import (
+    FIELD_KEYS,
+    FIELD_STATUS_READ,
+    STRING_COMPARE_KEYS,
+    BillReading,
+)
 from soibill.bill_reader.verifier import _check_value
+from soibill.utils.text_fold import fold, strip_diacritics  # noqa: F401  (re-export)
+from soibill.utils.text_mask import mask_long_digits
 
 NOT_AVAILABLE = "NOT_AVAILABLE"
+
+# Keys that also get a folded (diacritics-insensitive) accuracy next to the exact one.
+FOLDED_KEYS: tuple[str, ...] = ("app_name", "status_text")
+FOLDED_RATIO = 0.90
 
 Labels = Mapping[str, "str | None"]
 
@@ -55,6 +67,34 @@ def field_accuracy(
     return result
 
 
+def folded_equal(a: str, b: str, ratio: float = FOLDED_RATIO) -> bool:
+    return difflib.SequenceMatcher(None, fold(a), fold(b)).ratio() >= ratio
+
+
+def field_matches_folded(reading: BillReading, key: str, label: Labels) -> bool:
+    """Like `field_matches` but a READ string only has to match the label after folding."""
+    f = reading.fields.get(key)
+    expected = label.get(key)
+    if f is not None and f.status == FIELD_STATUS_READ and f.value is not None and expected is not None:
+        return folded_equal(f.value, expected)
+    return field_matches(reading, key, label)
+
+
+def field_accuracy_folded(
+    readings: Mapping[str, BillReading], labels: Mapping[str, Labels]
+) -> dict[str, float | None]:
+    """Folded accuracy (percent, one decimal) for `FOLDED_KEYS`; None if no bill is labelled."""
+    bills = [b for b in labels if b in readings]
+    result: dict[str, float | None] = {}
+    for key in FOLDED_KEYS:
+        if not bills:
+            result[key] = None
+            continue
+        ok = sum(field_matches_folded(readings[b], key, labels[b]) for b in bills)
+        result[key] = round(100.0 * ok / len(bills), 1)
+    return result
+
+
 def is_fabricated(reading: BillReading, key: str) -> bool:
     """A READ field whose value cannot be re-derived from its source OCR line."""
     f = reading.fields.get(key)
@@ -65,7 +105,11 @@ def is_fabricated(reading: BillReading, key: str) -> bool:
     line = next((ln for ln in reading.ocr_lines if ln.line_id == f.line_id), None)
     if line is None:
         return True
-    return not _check_value(key, f.value, line.text)
+    value = f.value
+    if key in STRING_COMPARE_KEYS:
+        # the Lambda returns OCR lines with 8+ digit runs masked (8.7); mask the value the same way
+        value = mask_long_digits(value)
+    return not _check_value(key, value, line.text)
 
 
 def find_fabrications(readings: Mapping[str, BillReading]) -> list[FabricationViolation]:
@@ -114,6 +158,7 @@ def build_report(
     number; when absent it renders NOT_AVAILABLE (no value is invented)."""
     reader_acc = field_accuracy(reader_readings, labels)
     baseline_acc = field_accuracy(baseline_readings, labels)
+    folded_acc = field_accuracy_folded(reader_readings, labels)
 
     def bench(key: str) -> float | str:
         if isinstance(published_benchmark, Mapping):
@@ -131,6 +176,7 @@ def build_report(
                 "bill_reader": reader_acc[key],
                 "ocr_rules_baseline": baseline_acc[key],
                 "published_benchmark": bench(key),
+                **({"bill_reader_folded": folded_acc[key]} if key in folded_acc else {}),
             }
             for key in FIELD_KEYS
         },
@@ -147,8 +193,8 @@ def build_report(
     }
 
 
-def _pct(v: Any, digits: int = 1) -> str:
-    return f"{v:.{digits}f}%" if isinstance(v, (int, float)) else (str(v) if v else NOT_AVAILABLE)
+def _pct(v: Any, digits: int = 1, na: str = NOT_AVAILABLE) -> str:
+    return f"{v:.{digits}f}%" if isinstance(v, (int, float)) else (str(v) if v else na)
 
 
 def render_markdown(report: Mapping[str, Any]) -> str:
@@ -163,12 +209,13 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         "",
         "## Field_Accuracy",
         "",
-        "| Field_Key | Bill_Reader | OCR_Rules_Baseline | Published benchmark |",
-        "|---|---|---|---|",
+        "| Field_Key | Bill_Reader | Bill_Reader (folded) | OCR_Rules_Baseline | Published benchmark |",
+        "|---|---|---|---|---|",
     ]
     for key, row in report["field_accuracy"].items():
         lines.append(
-            f"| {key} | {_pct(row['bill_reader'])} | {_pct(row['ocr_rules_baseline'])} "
+            f"| {key} | {_pct(row['bill_reader'])} | {_pct(row.get('bill_reader_folded'), na='')} "
+            f"| {_pct(row['ocr_rules_baseline'])} "
             f"| {_pct(row['published_benchmark'])} |"
         )
     fv = report["fabricated_value_rate"]

@@ -188,6 +188,9 @@ def accuracy_report(records: list[dict[str, Any]], labels: dict[str, dict[str, s
         "n_bills": rep["n_bills"],
         "n_reading_failures": sum(1 for r in readings.values() if r.reader_status != "OK"),
         "field_accuracy": {k: v["bill_reader"] for k, v in rep["field_accuracy"].items()},
+        "field_accuracy_folded": {
+            k: v["bill_reader_folded"] for k, v in rep["field_accuracy"].items() if "bill_reader_folded" in v
+        },
         "fabricated_value_rate": {
             "percent": fv["percent"],
             "violations": fv["violations"],
@@ -276,11 +279,14 @@ def render_markdown(run_name: str, section: dict[str, Any]) -> str:
         "",
         f"Bills: {acc['n_bills']}, reading failures: {acc['n_reading_failures']}.",
         "",
-        "| Field_Key | Accuracy |",
-        "|---|---|",
+        "| Field_Key | Accuracy (exact) | Accuracy (folded: no diacritics, ratio >= 0.90) |",
+        "|---|---|---|",
     ]
+    folded = acc.get("field_accuracy_folded", {})
     for k, v in acc["field_accuracy"].items():
-        lines.append(f"| {k} | {'n/a' if v is None else f'{v:.1f}%'} |")
+        fv_ = folded.get(k)
+        fcell = "" if k not in folded else ("n/a" if fv_ is None else f"{fv_:.1f}%")
+        lines.append(f"| {k} | {'n/a' if v is None else f'{v:.1f}%'} | {fcell} |")
     fv = acc["fabricated_value_rate"]
     lines += ["", f"Fabricated_Value_Rate: {fv['percent']:.2f}% ({fv['violations']} of {fv['read_fields']} READ fields, target 0)."]
     return "\n".join(lines) + "\n"

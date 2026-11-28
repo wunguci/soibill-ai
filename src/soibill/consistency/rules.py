@@ -16,6 +16,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from soibill.utils.text_fold import fold
+
 # Thứ tự cố định theo Glossary (yêu cầu 10.1, 12.3).
 RULE_IDS = (
     "brand_known",
@@ -38,6 +40,8 @@ BRAND_NAMES = {
 }
 
 BRAND_UNKNOWN = "UNKNOWN"
+# Ngưỡng khớp mờ tên Brand (đã bỏ dấu, hạ chữ thường). Đo trên val: "Ví Mu" 0,909; Sen so Lúa 0,769.
+BRAND_MIN_RATIO = 0.85
 
 # Bảy luật phụ thuộc Brand (yêu cầu 10.2).
 BRAND_DEPENDENT_RULES = frozenset(
@@ -186,7 +190,19 @@ def detect_brand(app_name_field: Any) -> str:
             return BRAND_UNKNOWN
         padded = f" {normalized} "
         found = [b for b, name in BRAND_NAMES.items() if f" {name} " in padded]
-        return found[0] if len(found) == 1 else BRAND_UNKNOWN
+        if found:
+            return found[0] if len(found) == 1 else BRAND_UNKNOWN
+        # OCR-damaged name ("Ví Mu"): folded difflib ratio against each brand name, value no longer than
+        # the name (OCR drops characters, a longer string is a different word); exactly one
+        # brand must reach the threshold, otherwise UNKNOWN.
+        folded = fold(value)
+        close = [
+            b
+            for b, name in BRAND_NAMES.items()
+            if len(folded) <= len(fold(name))
+            and SequenceMatcher(None, folded, fold(name)).ratio() >= BRAND_MIN_RATIO
+        ]
+        return close[0] if len(close) == 1 else BRAND_UNKNOWN
     except Exception:
         return BRAND_UNKNOWN
 

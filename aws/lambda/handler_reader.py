@@ -12,7 +12,6 @@ nothing about RECEIVED / NOT_FOUND / TAMPERED_SUSPECTED.
 from __future__ import annotations
 
 import os
-import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -47,6 +46,7 @@ from soibill.bill_reader.ocr import OcrError  # noqa: E402
 from soibill.utils.image_utils import MAX_BYTES, ImageError, PreparedImage, validate_and_prepare  # noqa: E402
 from soibill.utils.json_utils import reading_to_dict  # noqa: E402
 from soibill.utils.logger import get_logger  # noqa: E402
+from soibill.utils.text_mask import mask_long_digits  # noqa: E402
 
 log = get_logger("soibill.handler_reader")
 
@@ -63,7 +63,6 @@ _MESSAGES = {
 }
 
 _MISSING_KEY_CODES = frozenset({"NoSuchKey", "404", "NotFound"})
-_LONG_DIGITS = re.compile(r"\d{8,}")
 
 _S3_CLIENT: Any = None
 _COLD = True
@@ -130,14 +129,9 @@ def _ms(start: float, end: float) -> int:
     return max(0, int((end - start) * 1000))
 
 
-def _mask_long_digits(text: str) -> str:
-    """Keep the last 4 digits of any run of 8+ digits so no full account number leaves (8.7)."""
-    return _LONG_DIGITS.sub(lambda m: "*" * (len(m.group()) - 4) + m.group()[-4:], text)
-
-
 def _safe_lines(lines: list[OcrLine]) -> list[OcrLine]:
     return [
-        OcrLine(l.line_id, _mask_long_digits(l.text), l.bbox, l.confidence) for l in lines
+        OcrLine(l.line_id, mask_long_digits(l.text), l.bbox, l.confidence) for l in lines
     ]
 
 

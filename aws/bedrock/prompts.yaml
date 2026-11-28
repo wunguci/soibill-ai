@@ -32,6 +32,7 @@ extraction:
        receiver_account_last4, txn_id, message.
     9. Each key holds an object with "value" (string or null) and "line_id" (integer or null).
     10. Output JSON only. No Markdown, no code block, no comment.
+    11. Names go by label meaning, not by order. "receiver_name" is the name next to a receiver label (Người nhận, Tên người thụ hưởng, Đến). "sender_name" is the name next to a sender label (Từ, Người chuyển). The receiver usually appears first on these bills, but the order differs between apps. Never use one name for both keys. OCR may damage these labels (missing letters or marks), so go by the label's meaning and position.
 
     Example output for a bill from the simulated brands Ví Mẫu and Ngân hàng Sen:
     {
@@ -39,8 +40,8 @@ extraction:
       "status_text": {"value": "Chuyển tiền thành công", "line_id": 1},
       "amount_vnd": {"value": "1250000", "line_id": 2},
       "datetime": {"value": "2025-03-05T14:35:00+07:00", "line_id": 3},
-      "sender_name": {"value": "NGUYEN VAN A", "line_id": 4},
-      "receiver_name": {"value": "TRAN THI B", "line_id": 5},
+      "receiver_name": {"value": "TRAN THI B", "line_id": 4},
+      "sender_name": {"value": "NGUYEN VAN A", "line_id": 5},
       "receiver_account_last4": {"value": "6789", "line_id": 6},
       "txn_id": {"value": "MM2025030500123", "line_id": 7},
       "message": {"value": null, "line_id": null}

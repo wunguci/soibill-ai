@@ -121,7 +121,8 @@ def prompts_sha256(path: Path | str = PROMPTS_PATH) -> str:
     p = Path(path)
     if not p.is_file():
         raise RegressionInputError(f"Không tìm thấy tệp prompt: {p}")
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    # CRLF -> LF so a Windows checkout (core.autocrlf) hashes the same as the deployed LF file
+    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _load_json(path: Path, what: str) -> Any:

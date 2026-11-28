@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 
+from soibill.utils.text_fold import strip_diacritics  # noqa: F401  (re-export)
+
 # Mã hóa ngày trong txn_id (khóa `txn_id_date_encoding` của YAML).
 DATE_ENCODING_YYMMDD = "yymmdd"
 DATE_ENCODING_YY_DOY = "yy_doy"
@@ -107,13 +109,6 @@ def txn_id_matches(normalized_txn_id: str, template: BrandTemplate) -> bool:
 
 
 # ---------------------------------------------------------------- amount
-
-def strip_diacritics(text: str) -> str:
-    """NFD, bỏ dấu kết hợp, đ/Đ thành d/D. Dùng để chịu lỗi mất dấu của OCR."""
-    nfd = unicodedata.normalize("NFD", text)
-    kept = "".join(c for c in nfd if not unicodedata.combining(c))
-    return kept.replace("\u0111", "d").replace("\u0110", "D")
-
 
 def _suffix_alternatives(suffix: str) -> str:
     """Hậu tố mẫu, cộng bản viết `d` thay `đ` (và `D` thay `Đ`) do OCR mất nét."""
