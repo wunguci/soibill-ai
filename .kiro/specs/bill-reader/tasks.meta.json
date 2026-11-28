@@ -512,6 +512,81 @@
         "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
         "timestamp": 1795840780062
       }
+    ],
+    "13.1 Batch reader runner (`src/soibill/bill_reader/evaluation/batch_run.py`, `scripts/run-reader-batch.sh`)": [
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795852887296
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795852904564
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795853371726
+      }
+    ],
+    "13.2 Reports from a saved run": [
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795852887397
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795853378298
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795853668408
+      }
+    ],
+    "13.3 Remove stale Nova Lite defaults in scripts": [
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795852887485
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795852905010
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795853371992
+      }
+    ],
+    "13.4 Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795852887645
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795854416629
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795854469528
+      }
+    ],
+    "13. Real reader runs on the validation split": [
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795854469731
+      }
     ]
   }
 }

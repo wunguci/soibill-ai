@@ -14,7 +14,7 @@ set -u
 REGION="${REGION:-us-east-1}"
 STACK="${STACK:-soibill-probe}"
 ROLE_NAME="${ROLE_NAME:-hackathon-bedrock-lambda}"
-MODELS="${MODELS:-us.amazon.nova-lite-v1:0,us.amazon.nova-micro-v1:0}"
+MODELS="${MODELS:-us.amazon.nova-2-lite-v1:0,us.amazon.nova-micro-v1:0}"
 export AWS_DEFAULT_REGION="$REGION" AWS_PAGER=""
 TPL="$(mktemp --suffix=.yaml)"
 

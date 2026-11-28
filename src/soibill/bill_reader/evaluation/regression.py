@@ -1,4 +1,4 @@
-﻿"""Regression_Set_20 check (requirements 12.4 and 12.5).
+"""Regression_Set_20 check (requirements 12.4 and 12.5).
 
 Run after ``aws/bedrock/prompts.yaml`` changes::
 
@@ -171,7 +171,7 @@ def run_reader(
     result: dict[str, dict[str, bool]] = {}
     for b in bills:
         image = root / b["image"]
-        if not image.is_file():
+        if not image.is_file() and not getattr(reader, "offline", False):
             raise RegressionInputError(f"Không tìm thấy ảnh của bill {b['id']}: {image}")
         try:
             reading = reader(image)
@@ -285,8 +285,14 @@ def main(argv: list[str] | None = None, reader: Reader | None = None) -> int:
     ap.add_argument("--prompts", default=str(PROMPTS_PATH))
     ap.add_argument("--root", default=str(REPO_ROOT), help="base directory of image paths")
     ap.add_argument("--json", action="store_true", help="print the report as JSON")
+    ap.add_argument("--from-run", default=None,
+                    help="saved run directory (data/reader-runs/<run>): use its <id>.json readings, no AWS call")
     args = ap.parse_args(argv)
     rd = reader or default_reader
+    if args.from_run:
+        from soibill.bill_reader.evaluation.run_report import saved_run_reader
+
+        rd = saved_run_reader(args.from_run)
     try:
         if args.record:
             rec = record_reference(rd, args.set, args.reference, args.prompts, Path(args.root))

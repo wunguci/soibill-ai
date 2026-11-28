@@ -248,6 +248,20 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
 - [x] 11. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
+- [x] 12. Re-lock the ledger and layout parameters with real reader output
+  - [x] 12.1 Calibrate from a saved reader run
+    - In `src/soibill/ledger/evaluation/calibration.py`: add `calibrate(..., readings_dir=None)` and `lock_on_validation(..., readings_dir=...)`; when a run directory `data/reader-runs/<run_name>/` is given, each validation bill uses its saved BillReading (deserialised with the existing JSON utilities) instead of the one `_reading_from_gt` builds from `labels.csv`; request time, Seller_Id, ledger and candidate grids stay as they are now
+    - A bill whose saved response is an error, or that has no saved file, is kept and counted, never silently dropped: report `missing` and `reader_error` counts; a reader error (`{"error_code", "message"}`) goes through the Matcher as a terminal UNREADABLE reading, the same way production would
+    - Refuse a run directory that contains any id outside `data/splits/val.txt`, or whose `run.json` (run name, date, model id, prompts SHA-256, `GLOBAL_SEED`) is missing
+    - The lock records its source (`ground_truth` or `reader_run:<run_name>` with model id and prompts SHA-256) and, next to the new Time_Tolerance, Fuzzy_Window and `LAYOUT_DISTANCE_LIMIT`, the previous ground-truth lock and the change; it is written only under the existing `ledger_reconcile` key of `data/metrics/evaluation-results.json`
+    - Thresholds are locked on the validation split only, never on the test split; the false-alarm target stays at most 1.0% of Group_Genuine bills; if no candidate value meets it with real readings, keep the default value and record a negative result in the existing `negative_results_from_figures` style instead of loosening the target
+    - CLI: add the argparse entry point if absent so that `python -m soibill.ledger.evaluation.calibration --readings-dir data/reader-runs/<run_name>` runs the lock and prints the old and new values
+    - Write unit tests on a tiny fake run directory: saved readings are used, error and missing bills are counted, a non-val id is refused, the source is recorded, a negative result is recorded when the target cannot be met
+    - _Requirements: 5.9, 11.4, 15.4, 15.7, 15.8, 15.14_
+
+  - [x] 12.2 Checkpoint - Ensure all tests pass
+    - Run `.venv\Scripts\python -m pytest tests -q`; ask the user if questions arise.
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -278,7 +292,9 @@ Implement layers 2 and 3 of SoiBill in Python 3.12: Ledger_Reconciler under `src
     { "id": 14, "tasks": ["10.1", "10.3", "10.4", "10.6"] },
     { "id": 15, "tasks": ["10.2", "10.5"] },
     { "id": 16, "tasks": ["10.7", "10.8"] },
-    { "id": 17, "tasks": ["11"] }
+    { "id": 17, "tasks": ["11"] },
+    { "id": 18, "tasks": ["12.1"] },
+    { "id": 19, "tasks": ["12.2"] }
   ]
 }
 ```

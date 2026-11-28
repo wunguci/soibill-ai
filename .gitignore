@@ -64,3 +64,7 @@ Thumbs.db
 # Handoff data manifest (comes inside soibill-handoff-data.zip)
 HANDOFF_DATA.sha256
 *.zip
+
+# Real reader runs (hold OCR text and names); summaries go to data/metrics
+data/reader-runs/
+VAL_IMAGES.sha256

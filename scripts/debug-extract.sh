@@ -5,7 +5,7 @@
 # the temporary credentials of the CloudShell session, inside a subshell.
 #   cd ~/soibill-ai && bash scripts/debug-extract.sh [model-id]
 set -u
-MODEL="${1:-us.amazon.nova-lite-v1:0}"
+MODEL="${1:-us.amazon.nova-2-lite-v1:0}"
 cat > /tmp/soibill_debug_extract.py <<'EOF'
 import glob, json, sys, time
 sys.path.insert(0, "/var/task")

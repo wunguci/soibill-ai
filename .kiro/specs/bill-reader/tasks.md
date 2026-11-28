@@ -246,6 +246,36 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - Verify by starting the server in the background, fetching `/preview/` and `/public/demo/demo.json` with HTTP 200, then stopping the server
 
 
+- [x] 13. Real reader runs on the validation split
+  - [x] 13.1 Batch reader runner (`src/soibill/bill_reader/evaluation/batch_run.py`, `scripts/run-reader-batch.sh`)
+    - Purpose: collect real Nova 2 Lite reader outputs on the validation split from the deployed stack (`soibill`, us-east-1, Lambda `soibill-reader`, upload bucket from the stack output), to record the Regression_Set_20 reference, measure latency and give the ledger-reconcile task saved readings for re-locking its thresholds
+    - `pack` (local): collect the images of the val ids (`protocol.read_validation_ids()`, image path from the `image` column of `labels.csv`) into `../soibill-val-images.zip` with a SHA-256 manifest (reuse `scripts/handoff_data.py` helpers or the same format); refuse any id whose split is not `val`. Val has 195 bills (112 genuine). Images are gitignored, so the zip is uploaded to CloudShell by hand
+    - `run` (CloudShell, inside the image): for each val id apply `protocol.apply_random_postprocess` with `GLOBAL_SEED` and split `val`, upload to `uploads/eval-<run_name>/<id>.<ext>` in the upload bucket, invoke the reader Lambda (default `soibill-reader`) with boto3 and `LogType=Tail`, record client wall time and whether the log tail contains `Init Duration` (cold start), save the response to `data/reader-runs/<run_name>/<id>.json`, then delete the S3 object
+    - Resumable: skip ids that already have a saved JSON (credentials can expire mid-run); `--limit N`; `--ids` subset
+    - `run.json` with run name, date (YYYY-MM-DD), model id and memory read from the Lambda configuration, `prompts.yaml` SHA-256, `GLOBAL_SEED`, counts of OK, error and cold
+    - Cost guard: estimate about 0.0015 USD per bill (Nova 2 Lite 0.30/2.50 USD per 1M tokens plus Lambda), print it and refuse when above `--max-usd` (default 1.0)
+    - Refuse any id outside val with a clear message. `reader_eval_200` and the 30 Injection_Set_30 originals come from the test split (see `data/soibill-vn/generated/subsets.json`) and are out of scope: the test split runs once only, through `TestRunGuard`
+    - Logs and console output never print OCR text, names or account numbers
+    - Shell wrapper modelled on `scripts/debug-extract.sh`: subshell with `aws configure export-credentials`, `docker run` of the built image `readerfunction:soibill` (CloudShell system Python is too old), repo mounted at `/w` so `data/reader-runs/` is written back
+    - Unit tests with fake S3 and Lambda clients: val-only guard, resume skip, cost guard refusal, post-processing applied, S3 object deleted, cold flag parsed from the log tail
+    - _Requirements: 11.1, 11.3, 12.4, 12.6, 12.7, 12.8, 12.9, 10.2, 10.3_
+
+  - [x] 13.2 Reports from a saved run
+    - `regression.py`: option `--from-run <dir>` that uses the saved readings as the reader, so `--record` and the regression check run without calling AWS
+    - Latency report from the saved run: p50/p95 of client wall time and of `timings_ms.total`, warm and cold reported separately, first call excluded as warm-up (reuse `performance.py` helpers)
+    - Val field accuracy and fabricated-value rate (reuse `metrics.build_report`), clearly labelled as validation figures, not the reported test result
+    - Write only under the key `bill_reader.val_runs.<run_name>` of `data/metrics/evaluation-results.json`
+    - Unit tests on a tiny fake run directory
+    - _Requirements: 11.1, 11.4, 12.2, 12.3, 12.4, 12.5, 12.7_
+
+  - [x] 13.3 Remove stale Nova Lite defaults in scripts
+    - `scripts/debug-extract.sh` default model becomes `us.amazon.nova-2-lite-v1:0`
+    - `scripts/aws-role-probe.sh` lists Nova 2 Lite in its model checks (keep Nova Micro)
+    - _Requirements: 4.1_
+
+  - [x] 13.4 Checkpoint - Ensure all tests pass
+    - Run `.venv\Scripts\python -m pytest tests -q` and `.venv\Scripts\cfn-lint aws\template.yaml`; ask the user if questions arise.
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -271,7 +301,10 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     { "id": 9, "tasks": ["10"] },
     { "id": 10, "tasks": ["11.1", "11.3", "11.4", "12.1"] },
     { "id": 11, "tasks": ["11.2"] },
-    { "id": 12, "tasks": ["11.5"] }
+    { "id": 12, "tasks": ["11.5"] },
+    { "id": 13, "tasks": ["13.1", "13.3"] },
+    { "id": 14, "tasks": ["13.2"] },
+    { "id": 15, "tasks": ["13.4"] }
   ]
 }
 ```

@@ -447,6 +447,47 @@
         "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
         "timestamp": 1795772059840
       }
+    ],
+    "12.1 Calibrate from a saved reader run": [
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795853798990
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795853822427
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795854415863
+      }
+    ],
+    "12.2 Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795853799127
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795854470168
+      },
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795854476117
+      }
+    ],
+    "12. Re-lock the ledger and layout parameters with real reader output": [
+      {
+        "executionId": "5e540f0d-7c19-4395-b847-54e99e456fb6",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795854476601
+      }
     ]
   }
 }
