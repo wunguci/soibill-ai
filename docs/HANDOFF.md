@@ -98,7 +98,7 @@ Code dùng chung nên tái sử dụng:
 
 ## 7. Việc đang dở và rủi ro
 
-- Reader, ledger và consistency đã chạy trên AWS (stack `soibill`, us-east-1). Lần smoke cuối với Nova Lite: demo 1 ra `not_found` vì Nova lấy tên shop làm người gửi; consistency báo nhầm `amount_format` và `footer_odd_lines` do OCR đọc `đ` thành `d` và mất dấu.
+- Reader, ledger và consistency đã chạy trên AWS (stack `soibill`, us-east-1). Lần smoke đầu với Nova Lite (bản 1): demo 1 ra `not_found` vì Nova lấy tên shop làm người gửi; consistency báo nhầm `amount_format` và `footer_odd_lines` do OCR đọc `đ` thành `d` và mất dấu.
 - Trưởng nhóm đang làm 4 bản sửa cho lỗi trên: đổi reader sang Nova 2 Lite (9/9 trường đúng trên 3 demo), biến `BEDROCK_TIMEOUT_S` (template đặt 6 giây), kiểm tra vai người gửi/người nhận theo dòng nhãn, và cho `amount_format`, `footer_odd_lines` chấp nhận chữ mất dấu. Pull bản mới trước khi sửa `aws/template.yaml`. Sau khi xong, `scripts/smoke-test-layers.sh` phải ra: demo 1 `match`, demo 2 `not_found`, demo 3 `mismatch`.
 - `datetime_plausible` báo lỗi trên cả 3 demo vì ngày trên bill (29/11) sau ngày chạy. Đây là đúng thiết kế.
 - Prompt đọc bill chưa chạy với Nova thật. Cần đo trên Regression_Set_20 (`python -m soibill.bill_reader.evaluation.regression --record`).

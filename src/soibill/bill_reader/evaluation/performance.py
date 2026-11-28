@@ -12,11 +12,12 @@ from __future__ import annotations
 import math
 from typing import Any, Iterable, Mapping
 
-# Amazon Nova Lite on-demand Bedrock price in us-east-1, USD per 1M tokens: 0.06 input, 0.24 output
-# (https://aws.amazon.com/nova/pricing/, checked 2026-11-27). Nova Micro is 0.035 / 0.14. Pass other
-# prices to build_report when the reader model is switched (for example to Nova 2 Lite).
-PRICE_INPUT_PER_MTOK = 0.06
-PRICE_OUTPUT_PER_MTOK = 0.24
+# Amazon Nova 2 Lite on-demand Bedrock price, USD per 1M tokens: 0.30 input, 2.50 output.
+# Source: https://aws.amazon.com/nova/pricing/ (page is script-rendered; figures confirmed on 2026-11-27 from
+# the AWS blog https://aws.amazon.com/blogs/machine-learning/object-detection-with-amazon-nova-2-lite/,
+# which lists 0.0003 / 0.0025 USD per 1K tokens). Nova Micro is 0.035 / 0.14.
+PRICE_INPUT_PER_MTOK = 0.30
+PRICE_OUTPUT_PER_MTOK = 2.50
 
 P95_TARGET_MS = 2500
 MIN_WARM_RUNS = 20

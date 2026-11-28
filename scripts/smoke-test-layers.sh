@@ -4,7 +4,7 @@
 #   cd ~/soibill-ai && bash scripts/smoke-test-layers.sh
 # Uploads the three demo images to uploads/smoke-*.png, sends each through reader -> ledger and consistency,
 # and prints a summary. Expected ledger status: scenario1 match, scenario2 not_found, scenario3 mismatch (amount_vnd).
-# Cost: 3 short Nova Lite calls and a few Lambda/S3/DynamoDB requests (well below 0.01 USD).
+# Cost: 3 short Nova 2 Lite calls and a few Lambda/S3/DynamoDB requests (well below 0.01 USD).
 
 set -u
 STACK="${STACK:-soibill}"

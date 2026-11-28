@@ -210,4 +210,10 @@ def verify_all(
             )
         except Exception:
             result[key] = unreadable_field()
+    try:
+        from soibill.bill_reader.roles import check_roles
+
+        result = check_roles(result, lines)
+    except Exception:
+        pass
     return result

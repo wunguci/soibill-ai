@@ -211,3 +211,12 @@ def test_layout_distance_scale_invariant(k):
     scaled = bill(fields=boxes, image_size=ImageSize(W * k, H * k))
     got = evaluate(scaled, request_time=NOW, layout_limit=0.2)["layout_distance"]
     assert abs(got - base) < 1e-6  # Bbox giữ float để không làm tròn
+
+
+def test_footer_odd_lines_tolerates_missing_diacritics_and_keeps_foreign_lines():
+    lines = [
+        OcrLine(4, "Giao dich da duoc Vi Mau xu ly", Bbox(30, 1600, 900, 1650), 0.9),
+        OcrLine(7, "Chuyen 99999 ngay", Bbox(30, 1700, 900, 1750), 0.9),
+    ]
+    r = by_rule(evaluate(bill(ocr_lines=lines), request_time=NOW, layout_limit=0.2))["footer_odd_lines"]
+    assert r["passed"] is False and r["detail"] == "7"

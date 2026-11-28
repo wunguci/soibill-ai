@@ -23,9 +23,9 @@ Parameters:
     AllowedPattern: '^arn:aws:iam::[0-9]{12}:role/.+$'
   BedrockReaderModelId:
     Type: String
-    Default: us.amazon.nova-lite-v1:0
+    Default: us.amazon.nova-2-lite-v1:0
     AllowedPattern: '^us\.amazon\.nova-.+$'
-    Description: Inference profile Nova của Mỹ cho đọc bill (hoặc us.amazon.nova-2-lite-v1:0). Đặt vào BEDROCK_READER_MODEL_ID.
+    Description: Inference profile Nova của Mỹ cho đọc bill (mặc định Nova 2 Lite). Đặt vào BEDROCK_READER_MODEL_ID.
   GlobalSeed:
     Type: String
     Default: "42"
@@ -37,6 +37,13 @@ Parameters:
     Description: >-
       Giới hạn thời gian OCR mỗi ảnh (giây, 1 đến 12). Spec là 3 giây; đặt 8 trong lúc đo thời gian OCR thật
       trên Lambda 2 vCPU. Đặt vào OCR_TIMEOUT_S.
+  BedrockTimeoutS:
+    Type: String
+    Default: "6"
+    AllowedPattern: '^([1-9]|1[0-2])$'
+    Description: >-
+      Giới hạn thời gian mỗi lần gọi Bedrock của hàm đọc bill (giây nguyên, 1 đến 12). Spec là 3 giây; đặt 6 vì
+      Nova gọi trên AWS mất 2,3 đến 3 giây. Đặt vào BEDROCK_TIMEOUT_S.
   ReaderMemorySize:
     Type: Number
     Default: 3008
@@ -136,6 +143,7 @@ Resources:
           # AWS_REGION do Lambda tự cấp (= us-east-1), không đặt ở đây.
           BEDROCK_READER_MODEL_ID: !Ref BedrockReaderModelId
           OCR_TIMEOUT_S: !Ref OcrTimeoutS
+          BEDROCK_TIMEOUT_S: !Ref BedrockTimeoutS
           UPLOAD_BUCKET: !Ref UploadBucket
           GLOBAL_SEED: !Ref GlobalSeed
     Metadata:

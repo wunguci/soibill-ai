@@ -4,7 +4,7 @@ Tài khoản sandbox của cuộc thi không cấp access key và không cho t�
 
 Các ràng buộc đã kiểm tra bằng `scripts/aws-role-probe.sh` (2026-11-27):
 - Mọi Lambda dùng role `hackathon-bedrock-lambda` do BTC tạo. Role này chỉ có Bedrock (Nova) và CloudWatch Logs. Quyền S3, DynamoDB và gọi Lambda được cấp bằng resource policy trong `aws/template.yaml`, nên template không có `AWS::IAM::*` nào.
-- Chỉ dùng được Amazon Nova: `us.amazon.nova-lite-v1:0` để đọc bill, `us.amazon.nova-micro-v1:0` để viết giải thích.
+- Chỉ dùng được Amazon Nova: `us.amazon.nova-2-lite-v1:0` để đọc bill, `us.amazon.nova-micro-v1:0` để viết giải thích.
 - Lambda tối đa 3.008 MB (2 vCPU).
 - CloudShell có SAM CLI và Docker, còn khoảng 9,6 GB đĩa. Image PaddlePaddle (khoảng 3 GB) không build được trong chừng đó đĩa, nên OCR chạy PP-OCRv5 qua RapidOCR trên ONNX Runtime.
 - Không có Billing hay Budgets. Tài khoản tự khóa khi chi tới 20 USD, và mọi tài nguyên bị xóa ngày 15/12/2026.
@@ -49,7 +49,7 @@ Khi `--guided` hỏi tham số:
 | Tham số | Giá trị |
 |---|---|
 | `ExecutionRoleArn` | `arn:aws:iam::376642292276:role/hackathon-bedrock-lambda` |
-| `BedrockReaderModelId` | giữ `us.amazon.nova-lite-v1:0` |
+| `BedrockReaderModelId` | giữ `us.amazon.nova-2-lite-v1:0` |
 | Các tham số còn lại | giữ mặc định (đã khóa trên tập val) |
 | Confirm changes before deploy | `y` |
 | Allow SAM CLI IAM role creation | `n` (template không tạo role) |

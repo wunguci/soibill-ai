@@ -396,6 +396,122 @@
         "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
         "timestamp": 1795764749689
       }
+    ],
+    "11.1 Switch the default reader model to Nova 2 Lite": [
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840064401
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840079904
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840382686
+      }
+    ],
+    "11.2 Make the Bedrock timeout configurable": [
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840064628
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840391361
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840543674
+      }
+    ],
+    "11.3 Check sender and receiver roles against the label line": [
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840064723
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840080961
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840383669
+      }
+    ],
+    "11.4 Tolerate OCR diacritic loss in two consistency rules": [
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840064870
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840081897
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840384821
+      }
+    ],
+    "11.5 Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840064961
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840548933
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840779760
+      }
+    ],
+    "12.1 Write a standalone static preview page": [
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840065036
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840082237
+      },
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840385127
+      }
+    ],
+    "12. Local UI preview with mock data": [
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840385359
+      }
+    ],
+    "11. Post-deploy fixes from the AWS smoke test (2026-11-27)": [
+      {
+        "executionId": "9e829716-30f4-4953-bb91-289322aaabe1",
+        "chatSessionId": "sess_87102c8c-a2e7-4d04-b749-df4d006cb665",
+        "timestamp": 1795840780062
+      }
     ]
   }
 }

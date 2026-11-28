@@ -117,6 +117,20 @@ REQUIRED_LEDGER_ENV = (
 )
 
 
+# --- Bedrock timeout (bill-reader 11.2) -----------------------------------------------------
+BEDROCK_TIMEOUT_DEFAULT_S = 3
+
+
+def bedrock_timeout_s() -> int:
+    """Bedrock connect/read timeout in whole seconds from `BEDROCK_TIMEOUT_S` (1 to 12); 3 when unset or invalid."""
+    raw = _env("BEDROCK_TIMEOUT_S")
+    try:
+        value = int(raw)
+    except (TypeError, ValueError):
+        return BEDROCK_TIMEOUT_DEFAULT_S
+    return value if 1 <= value <= 12 else BEDROCK_TIMEOUT_DEFAULT_S
+
+
 # --- OCR (bill-reader 3.8) ------------------------------------------------------------------
 OCR_TIMEOUT_DEFAULT_S = 3.0
 

@@ -2,7 +2,7 @@
 
 - Python 3.12, mã ứng dụng trong `src/soibill/`, mỗi lớp một package.
 - Suy luận trên AWS Lambda (container image cho OCR và ONNX Runtime), API Gateway HTTP API.
-- Bedrock: chỉ Amazon Nova (tài khoản sandbox không dùng được Claude). Nova Lite đọc bill (`us.amazon.nova-lite-v1:0`, thử thêm Nova 2 Lite trên Regression_Set_20), Nova Micro viết giải thích (`us.amazon.nova-micro-v1:0`), Nova Canvas sinh ảnh F2 (chạy một lần).
+- Bedrock: chỉ Amazon Nova (tài khoản sandbox không dùng được Claude). Nova 2 Lite đọc bill (`us.amazon.nova-2-lite-v1:0`; Nova Lite bản 1 bị loại vì tự sửa dấu tiếng Việt), Nova Micro viết giải thích (`us.amazon.nova-micro-v1:0`), Nova Canvas sinh ảnh F2 (chạy một lần).
 - Lưu trữ: DynamoDB (ledger, checks; TTL 7 ngày), S3 (ảnh tải lên, tự xóa sau 7 ngày).
 - Hạ tầng bằng AWS SAM, dựng lại được trong một lệnh, deploy từ AWS CloudShell ở us-east-1 (tài khoản không cấp access key).
 - IAM: mọi Lambda dùng role `hackathon-bedrock-lambda` do BTC tạo (tham số `ExecutionRoleArn`). Không tạo role, user hay access key. Quyền S3, DynamoDB và gọi Lambda cấp bằng resource policy trong `aws/template.yaml`.

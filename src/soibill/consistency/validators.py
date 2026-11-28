@@ -108,6 +108,23 @@ def txn_id_matches(normalized_txn_id: str, template: BrandTemplate) -> bool:
 
 # ---------------------------------------------------------------- amount
 
+def strip_diacritics(text: str) -> str:
+    """NFD, bỏ dấu kết hợp, đ/Đ thành d/D. Dùng để chịu lỗi mất dấu của OCR."""
+    nfd = unicodedata.normalize("NFD", text)
+    kept = "".join(c for c in nfd if not unicodedata.combining(c))
+    return kept.replace("\u0111", "d").replace("\u0110", "D")
+
+
+def _suffix_alternatives(suffix: str) -> str:
+    """Hậu tố mẫu, cộng bản viết `d` thay `đ` (và `D` thay `Đ`) do OCR mất nét."""
+    nfc = unicodedata.normalize("NFC", suffix)
+    variants = [nfc]
+    alt = nfc.replace("\u0111", "d").replace("\u0110", "D")
+    if alt != nfc:
+        variants.append(alt)
+    return "(?:" + "|".join(re.escape(v) for v in variants) + ")"
+
+
 def amount_matches_display_style(amount_value: str, ocr_text: str, template: BrandTemplate) -> bool:
     """Giá trị khớp `^[1-9][0-9]{0,11}$` và dòng OCR chứa số tiền dạng
     <nhóm ngăn cách><hậu tố>, không còn nhóm chữ số nào khác."""
@@ -124,7 +141,7 @@ def amount_matches_display_style(amount_value: str, ocr_text: str, template: Bra
         text = unicodedata.normalize("NFC", ocr_text)
         expected = (
             r"(?<![\d.,])" + re.escape(unicodedata.normalize("NFC", grouped))
-            + r"\s*" + re.escape(unicodedata.normalize("NFC", suffix)) + r"(?!\d)"
+            + r"\s*" + _suffix_alternatives(suffix) + r"(?!\d)"
         )
         matches = list(re.finditer(expected, text))
         if len(matches) != 1:

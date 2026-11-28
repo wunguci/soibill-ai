@@ -29,7 +29,6 @@ log = get_logger(__name__)
 
 TEMPERATURE = 0
 MAX_OUTPUT_TOKENS = 600
-TIMEOUT_SECONDS = 3
 PROMPT_KEY = "extraction"
 PROMPTS_PATH_ENV = "SOIBILL_PROMPTS_PATH"
 _PLACEHOLDER = "{ocr_lines}"
@@ -125,12 +124,13 @@ def _get_client() -> Any:
         import boto3  # lazy: module imports without boto3
         from botocore.config import Config
 
+        timeout = config.bedrock_timeout_s()
         _CLIENT = boto3.client(
             "bedrock-runtime",
             region_name=config.aws_region() or _REGION_FALLBACK,
             config=Config(
-                connect_timeout=TIMEOUT_SECONDS,
-                read_timeout=TIMEOUT_SECONDS,
+                connect_timeout=timeout,
+                read_timeout=timeout,
                 retries={"max_attempts": 1, "mode": "standard"},
             ),
         )
@@ -169,7 +169,7 @@ def _call_bedrock(
     model_id: str | None = None,
     system: str | None = None,
 ) -> str:
-    """One Converse call (temperature 0, 600 tokens, 3 s). Logs tokens (0/0 with cause on failure).
+    """One Converse call (temperature 0, 600 tokens, BEDROCK_TIMEOUT_S). Logs tokens (0/0 with cause on failure).
 
     Raises ``_BedrockFailure`` on any error; returns the raw response text otherwise.
     """

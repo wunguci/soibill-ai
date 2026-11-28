@@ -351,13 +351,12 @@ def _compute_layout_distance(bill_fields: dict, template, image_size: Any) -> fl
 
 def _find_odd_lines(ocr_lines: list, template, image_size: Any) -> list[int]:
     """`line_id` của các Odd_Line, tăng dần."""
-    from soibill.consistency.validators import is_in_any_zone, normalized_center
-    import unicodedata
+    from soibill.consistency.validators import is_in_any_zone, normalized_center, strip_diacritics
 
     wh = _image_wh(image_size)
     if wh is None:
         return []
-    patterns = [re.compile(p) for p in template.footer_line_patterns]
+    patterns = [re.compile(strip_diacritics(p)) for p in template.footer_line_patterns]
     odd: list[int] = []
     for line in ocr_lines:
         if isinstance(line, tuple):
@@ -369,8 +368,8 @@ def _find_odd_lines(ocr_lines: list, template, image_size: Any) -> list[int]:
             continue
         is_odd = not is_in_any_zone(center, template.zones)
         if not is_odd and center[1] >= template.footer_top:
-            nfc = unicodedata.normalize("NFC", text)
-            is_odd = not any(p.search(nfc) for p in patterns)
+            plain = strip_diacritics(text)
+            is_odd = not any(p.search(plain) for p in patterns)
         if is_odd:
             odd.append(line_id)
     return sorted(odd)

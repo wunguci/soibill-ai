@@ -96,3 +96,10 @@ def test_zone_and_font():
     assert font_ratio_within_tolerance(1.25, 1.0, 0.25)
     assert not font_ratio_within_tolerance(1.5, 1.0, 0.25)
     assert not font_ratio_within_tolerance(float("nan"), 1.0, 0.1)
+
+
+def test_amount_suffix_tolerates_ocr_losing_stroke_of_d():
+    assert amount_matches_display_style("1250000", "1.250.000 d", VM)
+    assert amount_matches_display_style("1250000", "1.250.000 đ", VM)
+    assert not amount_matches_display_style("1250000", "1.250.000 VND", VM)
+    assert not amount_matches_display_style("1250000", "1.250.000 e", VM)

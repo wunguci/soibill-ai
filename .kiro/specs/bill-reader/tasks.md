@@ -196,6 +196,56 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
 - [x] 10. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
+- [x] 11. Post-deploy fixes from the AWS smoke test (2026-11-27)
+  - [x] 11.1 Switch the default reader model to Nova 2 Lite
+    - Default of `BedrockReaderModelId` in `aws/template.yaml` and `BEDROCK_READER_MODEL_ID` in `.env.example` become `us.amazon.nova-2-lite-v1:0`; keep the AllowedPattern `^us\.amazon\.nova-.+$`
+    - Update the model name where it is stated as the reader default: `.kiro/steering/tech.md`, the revision note at the top of `.kiro/specs/bill-reader/design.md`, `docs/DEPLOY.md`, `docs/HANDOFF.md`, `scripts/smoke-test-layers.sh` comments
+    - Check the official Nova 2 Lite on-demand price on aws.amazon.com/nova/pricing (us-east-1); update the per-token prices in `src/soibill/bill_reader/evaluation/performance.py` with a comment giving the source URL and check date; if the price cannot be confirmed, keep the old value and say so in the final report
+    - Smoke-test measurement to cite in the revision note: Nova 2 Lite read 9/9 fields on all 3 demos, about 1,130 input tokens, 2.3 to 3 s per call
+    - _Requirements: 4.1, 11.3_
+
+  - [x] 11.2 Make the Bedrock timeout configurable
+    - In `src/soibill/config.py`: `bedrock_timeout_s()` reads `BEDROCK_TIMEOUT_S`, integer seconds, valid range 1 to 12, default 3; out-of-range or non-integer falls back to 3 (same style as the existing getters, e.g. the OCR timeout)
+    - In `src/soibill/bill_reader/extractor.py`: replace the constant `TIMEOUT_SECONDS = 3` with `config.bedrock_timeout_s()` in the botocore `Config` built by `_get_client()` (connect and read timeouts)
+    - In `aws/template.yaml`: parameter `BedrockTimeoutS` (String, default "6") passed to the reader as env `BEDROCK_TIMEOUT_S`; add the key with a comment to `.env.example`
+    - Unit tests: default, valid value, out-of-range and garbage fall back to 3, extractor client uses the configured value
+    - Run `.venv\Scripts\cfn-lint aws\template.yaml` (0 errors)
+    - _Requirements: 4.9, 5.5_
+
+  - [x] 11.3 Check sender and receiver roles against the label line
+    - Problem seen on AWS: on the Ví Mẫu demo the model put the shop name (receiver) into `sender_name`. Layout of the OCR lines: a label line `Người nhận` (OCR may read it as `Nguròi nhân`) followed by the shop name, and a label line `Từ` (OCR may read `Tù`) followed by the sender name
+    - Add a pure helper (new module `src/soibill/bill_reader/roles.py` or inside `verifier.py`) called at the end of `verify_all(fields, lines)`, after normal verification, only for READ `sender_name` and `receiver_name`
+    - For each READ name, find the label line just before its value line (previous `line_id`, or the label at the start of the same line). Compare after removing diacritics and lowercasing: receiver labels `nguoi nhan`, `ten nguoi thu huong`, `nguoi thu huong`, `den`; sender labels `nguoi chuyen`, `tu`, `ten nguoi chuyen`. Match OCR variants by stripping diacritics (e.g. `nguroi nhan` must count as `nguoi nhan`: also treat the misread `ro` as `o` only inside these label comparisons)
+    - If both names sit under the opposite role's label, swap the two fields (value, line_id, bbox). If only one name sits under the wrong role's label, set that field UNREADABLE with `value` null. If no label is found, leave the field unchanged
+    - Never invent values: a swapped field keeps its verified value and source bbox. Never raise
+    - Unit tests with the demo layouts above (swap case, one-wrong case, no-label case, correct case unchanged) using only Ví Mẫu, Ngân hàng Sen, Ngân hàng Lúa; existing property tests must still pass
+    - _Requirements: 7.5, 7.12_
+
+  - [x] 11.4 Tolerate OCR diacritic loss in two consistency rules
+    - Problem seen on AWS: OCR reads `1.250.000 đ` as `1.250.000 d`, so `amount_format` is flagged; footer lines lose diacritics, so `footer_odd_lines` flags normal lines
+    - `src/soibill/consistency/validators.py` `amount_matches_display_style`: accept the template currency suffix written with `d` in place of `đ` (and `D` for `Đ`); nothing else is relaxed
+    - `src/soibill/consistency/rules.py` `_find_odd_lines`: compare footer lines against `template.footer_line_patterns` after removing diacritics from both the line and the pattern source (NFD, drop combining marks, map `đ`/`Đ` to `d`/`D`); keep the original lines in the reported result
+    - Do not touch the verifier: Bill_Reader stays exact-match
+    - Unit tests: `1.250.000 d` passes on Ví Mẫu; a wrong suffix still fails; an unaccented normal footer line is not odd; a truly foreign footer line is still odd
+    - _Requirements: 7.5_
+
+  - [x] 11.5 Checkpoint - Ensure all tests pass
+    - Run `.venv\Scripts\python -m pytest tests -q` and `.venv\Scripts\cfn-lint aws\template.yaml`; ask the user if questions arise.
+
+- [x] 12. Local UI preview with mock data
+  - [x] 12.1 Write a standalone static preview page
+    - Purpose: let the team see the look of the verdict screen before fusion-and-ui is built. Mock data only, no API call
+    - Create only `frontend/preview/index.html`, `frontend/preview/preview.js`, `frontend/preview/preview.css` and `frontend/preview/README.md`. Do NOT edit `frontend/src/**`, `frontend/index.html`, `package.json` or `vite.config.ts`: those belong to fusion-and-ui task 14 and a teammate is building them
+    - Plain HTML, CSS and JavaScript, no build step, no npm packages, no external CDN. Served with `python -m http.server 5500 -d frontend` and opened at `http://localhost:5500/preview/`
+    - Page: title SoiBill, a list of the 3 demo scenarios from `../public/demo/demo.json` with their images from `../public/demo/`; clicking one shows the bill image and a verdict card
+    - Verdict card uses a mock result per scenario derived from `demo.json` (`expected_verdict`, `txn_id`, `amount_on_image`, `amount_in_ledger`), with fixed Vietnamese wording: RECEIVED "Đã nhận tiền" (green), NOT_FOUND "Chưa thấy tiền, đừng giao hàng" (amber), TAMPERED_SUSPECTED "Ảnh có dấu hiệu sửa" (red). Show one short reason line (e.g. "Số tiền trên ảnh 500.000 đ, trong sổ 50.000 đ"). Never use the words "Bill giả", "lừa đảo", "gian lận"
+    - A visible banner "Bản xem trước, dữ liệu giả lập" so nobody mistakes it for the real app
+    - Mobile-first layout, readable at 375 px width; Vietnamese `lang="vi"`; amounts formatted with dots and " đ"
+    - README: how to run, and that it is replaced by the fusion-and-ui web app
+    - Keep it small (about 200 lines total of JS and CSS)
+    - Verify by starting the server in the background, fetching `/preview/` and `/public/demo/demo.json` with HTTP 200, then stopping the server
+
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
@@ -218,7 +268,10 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     { "id": 6, "tasks": ["8.1", "8.2"] },
     { "id": 7, "tasks": ["8.3", "8.4", "9.1", "9.2", "9.4", "9.6"] },
     { "id": 8, "tasks": ["8.5", "9.3", "9.5", "9.7"] },
-    { "id": 9, "tasks": ["10"] }
+    { "id": 9, "tasks": ["10"] },
+    { "id": 10, "tasks": ["11.1", "11.3", "11.4", "12.1"] },
+    { "id": 11, "tasks": ["11.2"] },
+    { "id": 12, "tasks": ["11.5"] }
   ]
 }
 ```
