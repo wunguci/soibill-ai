@@ -99,12 +99,13 @@ def _factory(delay_s: float, builds: list[int], fail: bool = False):
     return make
 
 
-def test_init_returns_before_warmup_and_request_waits_for_it(lam):
+def test_init_returns_before_warmup_and_request_waits_for_it(lam, monkeypatch):
     builds: list[int] = []
     ocr.set_model_factory(_factory(0.8, builds))
+    monkeypatch.setattr(hr, "_INIT_BUDGET_S", time.perf_counter() - hr._T_IMPORT + 0.1)
     t = time.perf_counter()
     assert hr._warm_ocr() is True
-    assert time.perf_counter() - t < 0.4  # init does not wait for the engine
+    assert time.perf_counter() - t < 0.5  # init stops waiting at its budget, not at the engine
     assert not hr._WARM_DONE.is_set()
     assert hr._warm_ocr() is False  # a second call starts no second thread
 
@@ -128,9 +129,10 @@ def test_warm_request_has_zero_wait(lam):
     assert len(builds) == 1
 
 
-def test_wait_is_bounded_by_remaining_lambda_time(lam):
+def test_wait_is_bounded_by_remaining_lambda_time(lam, monkeypatch):
     builds: list[int] = []
     ocr.set_model_factory(_factory(2.0, builds))
+    monkeypatch.setattr(hr, "_INIT_BUDGET_S", time.perf_counter() - hr._T_IMPORT + 0.05)
     hr._warm_ocr()
     t = time.perf_counter()
     out = hr.handler({"image_key": "uploads/x"}, _Ctx(6300))  # 0.3 s of waiting allowed
@@ -157,3 +159,25 @@ def test_no_thread_outside_lambda_or_when_disabled(lam, monkeypatch):
     assert hr._warm_ocr() is False
     assert hr._WARM_THREAD is None
     assert threading.active_count() >= 1
+
+
+def test_init_waits_for_a_fast_warmup_within_its_budget(lam, monkeypatch):
+    builds: list[int] = []
+    ocr.set_model_factory(_factory(0.2, builds))
+    monkeypatch.setattr(hr, "_INIT_BUDGET_S", time.perf_counter() - hr._T_IMPORT + 3.0)
+    assert hr._warm_ocr() is True
+    assert hr._WARM_DONE.is_set()  # init returned only after the warm-up finished
+    out = hr.handler({"image_key": "uploads/x"}, _Ctx(15000))
+    assert out["timings_ms"]["ocr_wait"] == 0
+
+
+def test_wait_happens_before_the_s3_read(lam, monkeypatch):
+    builds: list[int] = []
+    ocr.set_model_factory(_factory(0.6, builds))
+    monkeypatch.setattr(hr, "_INIT_BUDGET_S", time.perf_counter() - hr._T_IMPORT + 0.05)
+    hr._warm_ocr()
+    seen: list[bool] = []
+    real = hr._read_object
+    monkeypatch.setattr(hr, "_read_object", lambda key: (seen.append(hr._WARM_DONE.is_set()), real(key))[1])
+    hr.handler({"image_key": "uploads/x"}, _Ctx(15000))
+    assert seen == [True]  # S3 was read only after the warm-up thread had finished

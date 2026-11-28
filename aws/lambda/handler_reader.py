@@ -99,9 +99,12 @@ def _get_s3_client() -> Any:
 # --- Cold start ----------------------------------------------------------------------------
 
 
-# Lambda gives the init phase 10 s and kills it after that. The OCR runtime import, the engine
-# build and the first inference took 9.75-10 s together on AWS, so none of them runs in init:
-# one daemon thread does all three after init returns and the first request waits for it.
+# Lambda gives the init phase 10 s and kills it after that; init also gets boosted CPU, unlike the
+# time between requests. The OCR runtime import, the engine build and the first inference took
+# 9.75-10 s together on AWS, so one daemon thread does all three and init waits for it only until
+# ``_INIT_BUDGET_S`` after the process started. If it is not done by then, init returns anyway and
+# the first request waits for the thread BEFORE it reads S3 (the thread would starve the S3 read).
+_INIT_BUDGET_S = 8.0
 _WARM_DONE = threading.Event()
 _WARM_LOCK = threading.Lock()
 _WARM_THREAD: threading.Thread | None = None
@@ -161,6 +164,7 @@ def _warm_ocr() -> bool:
                 target=_warm_worker, args=(_T_IMPORT,), name="ocr-warm", daemon=True
             )
             _WARM_THREAD.start()
+            _WARM_DONE.wait(max(0.0, _INIT_BUDGET_S - (time.perf_counter() - _T_IMPORT)))
         except Exception as exc:  # noqa: BLE001
             _WARM_THREAD = None
             _WARM_DONE.set()
@@ -306,6 +310,7 @@ def handler(event: Any, context: Any = None) -> dict[str, Any]:
             return _error("CONFIG_ERROR")
 
         stage = "store"
+        ready, timings["ocr_wait"] = _wait_for_warm(context, t0)
         key = _valid_key(event)
         if key is None:
             log.info("image_rejected", extra={"error_code": "IMAGE_UNREADABLE", "cause": "bad_key"})
@@ -328,7 +333,6 @@ def handler(event: Any, context: Any = None) -> dict[str, Any]:
         size = ImageSize(prepared.width, prepared.height)
 
         stage = "ocr"
-        ready, timings["ocr_wait"] = _wait_for_warm(context, t0)
         if not ready:  # the engine is still loading; answer before the Lambda timeout
             log.warning("ocr_warmup_wait_exceeded", extra={"ocr_wait_ms": timings["ocr_wait"]})
             return _done(_terminal_unreadable(READER_STATUS_OCR_FAILED, size, _finish_timings(timings, t0)), t0, cold)

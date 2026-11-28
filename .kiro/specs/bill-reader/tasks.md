@@ -326,6 +326,10 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - _Requirements: 12.6_
   - [x] 16.3 Checkpoint - Ensure all tests pass
     - Run `.venv\Scripts\python -m pytest tests -q` and `.venv\Scripts\cfn-lint aws\template.yaml`; ask the user if questions arise.
+  - [x] 16.4 Init waits for the warm-up up to 8 s; the first request waits before reading S3
+    - Seen on AWS after 16.1: init 911 ms, but the first two smoke requests failed with `STORAGE_ERROR` because the warm-up thread (import 4.5 s, engine 13.8 s, inference 8.2 s outside init) starved the 5 s S3 read
+    - `handler_reader._warm_ocr` waits for the thread until `_INIT_BUDGET_S` (8 s) after process start, so init keeps its boosted CPU and still ends under 10 s; `handler` waits for the thread before `_read_object` (key `ocr_wait`); if it is still not ready after validate the reading is OCR_FAILED
+    - Tests in `tests/bill_reader/test_handler_warmup.py`. Not yet measured on AWS
 
 - [x] 17. Footer rule on genuine bills (2026-11-28)
   - [x] 17.1 `footer_odd_lines`: tolerate OCR damage in the footer zone
