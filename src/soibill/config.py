@@ -61,6 +61,8 @@ def extractor_max_retries() -> int:
 
 LEDGER_FUZZY_WINDOW_S_DEFAULT = 1800
 LEDGER_TXN_TIME_TOLERANCE_S_DEFAULT = 300
+# Locked on the validation split from real Bill_Reader output (run val-nova2lite-20261128b, 2026-11-28).
+LAYOUT_DISTANCE_LIMIT_DEFAULT = 0.1039
 
 
 def _env_int(name: str, default: int, minimum: int = 0) -> int:
@@ -89,7 +91,12 @@ def ledger_txn_time_tolerance_s() -> int:
 
 
 def layout_distance_limit() -> float | None:
-    """Ngưỡng Layout_Distance đã khóa trên tập kiểm định; `None` khi chưa đặt hoặc không hợp lệ."""
+    """Ngưỡng Layout_Distance đã khóa trên tập kiểm định, mặc định 0,1039.
+
+    `None` khi biến được đặt rỗng (luật bố cục không áp dụng) hoặc không hợp lệ.
+    """
+    if "LAYOUT_DISTANCE_LIMIT" not in os.environ:
+        return LAYOUT_DISTANCE_LIMIT_DEFAULT
     raw = _env("LAYOUT_DISTANCE_LIMIT")
     if not raw:
         return None

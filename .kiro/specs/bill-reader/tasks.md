@@ -339,7 +339,7 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
 
 - [x] 18. Record the real validation run (2026-11-28)
   - [x] 18.1 Lock, report and reference from `val-nova2lite-20261128b`
-    - `calibration --readings-dir`: LEDGER_TXN_TIME_TOLERANCE_S 300, LEDGER_FUZZY_WINDOW_S 1800 (unchanged), LAYOUT_DISTANCE_LIMIT 0.105 to 0.1039; false alarm 0 of 112; no negative results. Not applied to `aws/template.yaml` or `config.py` (the layout limit is the only difference)
+    - `calibration --readings-dir`: LEDGER_TXN_TIME_TOLERANCE_S 300, LEDGER_FUZZY_WINDOW_S 1800 (unchanged), LAYOUT_DISTANCE_LIMIT 0.105 to 0.1039; false alarm 0 of 112; no negative results. Applied: `aws/template.yaml` default and `config.LAYOUT_DISTANCE_LIMIT_DEFAULT` set to 0.1039, `.env.example` and `docs/HANDOFF.md` updated
     - `run_report` wrote `bill_reader.val_runs` to `data/metrics/evaluation-results.json`: warm p95 of `timings_ms.total` 4259 ms against the 2500 ms target (`p95_total_warm_pass: false`, a negative result); Fabricated_Value_Rate 0 of 1751; exact `app_name` 48.2% and `status_text` 0.0% (OCR drops diacritics), folded 99.5% and 100.0%
     - `regression --record --from-run`: new reference for Regression_Set_20 (all 20 bills are val), prompt sha256 `2eeab0f86b56` (LF hash)
 

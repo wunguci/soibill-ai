@@ -102,7 +102,7 @@ Code dùng chung nên tái sử dụng:
 - Trưởng nhóm đang làm 4 bản sửa cho lỗi trên: đổi reader sang Nova 2 Lite (9/9 trường đúng trên 3 demo), biến `BEDROCK_TIMEOUT_S` (template đặt 6 giây), kiểm tra vai người gửi/người nhận theo dòng nhãn, và cho `amount_format`, `footer_odd_lines` chấp nhận chữ mất dấu. Pull bản mới trước khi sửa `aws/template.yaml`. Sau khi xong, `scripts/smoke-test-layers.sh` phải ra: demo 1 `match`, demo 2 `not_found`, demo 3 `mismatch`.
 - `datetime_plausible` báo lỗi trên cả 3 demo vì ngày trên bill (29/11) sau ngày chạy. Đây là đúng thiết kế.
 - Prompt đọc bill chưa chạy với Nova thật. Cần đo trên Regression_Set_20 (`python -m soibill.bill_reader.evaluation.regression --record`).
-- Thông số lớp sổ (dung sai 300 giây, cửa sổ 1.800 giây, ngưỡng bố cục 0,105) đang khóa bằng nhãn đúng. Phải khóa lại khi có output thật của reader.
+- Thông số lớp sổ (dung sai 300 giây, cửa sổ 1.800 giây, ngưỡng bố cục 0,1039) đã khóa lại trên output thật của reader (lần chạy val-nova2lite-20261128b, 2026-11-28).
 - Ảnh F2 (250 ảnh trong `f2_pending/`) chưa được sinh bằng Nova Canvas. Kịch bản demo 4 cần F2.
 - Forensics ở 3.008 MB có thể mất 10–25 giây mỗi bill. Nếu vượt mục tiêu thì ghi là kết quả âm, không đổi mô hình.
 

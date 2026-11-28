@@ -62,7 +62,7 @@ Parameters:
     Description: Dung sai khi so sánh datetime, tính bằng giây. Đặt vào LEDGER_TXN_TIME_TOLERANCE_S.
   LayoutDistanceLimit:
     Type: String
-    Default: "0.105"
+    Default: "0.1039"
     AllowedPattern: '^$|^(0(\.[0-9]+)?|1(\.0+)?)$'
     Description: >-
       Ngưỡng Layout_Distance đã khóa trên tập kiểm định (0 đến 1). Để trống thì luật bố cục không áp dụng.
