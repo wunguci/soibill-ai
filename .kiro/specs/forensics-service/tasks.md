@@ -28,7 +28,7 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - **Validates: Requirements 12.6, 12.8, 11.11, 20.5, 20.6**
 
 - [ ] 2. Implement Threshold_Store
-  - [ ] 2.1 Implement the threshold loader
+  - [ ] 2.1 Implement the threshold loader — **Bỏ 28/11: phương án A, không triển khai Lambda forensics**
     - In `src/soibill/forensics/threshold.py`: `DomainThresholds`, `ThresholdError` (`FILE_MISSING`, `FILE_INVALID`, `DOMAIN_MISSING`, `VALUE_OUT_OF_RANGE`), `load(path, domain)` that returns a typed error and never raises or substitutes a default, and `check_not_stale(lock_date, test_run_date, filename)` that returns an error naming the file and both dates when the lock date is later than the test-run date
     - Validate that each of the three Domain entries holds `field_threshold`, `image_threshold`, `pixel_threshold` in the range 0.0 to 1.0 and a `tile_policy` whose `mode` is `full` (any other mode is `VALUE_OUT_OF_RANGE`, reported as `THRESHOLDS_UNAVAILABLE`), together with `locked_on` (YYYY-MM-DD), `global_seed`, `validation_split_file`, `model` and `runtime.precision`
     - No threshold value is written in the scoring code; the shipped `src/soibill/forensics/thresholds.json` was written by notebook 06b and is not edited by any task
@@ -40,13 +40,13 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - **Validates: Requirements 9.7, 10.1**
 
 - [ ] 3. Implement Input_Preparer
-  - [ ] 3.1 Implement image preparation
+  - [ ] 3.1 Implement image preparation — **Bỏ 28/11: phương án A, không triển khai Lambda forensics**
     - In `src/soibill/forensics/inference.py`: `decode_image` (PNG or JPG only, content-based), `downscale_long_side` (long side exactly 2,000 when above 2,000, ratio preserved within 1 pixel), `to_rgb` (alpha composited on white), `build_model_input` (uint8 RGB tiles divided by 255 to float32, layout n×3×512×512 per `inference_contract.json`; no mean/std normalization and no SRM, because both are inside the ONNX graph)
     - Never write the Prepared_Image or any tile to storage
     - _Requirements: 1.3, 1.4, 1.5, 2.1, 2.2, 2.3, 2.7, 15.4_
     - Note: the input/output names, shapes and dtype of the loaded session are checked against the contract in task 4.1
 
-  - [ ] 3.2 Implement tile grid, padding and stitching
+  - [ ] 3.2 Implement tile grid, padding and stitching — **Bỏ 28/11: phương án A, không triển khai Lambda forensics**
     - In `inference.py`: `Tile`, `compute_tile_grid(width, height, model_size, overlap)` (pure geometry matching notebooks 04b to 06d: pad a side to 512 only when it is smaller, origins `range(0, P - 512 + 1, 448)` plus `P - 512` on each axis, de-duplicated and sorted, row-major order; tile 512 and overlap 64 from `runtime.py`), `pad_to_model_size` (zero-pad right and bottom), `stitch` (overlapping pixels combined by mean, output cropped to the Prepared_Image height and width)
     - _Requirements: 2.4, 2.5, 2.6, 20.4_
 
@@ -65,7 +65,7 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - **Validates: Requirements 2.6**
 
 - [ ] 4. Implement Forensics_Model
-  - [ ] 4.1 Implement the ONNX Runtime wrapper
+  - [ ] 4.1 Implement the ONNX Runtime wrapper — **Bỏ 28/11: phương án A, không triển khai Lambda forensics**
     - In `src/soibill/forensics/model.py`: `ModelFailure` enum, process-global `_SESSION` loaded once (`get_session`, CPU provider), `model_version` read from `runtime_plan.json`, session options `intra_op_num_threads` = vCPU count (`len(os.sched_getaffinity(0))`, falling back to `os.cpu_count()`), `inter_op_num_threads` = 1, `ORT_ENABLE_ALL`, fp32 `model.onnx` only; check input `image` float32 n×3×512×512 and output `logits` against `inference_contract.json` at load (mismatch is `LOAD_ERROR`); `run_tiles` (one tile per `run`, total budget 20 s; any single tile failure, out-of-memory or timeout fails the whole call, never returning a partial set), `postprocess` (NaN or Inf anywhere gives `INVALID_OUTPUT` and no sigmoid; otherwise elementwise sigmoid of every tile's logits before merging)
     - Only this module imports an ONNX Runtime session; output is deterministic for the same file, runtime version and memory configuration
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 3.8, 10.1, 10.4_
@@ -80,7 +80,7 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - _Requirements: 3.4, 3.7, 10.1, 10.4_
 
 - [ ] 5. Implement Heatmap_Builder
-  - [ ] 5.1 Implement quantization, PNG encoding and storage
+  - [ ] 5.1 Implement quantization, PNG encoding and storage — **Bỏ 28/11: phương án A, không triển khai Lambda forensics**
     - In `src/soibill/forensics/heatmap.py`: `quantize` (`round(255 * v)`, uint8, same shape as the Prepared_Image), `encode_png` (lossless, single channel, no boxes, text or scores drawn), `generate_key` (`heatmaps/chk_<random>.png`, CSPRNG with at least 128 bits, never derived from `image_key`), `store` (3 s timeout; on failure the caller sets `heatmap_key` = null, adds `HEATMAP_NOT_STORED`, and deletes any partially written object)
     - Log only the object key and the success or failure result
     - _Requirements: 4.1, 4.2, 4.5, 4.6, 5.1, 5.3, 5.5, 5.6_
@@ -96,12 +96,12 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - **Validates: Requirements 5.1**
 
 - [ ] 6. Implement Field_Scorer and Image_Scorer
-  - [ ] 6.1 Implement bbox handling and field scoring
+  - [ ] 6.1 Implement bbox handling and field scoring — **Bỏ 28/11: phương án A, không triển khai Lambda forensics**
     - In `src/soibill/forensics/scoring.py`: `ClippedBbox`, `clip_bbox` (round outward, then clip to the image, pixel range `[x_min, x_max)` by `[y_min, y_max)`, null when the input is null or the clipped box is empty), `usable_bbox` (requires `status` = READ), `forensic_score` (mean of the top `ceil(0.05 * n)` values, at least 1, rounded to 4 decimals after the mean, using only the Pixel_Score_Map and the bbox), `missing_cause` (`FIELD_BBOX_MISSING` or `FIELD_BBOX_OUT_OF_IMAGE`)
     - Pure functions, no I/O, never raise for coordinates in the range -500 to 3,000
     - _Requirements: 6.1, 6.2, 6.3, 6.5, 6.6, 6.7, 7.1, 7.5, 7.7_
 
-  - [ ] 6.2 Implement group, image and threshold scoring
+  - [ ] 6.2 Implement group, image and threshold scoring — **Bỏ 28/11: phương án A, không triển khai Lambda forensics**
     - In `scoring.py`: `group_score` (`receiver` is the larger of the two available receiver fields), `image_score(pmap)` (mean of the top `max(1, floor(0.005 * N))` values of the whole Pixel_Score_Map, rounded to 4 decimals, independent of field boxes; `agg_top0_5` of the notebooks), `image_key_field` (largest Group_Score with tie-break in the order `amount_vnd`, `datetime`, `txn_id`, `receiver`, null when no group has a score; a missing field is never replaced by 0.0), `above_threshold` (null for a null score, otherwise `score >= threshold`, compared on the rounded value), `forensics_status`, `missing_key_fields` (fixed order)
     - Thresholds come only from `DomainThresholds`; no verdict word in any generated value
     - _Requirements: 6.3, 7.2, 7.3, 7.4, 7.6, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 9.5, 9.6, 9.9_
@@ -144,7 +144,7 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - **Validates: Requirements 20.9**
 
 - [ ] 7. Implement Meta_Extractor
-  - [ ] 7.1 Implement ImageMeta extraction
+  - [ ] 7.1 Implement ImageMeta extraction — **Bỏ 28/11: phương án A, không triển khai Lambda forensics**
     - In `src/soibill/forensics/image_meta.py`: `ImageMeta` with exactly seven keys, `extract` (never raises, never calls Forensics_Model), `_detect_format` (from content, not the file name), `_matches_phone_screen` (either orientation), `_estimate_jpeg_recompression` (0 to 5 from quantization tables and double-quantization traces; null for PNG or when it cannot be estimated), `_extract_exif` (Software tag only, at most 64 characters; corrupted EXIF gives `exif_present` = false and `exif_software` = null)
     - Never copy GPS, serial number, owner or any other EXIF tag into ImageMeta or a log line
     - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9, 11.10_
@@ -158,11 +158,11 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - One phone-screen match and one swapped-orientation match, Software tag at exactly 64 and 65 characters, GPS tag present and absent from output and logs, PNG with null recompression count
     - _Requirements: 11.3, 11.6, 11.8_
 
-- [ ] 8. Checkpoint - Ensure all tests pass
+- [ ] 8. Checkpoint - Ensure all tests pass — **Bỏ 28/11: không còn task để kiểm**
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 9. Implement Forensics_Handler
-  - [ ] 9.1 Implement the handler
+  - [ ] 9.1 Implement the handler — **Bỏ 28/11: phương án A, không triển khai Lambda forensics**
     - In `aws/lambda/handler_forensics.py`: `_check_required_env` (log missing names only, return the `CONFIG_ERROR` shape), `_validate_request` (all rules of Requirement 1.2), S3 fetch and decode (`INVALID_INPUT` within 5 s), declared-size check against the Prepared_Image, Meta_Extractor, Threshold_Store load (cause `THRESHOLDS_UNAVAILABLE`), model run, heatmap store, scoring, `timings_ms` assembly
     - Load the ONNX session and Threshold_Store at global scope and run one blank-image warm-up inference at cold start; log `cold_start` = true with the start-up time; log `timings_ms`, tile count and `forensics_status` for every request; log the cause category on `MODEL_UNAVAILABLE`
     - Catch-all guard so no exception escapes; route any logged name or account value through Log_Masker; never log image content, the Pixel_Score_Map, the Heatmap or a bbox together with a field value
@@ -211,7 +211,7 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - **Validates: Requirements 9.9, 12.9, 13.1, 13.3, 20.12**
 
 - [ ] 10. Declare infrastructure
-  - [ ] 10.1 Write the container image and extend the SAM template
+  - [ ] 10.1 Write the container image and extend the SAM template — **Bỏ 28/11: phương án A, không triển khai Lambda forensics**
     - In `aws/lambda/Dockerfile`: Python 3.12 Lambda base, ONNX Runtime (CPU) and the exported fp32 `model.onnx` (downloaded from the notebook 04b output, not committed), referenced by `FORENSICS_MODEL_PATH`, plus `thresholds.json`, `runtime_plan.json` and `inference_contract.json`; no TruFor weights or code, no credentials
     - In `aws/template.yaml`: Forensics function from the container image with `MemorySize: 3008` (the sandbox maximum) and timeout 30 s, `Role: !Ref ExecutionRoleArn` (the shared organizer role; no IAM resource created), log group `/aws/lambda/<function name>` with 7-day retention, environment variables from parameters; S3 access comes from the Upload_Bucket policy (fusion-and-ui Requirement 16.6), and the code uses only `s3:GetObject` and `s3:PutObject` on Upload_Bucket objects; `heatmaps/` lifecycle rule of 7 days; no other paid-service call; one SAM deploy command rebuilds the stack; ONNX session uses 2 intra-op threads at 3,008 MB
     - _Requirements: 3.5, 3.6, 5.2, 14.4, 14.5, 14.7, 14.8, 15.2, 15.5_
@@ -220,32 +220,32 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - Parse `aws/template.yaml` and assert memory, timeout, IAM actions and the `heatmaps/` lifecycle rule; scan `src/soibill/forensics/`, the handler, the Dockerfile and `thresholds.json` for `(AKIA|ASIA)[A-Z0-9]{16}`, secret-like assignments, hard-coded bucket names, TruFor files, and Bedrock or other model-client imports (expect 0 matches); assert all result keys are lowercase snake_case
     - _Requirements: 1.6, 3.6, 9.4, 12.7, 13.2, 14.4, 14.5, 14.8_
 
-- [ ] 11. Checkpoint - Ensure all tests pass
+- [ ] 11. Checkpoint - Ensure all tests pass — **Bỏ 28/11: không còn task để kiểm**
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 12. Implement evaluation harness
-  - [ ] 12.1 Implement protocol and metrics readers
+  - [ ] 12.1 Implement protocol and metrics readers — **Bỏ 28/11: Evaluation_Harness ngoài phạm vi**
     - In `src/soibill/forensics/evaluation/protocol.py`: read-only loaders for `data/metrics/evaluation-results.json` and `data/metrics/trufor-baseline.json` that never write to them or to any notebook; a report line whose file is empty, invalid JSON or lacks a needed key becomes `NOT_AVAILABLE` naming the key or cause, with no default or estimated value, and the remaining lines are still produced; dataset README check for `GLOBAL_SEED` and a YYYY-MM-DD download date (error naming each dataset that lacks one); test-split run-once guard (non-zero exit with a clear message, existing results and the first-run record unchanged); split guard that refuses a result for a split not named by its criterion; same seeded Random_Postprocess for every genuine and edited image
     - Helpers: AUC formatted to 3 decimals with genuine and edited counts, comparison against Reference_Points (TruFor 0.751, DocTamper 0.563, GPT-4o 0.509) stating higher, equal or lower, negative-result recorder; use only the simulated brands
     - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 16.7, 16.8, 16.9, 16.11, 19.10_
 
-  - [ ] 12.2 Implement the H1 report
+  - [ ] 12.2 Implement the H1 report — **Bỏ 28/11: Evaluation_Harness ngoài phạm vi**
     - In `src/soibill/forensics/evaluation/h1.py`: read the field-level, whole-image top-0.5% mean (product), whole-image mean and whole-image max AUC computed on the same model, images and Random_Postprocess; one table for validation and test with Reference_Points; report the difference between the field-level AUC and the best whole-image AUC with image counts; state H1 not supported as a negative result when field-level is not higher than all three; state that 05b did not support H1 on validation
     - _Requirements: 17.1, 17.2, 17.3, 17.4, 17.5_
 
-  - [ ] 12.3 Implement the H2 and milestone report
+  - [ ] 12.3 Implement the H2 and milestone report — **Bỏ 28/11: Evaluation_Harness ngoài phạm vi**
     - In `src/soibill/forensics/evaluation/h2.py`: AIForge_Doc test AUC of the fine-tuned model next to 0.751, 0.563 and 0.509; TruFor_Baseline AUC from `trufor-baseline.json` next to 0.751; H2 not supported when the AUC is at most 0.751; validation-split comparison against TruFor_Baseline for the 27 November milestone (strictly higher, 3 decimals), reported as a negative result when not beaten; pixel F1 at the calibrated `pixel_threshold` and at 0.5 with the higher one stated; Find_It_Again AUC (35 forged, 218 genuine) for both models, stating that its forgeries are made by humans
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7_
 
-  - [ ] 12.4 Implement the H3, K1, K2 and per-forgery-type report
+  - [ ] 12.4 Implement the H3, K1, K2 and per-forgery-type report — **Bỏ 28/11: Evaluation_Harness ngoài phạm vi**
     - In `src/soibill/forensics/evaluation/h3_k.py`: held-out (Ngân hàng Lúa and Nova Canvas F2) versus seen AUC with the drop and group sizes, recorded as K1 when held-out is lower; catch rate and false alarm rate at the Locked_Threshold and at the test-optimal Youden's J threshold (percentages to 1 decimal with counts), K2 recorded when the false alarm rate at the Locked_Threshold exceeds 1%; the test-optimal threshold is shown for comparison only and never written to the Threshold_Store; per-Forgery_Type table (F1 to F4: AUC, catch rate, pixel F1 where a mask exists, count) with `LOW_SAMPLE` under 30 edited images; F4 section with the share where `amount_vnd` has the highest Forensic_Score; share of validation images where the heatmap inside the `amount_vnd` bbox exceeds the mean outside all Scored_Field boxes; statement that AIForge_Doc, DocTamper and Find_It_Again are non-commercial
     - _Requirements: 16.10, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7, 19.8, 19.9_
 
-  - [ ] 12.5 Implement threshold verification script
+  - [ ] 12.5 Implement threshold verification script — **Bỏ 28/11: Evaluation_Harness ngoài phạm vi**
     - In `scripts/verify-forensics-thresholds.py` (not a notebook): read `data/metrics/val_scores_fp32.csv` (read-only), recompute `image_threshold` and `field_threshold` for `soibill_vn_synthetic` (genuine kind only, F1 and F4 as positives) and `document_scan` with the rule of notebook 06 (round to 4 decimals, (k+1)-th highest genuine score + 0.0001, k = floor(1% × genuine count)), and exit non-zero naming the domain and both values when they differ from `src/soibill/forensics/thresholds.json`; check that `real_phone_screenshot` equals `soibill_vn_synthetic` and is marked provisional; never write `thresholds.json`; refuse any test-split input
     - _Requirements: 9.1, 9.2, 9.3, 9.8, 16.1_
 
-  - [ ] 12.6 Implement latency and cost report
+  - [ ] 12.6 Implement latency and cost report — **Bỏ 28/11: Evaluation_Harness ngoài phạm vi**
     - In `src/soibill/forensics/evaluation/performance.py`: p95 of `timings_ms.total` by nearest rank over exactly 20 measured warm invocations (one per validation bill) after at least 1 excluded warm-up, against 15,000 ms, at 3,008 MB (the sandbox maximum), with the result written to `data/metrics/forensics-lambda-latency.json`; cold-start invocations reported as a separate group against the declared timeout; average Lambda cost per bill from billed duration and memory against 0.0030 USD; misses reported as negative results without changing targets
     - _Requirements: 15.1, 15.2, 15.3, 15.7_
 
@@ -268,7 +268,7 @@ Implement layer 4 of SoiBill in Python 3.12: per-field image forensics under `sr
     - Add the ForensicsResult and ImageMeta schema, the `CONFIG_ERROR` shape and the status values to `docs/API.md`, and a test that checks the documented keys match the result builders
     - _Requirements: 8.4, 12.10, 20.14_
 
-- [ ] 13. Final checkpoint - Ensure all tests pass
+- [ ] 13. Final checkpoint - Ensure all tests pass — **Bỏ 28/11: không còn task để kiểm**
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

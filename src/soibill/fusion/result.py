@@ -18,6 +18,7 @@ from soibill.fusion.types import (
     VERDICTS,
     ForensicsState,
     LayerStatus,
+    verdict_label,
 )
 
 TOP_KEYS = (
@@ -210,7 +211,7 @@ def assemble_check_result(
         "created_at": created_at,
         "expires_at": expires_at,
         "verdict": verdict,
-        "verdict_vi": VERDICT_VI.get(verdict, ""),
+        "verdict_vi": verdict_label(verdict, ledger["status"]) if verdict in VERDICTS else "",
         "risk": risk,
         "risk_raw": risk_raw,
         "risk_level": risk_level,
@@ -379,7 +380,10 @@ def _check_keys(obj: Any, keys: tuple[str, ...], name: str) -> None:
 def validate_check_result(result: Any) -> dict:
     """Check the shape of requirement 11; return `result` or raise ValueError."""
     _check_keys(result, TOP_KEYS, "CheckResult")
-    if result["verdict"] not in VERDICTS or result["verdict_vi"] != VERDICT_VI[result["verdict"]]:
+    ledger_status = result["ledger"].get("status") if isinstance(result["ledger"], dict) else None
+    if result["verdict"] not in VERDICTS or result["verdict_vi"] != verdict_label(
+        result["verdict"], ledger_status
+    ):
         raise ValueError("verdict and verdict_vi must be a fixed matching pair")
     risk, level = result["risk"], result["risk_level"]
     if (risk is None) != (level is None):

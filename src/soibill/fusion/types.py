@@ -35,6 +35,18 @@ VERDICT_VI = {
 VERDICT_SEVERITY = {"RECEIVED": 0, "NOT_FOUND": 1, "TAMPERED_SUSPECTED": 2}
 VERDICTS = tuple(VERDICT_SEVERITY)
 
+# No-ledger mode (`ledger.status` = `no_ledger`): there is no ledger to compare with, so a
+# NOT_FOUND is shown as "not reconciled" instead of "money not seen" (docs/DECISIONS.md).
+# The verdict and its Severity are unchanged; only the label differs.
+VERDICT_VI_NO_LEDGER = {"NOT_FOUND": "Chưa đối chiếu được"}
+
+
+def verdict_label(verdict: str, ledger_status: str | None) -> str:
+    """Fixed Vietnamese label for a verdict, given the ledger status of the check."""
+    if ledger_status == "no_ledger" and verdict in VERDICT_VI_NO_LEDGER:
+        return VERDICT_VI_NO_LEDGER[verdict]
+    return VERDICT_VI[verdict]
+
 
 class Regime(str, Enum):
     LINKED = "linked"

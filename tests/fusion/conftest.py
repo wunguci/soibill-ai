@@ -22,5 +22,13 @@ settings.register_profile(
 settings.load_profile("soibill-fusion")
 
 
+def pytest_configure(config):
+    # Registered here so pyproject.toml stays unchanged (docs/DECISIONS.md). The save hook runs
+    # `-m "not slow"`; the full `pytest tests` run before a commit still runs these tests.
+    config.addinivalue_line(
+        "markers", "slow: long property tests (10,000 examples); skipped by the save hook"
+    )
+
+
 def pytest_report_header(config):
     return f"fusion tests: GLOBAL_SEED={GLOBAL_SEED}, hypothesis profile soibill-fusion"

@@ -1,6 +1,7 @@
 """Hard_Rules: example tests (task 3.2) and the two product-rule properties (tasks 3.3, 3.4)."""
 from __future__ import annotations
 
+import pytest
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
@@ -63,6 +64,7 @@ def test_no_floor_without_ledger_mismatch():
 
 # --- Property 1: hard rule 1 ------------------------------------------------------------------
 # Feature: fusion-and-ui, Property 1: Hard rule 1, RECEIVED requires Confirmed_Match
+@pytest.mark.slow
 @settings(max_examples=10_000)
 @given(light_evidence_sets(), _verdicts, _risks, _entries)
 @example(h.evidence(), Verdict.RECEIVED, 0.0, ENTRY)
@@ -85,6 +87,7 @@ def test_property_received_requires_confirmed_match(evidence, candidate, risk, e
 
 # --- Property 2: hard rule 2 ------------------------------------------------------------------
 # Feature: fusion-and-ui, Property 2: Hard rule 2, mismatched amount always escalates
+@pytest.mark.slow
 @settings(max_examples=10_000)
 @given(light_evidence_sets(), _verdicts, _risks, _entries)
 @example(h.evidence(ledger_=h.ledger("mismatch", mismatched=("amount_vnd",), matched_on=())),
