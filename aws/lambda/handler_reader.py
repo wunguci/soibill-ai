@@ -142,12 +142,12 @@ def _warm_worker(t_init: float) -> None:
         except Exception:  # noqa: BLE001
             pass
     finally:
-        stats["total_ms"] = _ms(t_init, time.perf_counter())
         try:
+            stats["total_ms"] = _ms(t_init, time.perf_counter())
             log.info("reader_init", extra=stats)
         except Exception:  # noqa: BLE001
             pass
-        _WARM_DONE.set()
+        _WARM_DONE.set()  # always, or every request would wait for the full budget
 
 
 def _warm_ocr() -> bool:
@@ -194,7 +194,6 @@ def _wait_for_warm(context: Any, t0: float) -> tuple[bool, int]:
 
 
 _STARTUP_MS = int((time.perf_counter() - _T_IMPORT) * 1000)
-_warm_ocr()
 
 
 # --- Helpers -------------------------------------------------------------------------------
@@ -383,3 +382,8 @@ def _done(result: dict[str, Any], t0: float, cold: bool) -> dict[str, Any]:
         },
     )
     return result
+
+
+# Last statement of the module: ``_warm_ocr`` waits for the thread during init, and the thread uses
+# helpers defined above, so every name must exist before it starts.
+_warm_ocr()

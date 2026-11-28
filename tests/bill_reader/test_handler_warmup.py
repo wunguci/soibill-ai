@@ -181,3 +181,25 @@ def test_wait_happens_before_the_s3_read(lam, monkeypatch):
     monkeypatch.setattr(hr, "_read_object", lambda key: (seen.append(hr._WARM_DONE.is_set()), real(key))[1])
     hr.handler({"image_key": "uploads/x"}, _Ctx(15000))
     assert seen == [True]  # S3 was read only after the warm-up thread had finished
+
+
+def test_warm_ocr_is_called_after_every_definition_it_may_use():
+    """The init-time call waits for a thread that uses module helpers, so it must come last (NameError on AWS)."""
+    import ast
+
+    tree = ast.parse(Path(hr.__file__).read_text(encoding="utf-8"))
+    call_lines = [
+        n.lineno
+        for n in tree.body
+        if isinstance(n, ast.Expr) and isinstance(n.value, ast.Call) and getattr(n.value.func, "id", "") == "_warm_ocr"
+    ]
+    assert len(call_lines) == 1
+    last_def = max(n.end_lineno for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef, ast.Assign)))
+    assert call_lines[0] > last_def
+
+
+def test_done_flag_is_set_even_if_logging_helpers_fail(lam, monkeypatch):
+    ocr.set_model_factory(_factory(0.0, []))
+    monkeypatch.setattr(hr, "_ms", lambda *a: (_ for _ in ()).throw(NameError("_ms")))
+    hr._warm_ocr()
+    assert hr._WARM_DONE.wait(5)
