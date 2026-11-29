@@ -9,10 +9,10 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from soibill.fusion.result import SAFE_DEFAULT_EXPLANATION_VI, SAFE_DEFAULT_STOP_POINT_VI
-from soibill.fusion.rules import retake_condition
+from soibill.fusion.rules import bill_has_txn_id, retake_condition
 from soibill.fusion.types import EvidenceSet, Verdict
 
-CONDITIONS = ("default", "no_ledger", "retake", "ledger_unavailable", "clean_image")
+CONDITIONS = ("default", "no_ledger", "retake", "ledger_unavailable", "clean_image", "no_txn")
 
 # English reference text of requirement 9.6 in the comment, Vietnamese text as the value.
 _VERDICT_TEMPLATES = {
@@ -33,6 +33,9 @@ _CONDITION_TEMPLATES = {
     # "The ledger could not be read just now, so the payment could not be confirmed."
     "ledger_unavailable": "Chưa đọc được sổ lúc này nên chưa xác nhận được khoản thanh toán.",
 }
+# RECEIVED without a readable txn_id: the match rests on amount, time and sender with a single
+# ledger candidate (Confirmed_Match, docs/DECISIONS.md), so the text must not mention the code.
+_NO_TXN_RECEIVED = "Sổ ghi nhận khoản thanh toán này, số tiền, thời gian và người gửi khớp."
 # NOT_FOUND with a clean image. "No matching payment is in the ledger yet. A clean image is not
 # enough without a ledger entry." The Vietnamese text says an image alone is not enough, and does
 # not call the image clean or unedited.
@@ -63,11 +66,13 @@ def _verdict(value: Verdict | str) -> Verdict:
 
 
 def explanation_template(verdict: Verdict | str, condition: str = "default") -> str:
-    """Template for a verdict and a condition. `clean_image` applies to NOT_FOUND only; any other
-    verdict falls back to its default text."""
+    """Template for a verdict and a condition. `clean_image` applies to NOT_FOUND only and `no_txn`
+    to RECEIVED only; any other verdict falls back to its default text."""
     if condition not in CONDITIONS:
         raise ValueError("unknown template condition")
     v = _verdict(verdict)
+    if condition == "no_txn":
+        return _NO_TXN_RECEIVED if v is Verdict.RECEIVED else _VERDICT_TEMPLATES[v]
     if condition in _CONDITION_TEMPLATES:
         return _CONDITION_TEMPLATES[condition]
     if condition == "clean_image" and v is Verdict.NOT_FOUND:
@@ -124,6 +129,8 @@ def template_condition(
     (NOT_FOUND, forensics available, image score below its threshold) is chosen last."""
     ledger = evidence.ledger.get("ledger", {}) if isinstance(evidence.ledger, dict) else {}
     status = ledger.get("status") if isinstance(ledger, dict) else None
+    if _verdict(verdict) is Verdict.RECEIVED and not bill_has_txn_id(evidence):
+        return "no_txn"
     if retake_condition(evidence):
         return "retake"
     if status == "unavailable":

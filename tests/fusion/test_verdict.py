@@ -204,3 +204,29 @@ def test_txn_already_checked_warning_goes_in_front_of_the_stop_point():
     assert r["stop_point"] == ("Mã giao dịch này đã được soi lúc 09:05. Nếu đây là đơn khác, đừng giao hàng. "
                                + base["stop_point"])
     validate_check_result(r)
+
+
+# --- explanation of RECEIVED with and without a readable txn_id (review 29/11, bug 1) ---------
+OLD_RECEIVED = "Sổ ghi nhận khoản thanh toán này, số tiền và mã giao dịch khớp."
+NO_TXN_RECEIVED = "Sổ ghi nhận khoản thanh toán này, số tiền, thời gian và người gửi khớp."
+
+
+def test_received_with_readable_txn_id_keeps_the_old_sentence():
+    ev = h.evidence(ledger_=h.ledger("match", matched_on=("txn_id", "amount_vnd")), layer_status=NOT_DEPLOYED)
+    r = _run(ev)
+    assert r["verdict"] == "RECEIVED" and r["explanation_vi"] == OLD_RECEIVED
+
+
+def test_received_without_txn_id_uses_the_new_sentence():
+    ev = h.evidence(
+        reading_=h.reading(unreadable=("txn_id",)),
+        ledger_=h.ledger("match", matched_on=("amount_vnd", "datetime", "sender_name"), candidates=1),
+        layer_status=NOT_DEPLOYED,
+    )
+    r = _run(ev)
+    assert r["verdict"] == "RECEIVED" and r["explanation_vi"] == NO_TXN_RECEIVED
+
+
+def test_new_sentence_does_not_mention_the_transaction_code():
+    assert "mã giao dịch" not in NO_TXN_RECEIVED.lower()
+    assert not contains_forbidden_term(NO_TXN_RECEIVED)
