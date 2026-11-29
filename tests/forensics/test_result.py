@@ -164,3 +164,60 @@ def test_validation_rejects_bad_shapes():
 
 def test_key_field_groups_order():
     assert KEY_FIELD_GROUPS == ("amount_vnd", "datetime", "txn_id", "receiver")
+
+
+# --- review 29/11: results without model scores, Vietnamese banned phrases --------------------
+import copy  # noqa: E402
+
+NO_SCORE_BUILDERS = {
+    "SKIPPED_NOT_DEPLOYED": lambda: build_skipped_result(domain="soibill_vn_synthetic"),
+    "INVALID_INPUT": lambda: build_invalid_result(domain="document_scan"),
+    "MODEL_UNAVAILABLE": lambda: build_unavailable_result("RUNTIME_ERROR", image_threshold=0.9873),
+}
+
+
+@pytest.mark.parametrize("status", sorted(NO_SCORE_BUILDERS))
+def test_no_score_statuses_reject_any_score(status):
+    base = NO_SCORE_BUILDERS[status]()
+    validate_forensics_result(base)  # the builders themselves are valid
+    mutations = [
+        lambda r: r["forensics"].update(image_score=0.99, image_key_field="txn_id"),
+        lambda r: r["forensics"].update(image_above_threshold=True),
+        lambda r: r["forensics"].update(heatmap_key="heatmaps/chk_x.png"),
+        lambda r: r["fields"][0].update(forensic_score=0.5),
+        lambda r: r["fields"][2].update(above_threshold=False),
+    ]
+    for mutate in mutations:
+        bad = copy.deepcopy(base)
+        mutate(bad)
+        with pytest.raises(ValueError):
+            validate_forensics_result(bad)
+
+
+def test_unavailable_keeps_the_image_threshold_rule():
+    r = build_unavailable_result("TIMEOUT", image_threshold=0.9884)
+    assert r["forensics"]["image_threshold"] == 0.9884
+    validate_forensics_result(r)
+
+
+def test_scored_statuses_still_accept_scores():
+    r = _ok_result()
+    for status in ("OK", "PARTIAL", "NO_KEY_FIELDS"):
+        validate_forensics_result({**r, "forensics_status": status})
+
+
+@pytest.mark.parametrize("phrase", ["ảnh giả", "Bill giả", "LỪA ĐẢO", "gian lận", "fake bill", "Scam"])
+def test_vietnamese_and_english_banned_phrases(phrase):
+    bad = {**_ok_result(), "flags": [f"note: {phrase}"]}
+    with pytest.raises(ValueError):
+        validate_forensics_result(bad)
+
+
+def test_simulated_data_label_is_not_banned():
+    ok = {**_ok_result(), "flags": ["Dữ liệu giả lập"]}
+    validate_forensics_result(ok)
+
+
+def test_skipped_missing_key_fields_means_not_checked():
+    # All four groups are listed because the image was not checked, not because the bill lacks them.
+    assert build_skipped_result()["missing_key_fields"] == ["amount_vnd", "datetime", "txn_id", "receiver"]

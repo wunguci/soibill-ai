@@ -7,6 +7,7 @@ writes it to the log (requirement 10.5). Python 3.11 compatible.
 from __future__ import annotations
 
 import json
+import unicodedata
 from typing import Any
 
 from soibill.forensics.types import (
@@ -49,7 +50,11 @@ TIMING_KEYS = ("load", "meta", "inference", "score", "store", "total")
 
 # Words that must not appear in any string of a result (13.1, 13.3).
 VERDICT_WORDS = ("RECEIVED", "NOT_FOUND", "TAMPERED_SUSPECTED")
-BANNED_PHRASES = ("fake bill", "scam", "fraud")
+# English and Vietnamese accusing phrases, compared case-insensitively after Unicode NFC. The bare
+# word "giả" is not listed, because "Dữ liệu giả lập" (simulated data) is a valid label.
+BANNED_PHRASES = ("fake bill", "scam", "fraud", "ảnh giả", "bill giả", "lừa đảo", "gian lận")
+# Statuses computed without the model: no score of any kind may be present (review 29/11).
+NO_SCORE_STATUSES = ("SKIPPED_NOT_DEPLOYED", "INVALID_INPUT", "MODEL_UNAVAILABLE")
 
 
 def _non_negative_int(value: Any, name: str) -> int:
@@ -283,6 +288,13 @@ def validate_forensics_result(result: Any) -> dict:
         raise ValueError("image_key_field must be a key field group or null")
     if (key_field is None) != (forensics["image_score"] is None):
         raise ValueError("image_key_field is null exactly when image_score is null")
+    if result["forensics_status"] in NO_SCORE_STATUSES:
+        for item in fields:
+            if item["forensic_score"] is not None or item["above_threshold"] is not None:
+                raise ValueError("a result without model scores must have null field scores")
+        for key in ("image_score", "image_key_field", "image_above_threshold", "heatmap_key"):
+            if forensics[key] is not None:
+                raise ValueError(f"forensics.{key} must be null for {result['forensics_status']}")
     for key in ("missing_key_fields", "flags"):
         if not isinstance(result[key], list) or any(not isinstance(v, str) for v in result[key]):
             raise ValueError(f"{key} must be a list of strings")
@@ -302,8 +314,8 @@ def validate_forensics_result(result: Any) -> dict:
     ):
         if any(word in text for word in VERDICT_WORDS):
             raise ValueError("a result string contains a verdict word")
-        lowered = text.lower()
-        if any(phrase in lowered for phrase in BANNED_PHRASES):
+        lowered = unicodedata.normalize("NFC", text).lower()
+        if any(unicodedata.normalize("NFC", phrase) in lowered for phrase in BANNED_PHRASES):
             raise ValueError("a result string contains a banned phrase")
     return result
 
