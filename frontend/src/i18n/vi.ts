@@ -49,6 +49,7 @@ export const vi = {
     riskLabel: "Mức rủi ro",
     image: "Kiểm tra ảnh",
     reduced: "Kết luận này dựa trên ít bằng chứng hơn bình thường.",
+    reducedNoImageCheck: "Chưa kiểm tra ảnh, nên kết luận chỉ dựa trên sổ và nội dung bill.",
     details: "Xem chi tiết",
     fieldsTitle: "So với sổ",
     layersTitle: "Các bước đã chạy",

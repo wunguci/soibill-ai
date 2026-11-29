@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import type { CheckResult } from "../types/check";
 import { vi } from "../i18n/vi";
 import { amountInWords, formatVnd, parseAmount } from "../lib/amount";
-import { deriveStatus, forensicsText, riskText } from "../lib/status";
+import { deriveStatus, forensicsText, reducedConfidenceNote, riskText } from "../lib/status";
 import { EvidenceTable } from "./EvidenceTable";
 
 const MARKS = { matched: "✓", ledger_mismatch: "≠", not_in_ledger: "…", not_reconciled: "?", unreadable: "↻" };
@@ -14,6 +14,7 @@ export function ResultCard({ result, imageUrl }: { result: CheckResult; imageUrl
   useEffect(() => heading.current?.focus(), [result.check_id]);
 
   const status = deriveStatus(result);
+  const reduced = reducedConfidenceNote(result);
   const amountField = result.fields.find((f) => f.name === "amount_vnd");
   const billAmount = parseAmount(amountField?.value);
   const ledgerAmount = parseAmount(amountField?.ledger_value);
@@ -77,7 +78,7 @@ export function ResultCard({ result, imageUrl }: { result: CheckResult; imageUrl
           <span className="label">{vi.result.image}</span>
           <span>{forensicsText(result)}</span>
         </div>
-        {result.reduced_confidence ? <p className="small" style={{ gridColumn: "1 / -1" }}>{vi.result.reduced}</p> : null}
+        {reduced ? <p className="small" style={{ gridColumn: "1 / -1" }}>{reduced}</p> : null}
       </section>
 
       {imageUrl ? <img className="thumb" src={imageUrl} alt="Ảnh bill đã soi" /> : null}

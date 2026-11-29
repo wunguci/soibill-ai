@@ -52,6 +52,18 @@ export function forensicsText(r: CheckResult): string {
   return vi.forensics.notChecked;
 }
 
+/** The reduced-confidence line under the result (review 29/11). `reduced_confidence` stays as the
+ * API returns it; only the wording shown depends on the case:
+ * - RECEIVED: hidden. The server returns RECEIVED only under a Confirmed_Match (hard rule 1).
+ * - forensics not deployed: says the image was not checked, so the verdict rests on the ledger
+ *   and the bill content.
+ * - otherwise: the general line. */
+export function reducedConfidenceNote(r: CheckResult): string | null {
+  if (!r.reduced_confidence || r.verdict === "RECEIVED") return null;
+  if (r.forensics.status === "SKIPPED_NOT_DEPLOYED") return vi.result.reducedNoImageCheck;
+  return vi.result.reduced;
+}
+
 export function layerText(status: string): string {
   return (vi.layer as Record<string, string>)[status] ?? vi.layer.ERROR;
 }
