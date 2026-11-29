@@ -407,6 +407,54 @@ STATUS_BY_ERROR = {
 }
 
 
+# --- demo bills (docs/DECISIONS.md, 28/11) ----------------------------------------------------
+# SHA-256 of the three demo images in frontend/public/demo/ (a test recomputes them from the files).
+# The server decides from the uploaded bytes; no client flag is trusted.
+DEMO_IMAGE_SHA256 = frozenset({
+    "70642f6bc1d93d5fa4cdd7a2d0753c5e37e69a623575fb7f6864f2dc58002731",  # scenario1_received.png
+    "f145cd2e389044838372e460cd5982cc5070d0fb3bac8f89bf49e4801749dd4e",  # scenario2_template_not_in_ledger.png
+    "acada8a74b6b681c7990472af7d50133b2dde3d07f423cc4221932afa1c83b6e",  # scenario3_amount_raised.png
+})
+
+
+def image_sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def is_demo_image(sha: str) -> bool:
+    return sha in DEMO_IMAGE_SHA256
+
+
+def demo_cache_key(sha: str, seller_hash: str | None, domain: str) -> str | None:
+    """Cache item of one demo image for one seller and domain; None for any other image, so a
+    non-demo upload can never read or write the cache."""
+    if not is_demo_image(sha):
+        return None
+    return f"demo#{sha}#{seller_hash or '-'}#{domain}"
+
+
+_CACHE_LAYER_OK = ("OK", "SKIPPED_NO_SELLER")
+
+
+def cacheable(result: dict) -> bool:
+    """Only a clean run is cached: layers 1 to 3 answered, no safe default, stored normally."""
+    layers = result["pipeline"]["fusion"]["layer_status"]
+    if any(layers[name] not in _CACHE_LAYER_OK for name in ("reader", "ledger", "consistency")):
+        return False
+    return not {"FUSION_ERROR", "NOT_STORED"} & set(result["flags"])
+
+
+def cached_copy(result: dict) -> dict:
+    """The stored demo result as served again: `cached` = true, no presigned URL."""
+    import json
+
+    out = json.loads(json.dumps(result))
+    out["cached"] = True
+    out["forensics"]["image_url"] = None
+    out["forensics"]["heatmap_url"] = None
+    return out
+
+
 # --- Checks_Table item (requirement 12.1, 12.7) -----------------------------------------------
 def check_item(result: dict, *, image_key: str, owner_hash: str, seller_hash: str | None,
                created_s: int) -> dict:

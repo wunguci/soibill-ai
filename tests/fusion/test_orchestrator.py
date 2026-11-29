@@ -440,3 +440,82 @@ def test_logs_hold_no_token_or_seller(capfd, caplog):
     captured = capfd.readouterr()
     text = captured.out + captured.err + caplog.text
     assert TOKEN not in text and SELLER not in text
+
+
+# --- demo bills: no TXN marker, cache by image hash (server side) ----------------------------
+from pathlib import Path as _Path  # noqa: E402
+
+DEMO_DIR = _Path(__file__).resolve().parents[2] / "frontend" / "public" / "demo"
+DEMO1 = (DEMO_DIR / "scenario1_received.png").read_bytes()
+
+
+def _counter_values(w):
+    return {k: v["n"]["N"] for k, v in w.db.items.items() if "n" in v}
+
+
+def test_demo_bill_is_cached_after_the_first_clean_run(monkeypatch):
+    monkeypatch.setenv("PUBLIC_SESSION_DAILY", "1")
+    w = World()
+    w.upload(DEMO1)
+    first = _body(_check(w))
+    assert first["cached"] is False and len(w.lam.calls) == 3
+    assert any(k.startswith("demo#") for k in w.db.items)
+    counters = _counter_values(w)
+    w.upload(DEMO1)
+    calls = len(w.lam.calls)
+    resp = _check(w)  # the session quota (1) is already used, the cache still answers
+    second = _body(resp)
+    assert resp["statusCode"] == 200 and second["cached"] is True
+    assert len(w.lam.calls) == calls  # no reader call, so no Bedrock call
+    assert _counter_values(w) == counters  # no quota, pool, lifetime or Check_Id unit used
+    assert second["verdict"] == first["verdict"] and second["check_id"] == first["check_id"]
+    assert second["forensics"]["image_url"] is None and KEY not in w.s3.objects
+    validate_check_result(second)
+
+
+def test_non_demo_image_never_uses_the_cache():
+    w = World()
+    for _ in range(2):
+        w.upload()  # a generated PNG, not one of the three demo images
+        r = _body(_check(w))
+        assert r["cached"] is False
+    assert len(w.lam.calls) == 6
+    assert not any(k.startswith("demo#") for k in w.db.items)
+
+
+def test_demo_cache_is_per_seller_and_domain():
+    w = World()
+    w.upload(DEMO1)
+    _check(w)
+    w.upload(DEMO1)
+    other = _body(_check(w, body={"image_key": KEY, "seller_id": "shop_other"}))
+    assert other["cached"] is False
+    w.upload(DEMO1)
+    no_seller = _body(_check(w, body={"image_key": KEY}))
+    assert no_seller["cached"] is False
+
+
+def test_failed_first_run_is_not_cached():
+    w = World()
+    w.lam.handlers["reader"] = lambda p: RuntimeError("boom")
+    w.upload(DEMO1)
+    _check(w)
+    assert not any(k.startswith("demo#") for k in w.db.items)
+
+
+def test_demo_bill_never_gets_txn_already_checked():
+    w = World()
+    for domain in ("real_phone_screenshot", "document_scan", "soibill_vn_synthetic"):
+        w.upload(DEMO1)
+        r = _body(_check(w, body={"image_key": KEY, "seller_id": SELLER, "domain": domain}))
+        assert r["cached"] is False  # each domain is its own cache entry, so each run is real
+        assert "TXN_ALREADY_CHECKED" not in r["flags"]
+        assert "Mã giao dịch này" not in r["stop_point"]
+    assert not any(k.startswith("txn#") for k in w.db.items)
+
+
+def test_client_cannot_claim_demo_or_cached():
+    w = World()
+    w.upload()
+    for extra in ({"demo": True}, {"cached": True}, {"image_sha256": "x"}):
+        assert _check(w, body={"image_key": KEY, "seller_id": SELLER, **extra})["statusCode"] == 400

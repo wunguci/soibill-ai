@@ -182,3 +182,21 @@ def test_check_item_has_no_urls_token_or_seller_id():
     assert item["queued"] is True and item["queue_bucket"] == "Q" and item["queue_time"] == 1000
     assert "seller_hash" not in item
     assert r["forensics"]["image_url"] == "https://example/presigned"  # the response keeps it
+
+
+def test_demo_hashes_match_the_demo_files():
+    from pathlib import Path
+    import hashlib
+
+    demo = Path(__file__).resolve().parents[2] / "frontend" / "public" / "demo"
+    files = sorted(demo.glob("*.png"))
+    assert len(files) == 3
+    assert {hashlib.sha256(f.read_bytes()).hexdigest() for f in files} == ol.DEMO_IMAGE_SHA256
+
+
+def test_demo_cache_key_only_for_demo_images():
+    sha = next(iter(ol.DEMO_IMAGE_SHA256))
+    assert ol.demo_cache_key(sha, "s" * 64, "real_phone_screenshot").startswith("demo#")
+    assert ol.demo_cache_key(sha, None, "document_scan") != ol.demo_cache_key(sha, "s" * 64, "document_scan")
+    assert ol.demo_cache_key("0" * 64, "s" * 64, "real_phone_screenshot") is None
+    assert ol.demo_cache_key("", None, "real_phone_screenshot") is None

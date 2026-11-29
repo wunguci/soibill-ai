@@ -46,6 +46,8 @@ TOP_KEYS = (
     "demo",
     "forensics_state",
     "timings_ms",
+    # Added 28/11 (docs/DECISIONS.md): true only when a demo bill result is served from the cache.
+    "cached",
 )
 FIELD_NAMES = (
     "txn_id",
@@ -275,6 +277,7 @@ def assemble_check_result(
         "demo": demo,
         "forensics_state": forensics_state,
         "timings_ms": timings_ms,
+        "cached": False,
     }
     return validate_check_result(result)
 
@@ -362,6 +365,7 @@ def build_safe_default_check_result(
         "demo": demo,
         "forensics_state": forensics_state,
         "timings_ms": timings_ms if timings_ms is not None else build_timings(),
+        "cached": False,
     }
     return validate_check_result(result)
 
@@ -405,7 +409,7 @@ def validate_check_result(result: Any) -> dict:
         raise ValueError("unknown risk_source")
     if result["explanation_source"] not in EXPLANATION_SOURCES:
         raise ValueError("unknown explanation_source")
-    for key in ("risk_calibrated", "reduced_confidence", "demo"):
+    for key in ("risk_calibrated", "reduced_confidence", "demo", "cached"):
         if not isinstance(result[key], bool):
             raise ValueError(f"{key} must be a boolean")
     flags = result["flags"]

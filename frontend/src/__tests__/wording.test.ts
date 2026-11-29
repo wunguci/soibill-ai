@@ -45,6 +45,10 @@ describe("wording", () => {
     ]));
   });
 
+  it("labels a cached demo result", () => {
+    expect(vi.result.cached).toBe("Kết quả lưu từ lần soi trước");
+  });
+
   it("has a clear message for every cap error", () => {
     for (const code of ["RATE_LIMITED", "DAILY_CAPACITY", "LIFETIME_CAPACITY"]) {
       expect(vi.errors.titles[code]).toBeTruthy();

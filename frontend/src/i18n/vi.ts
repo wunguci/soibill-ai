@@ -16,7 +16,7 @@ export const vi = {
     judgeHelp: "Mã chỉ lưu trong tab này và chỉ gửi kèm lượt soi.",
     start: "Soi bill",
     demoTitle: "Bấm thử với bill mẫu",
-    demoNote: "Bill mẫu dùng thương hiệu giả lập Ví Mẫu.",
+    demoNote: "Bill mẫu dùng thương hiệu giả lập Ví Mẫu và tự dùng mã cửa hàng mẫu, bạn không cần nhập.",
     demoItem: (i: number, txn: string) => `Bill mẫu ${i}: mã ${txn}`,
     badFormat: "Chỉ nhận ảnh PNG hoặc JPG. Hãy chọn ảnh khác.",
     badSize: "Ảnh rỗng hoặc lớn hơn 10 MB. Hãy chọn ảnh khác.",
@@ -60,6 +60,8 @@ export const vi = {
     deleted: "Đã xóa ảnh và kết quả.",
     deleteFailed: "Chưa xóa được. Hãy thử lại.",
     checkId: (id: string) => `Mã lượt soi: ${id}`,
+    cached: "Kết quả lưu từ lần soi trước",
+    cachedNote: "Bill mẫu này đã được soi trước đó, nên hệ thống trả lại kết quả đã lưu và không tính lượt.",
   },
   fieldNames: {
     txn_id: "Mã giao dịch",

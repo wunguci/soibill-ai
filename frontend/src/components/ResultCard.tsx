@@ -20,6 +20,12 @@ export function ResultCard({ result, imageUrl }: { result: CheckResult; imageUrl
 
   return (
     <div className="stack">
+      {result.cached ? (
+        <p className="cached-note" role="note">
+          <strong>{vi.result.cached}</strong>
+          <span className="small">{vi.result.cachedNote}</span>
+        </p>
+      ) : null}
       <section className={`status tone-${status.tone}`} aria-labelledby="status-title">
         <h1 id="status-title" ref={heading} tabIndex={-1}>
           <span className="mark" aria-hidden="true">

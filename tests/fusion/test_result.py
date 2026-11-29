@@ -67,7 +67,9 @@ def _assemble(evidence, *, verdict="NOT_FOUND", state="DONE", demo=False, risk=0
        st.booleans())
 def test_assembled_result_has_fixed_shape_and_round_trips(evidence, state, verdict, demo):
     result = _assemble(evidence, verdict=verdict, state=state, demo=demo)
-    assert tuple(result) == TOP_KEYS and len(TOP_KEYS) == 24
+    # 24 keys of requirement 11.1 plus `cached` (docs/DECISIONS.md).
+    assert tuple(result) == TOP_KEYS and len(TOP_KEYS) == 25 and TOP_KEYS[-1] == "cached"
+    assert result["cached"] is False
     assert [f["name"] for f in result["fields"]] == list(FIELD_NAMES)
     assert len(result["consistency"]) == 11
     assert result["flags"] == ["A_FLAG", "B_FLAG"]

@@ -412,6 +412,22 @@ def post_check(event: dict) -> dict:
     if size is None:
         return _error(ERROR_INVALID_REQUEST)
 
+    # The bytes are read once, before the counters, so a demo bill can be recognised by its hash
+    # and served from the cache without using any quota (docs/DECISIONS.md). Validation errors are
+    # still reported in the order of requirement 1.10.
+    data = b""
+    if size <= ol.MAX_IMAGE_BYTES:
+        data = _client("s3").get_object(Bucket=config.upload_bucket(), Key=req.image_key)["Body"].read()
+    sha = ol.image_sha256(data) if data else ""
+    seller_hash = ol.sha256_hex(req.seller_id) if req.seller_id else None
+    cache_key = ol.demo_cache_key(sha, seller_hash, req.domain)
+    if cache_key is not None:
+        cached = _read_demo_cache(cache_key, now_s)
+        if cached is not None:
+            _delete_object(req.image_key)  # the demo image is not kept for a cached answer
+            _log("info", "demo_cache_hit", check_id=cached["check_id"])
+            return _response(200, cached)
+
     owner_hash = ol.sha256_hex(token)
     pool = ol.quota_class(req.judge_code, config.judge_code_hashes())
     taken, full = _take_all(ol.quota_counters(now, owner_hash, pool), now_s + COUNTER_TTL_S)  # step 4
@@ -425,7 +441,6 @@ def post_check(event: dict) -> dict:
         rejected: str | None = ERROR_IMAGE_TOO_LARGE
         prepared = None
     else:
-        data = _client("s3").get_object(Bucket=config.upload_bucket(), Key=req.image_key)["Body"].read()
         prepared = validate_and_prepare(data)
         rejected = prepared.value if isinstance(prepared, ImageError) else None
     if rejected:
@@ -445,11 +460,45 @@ def post_check(event: dict) -> dict:
     check_id = ol.format_check_id(ol.vn_day(now), int(number))
     created_at = ol.iso_vn(now_s)
     expires_at = ol.iso_vn(now_s + ol.TTL_SECONDS)
-    result = _run_check(req, check_id, created_at, expires_at, now, prepared, t0)
-    return _finish(result, req, owner_hash, now_s, t0)
+    demo = ol.is_demo_image(sha)
+    result = _run_check(req, check_id, created_at, expires_at, now, prepared, t0, demo=demo)
+    return _finish(result, req, owner_hash, now_s, t0, cache_key=cache_key)
 
 
-def _run_check(req, check_id, created_at, expires_at, now, prepared, t0) -> dict:
+def _read_demo_cache(key: str, now_s: int) -> dict | None:
+    """The cached result of a demo bill, or None (absent, expired or unreadable)."""
+    try:
+        item = _client("dynamodb").get_item(
+            TableName=config.checks_table(), Key={"check_id": {"S": key}}).get("Item")
+        if not item or ol.is_expired(int(item["expires_at"]["N"]), now_s):
+            return None
+        result = ol.cached_copy(json.loads(item["result_json"]["S"]))
+        validate_check_result(result)
+        return result
+    except Exception as exc:  # noqa: BLE001 - a broken cache entry means a real run
+        _log("warning", "demo_cache_unreadable", error_type=type(exc).__name__)
+        return None
+
+
+def _write_demo_cache(key: str, result: dict, now_s: int) -> None:
+    """First clean run of a demo bill wins; later runs never overwrite it. 7-day TTL, because the
+    demo ledger entries also expire after 7 days."""
+    stored = ol.cached_copy(result)
+    stored["cached"] = False
+    try:
+        _client("dynamodb").put_item(
+            TableName=config.checks_table(),
+            Item={"check_id": {"S": key},
+                  "result_json": {"S": json.dumps(stored, ensure_ascii=False, allow_nan=False)},
+                  "expires_at": {"N": str(now_s + ol.TTL_SECONDS)}},
+            ConditionExpression="attribute_not_exists(check_id)",
+        )
+    except Exception as exc:  # noqa: BLE001 - best effort; the response is unaffected
+        if _aws_code(exc) != "ConditionalCheckFailedException":
+            _log("warning", "demo_cache_write_failed", error_type=type(exc).__name__)
+
+
+def _run_check(req, check_id, created_at, expires_at, now, prepared, t0, *, demo: bool = False) -> dict:
     reader_cfg, parallel_cfg = config.reader_deadline_ms(), config.parallel_deadline_ms()
     reader_wait = ol.reader_wait_ms(_ms(t0), reader_ms=reader_cfg, parallel_ms=parallel_cfg)
     request_time = now.astimezone(ol.VN_TZ).isoformat(timespec="seconds")
@@ -502,7 +551,8 @@ def _run_check(req, check_id, created_at, expires_at, now, prepared, t0) -> dict
 
     already, first_checked_at = False, None
     led = ledger["ledger"]
-    if led["status"] == "match" and "txn_id" in led["matched_on"] and bill_has_txn_id(evidence):
+    # Demo bills are checked again and again on purpose: no marker, no TXN_ALREADY_CHECKED.
+    if not demo and led["status"] == "match" and "txn_id" in led["matched_on"] and bill_has_txn_id(evidence):
         already, first_checked_at = _mark_txn(reading["fields"]["txn_id"]["value"], int(now.timestamp()))
 
     timings = build_timings(reader=reader_ms, parallel=parallel_ms, ledger=ledger_ms,
@@ -555,7 +605,7 @@ def _presigned_get(key: str | None) -> str | None:
         return None
 
 
-def _finish(result: dict, req, owner_hash: str, now_s: int, t0: float) -> dict:
+def _finish(result: dict, req, owner_hash: str, now_s: int, t0: float, *, cache_key: str | None = None) -> dict:
     t_store = time.perf_counter()
     seller_hash = ol.sha256_hex(req.seller_id) if req.seller_id else None
     item = ol.check_item(result, image_key=req.image_key, owner_hash=owner_hash,
@@ -566,6 +616,8 @@ def _finish(result: dict, req, owner_hash: str, now_s: int, t0: float) -> dict:
     timings["store"] = _ms(t_store)
     timings["total"] = max(_ms(t0), *timings.values())
     result["timings_ms"] = timings
+    if cache_key is not None and ol.cacheable(result):
+        _write_demo_cache(cache_key, result, now_s)
     result["forensics"]["image_url"] = _presigned_get(req.image_key)
     validate_check_result(result)
     return _response(200, result)

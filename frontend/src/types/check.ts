@@ -95,6 +95,8 @@ export interface CheckResult {
   demo: boolean;
   forensics_state: ForensicsState;
   timings_ms: Timings;
+  /** True when a demo bill result is served from the server cache (no new check was run). */
+  cached: boolean;
 }
 
 export interface ApiErrorBody {

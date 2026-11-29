@@ -50,6 +50,7 @@ export function makeResult(over: Partial<CheckResult> = {}): CheckResult {
     demo: true,
     forensics_state: "SKIPPED",
     timings_ms: { reader: 4200, parallel: 300, ledger: 250, consistency: 120, fusion: 15, explain: 0, store: 20, total: 4800 },
+    cached: false,
   };
   return { ...base, ...over };
 }

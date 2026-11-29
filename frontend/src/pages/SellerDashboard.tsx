@@ -57,7 +57,7 @@ export function SellerDashboard() {
         ...(req.judgeCode ? { judge_code: req.judgeCode } : {}),
       });
       const status = deriveStatus(result);
-      setAnnounce(`${status.title}. ${result.stop_point}`);
+      setAnnounce(`${result.cached ? vi.result.cached + ". " : ""}${status.title}. ${result.stop_point}`);
       setScreen({ kind: "result", result, imageUrl: URL.createObjectURL(req.file) });
     } catch (e) {
       const error = toShownError(e);
@@ -100,14 +100,16 @@ export function SellerDashboard() {
             <button type="button" className="btn btn-primary" onClick={() => setScreen({ kind: "home" })}>
               {deriveStatus(screen.result).key === "unreadable" ? vi.result.retake : vi.result.newCheck}
             </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              disabled={deleteState === "busy"}
-              onClick={() => void remove(screen.result)}
-            >
-              {deleteState === "busy" ? vi.result.deleting : vi.result.delete}
-            </button>
+            {screen.result.cached ? null : (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                disabled={deleteState === "busy"}
+                onClick={() => void remove(screen.result)}
+              >
+                {deleteState === "busy" ? vi.result.deleting : vi.result.delete}
+              </button>
+            )}
           </ActionBar>
         </>
       ) : null}
