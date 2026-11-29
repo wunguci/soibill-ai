@@ -89,6 +89,45 @@ cd ~/soibill-ai && bash scripts/smoke-test-layers.sh 2>&1 | tee ~/smoke.txt
 
 Kết quả mong đợi: demo 1 `match`, demo 2 `not_found`, demo 3 `mismatch` có `amount_vnd`.
 
+## 6b. Hạn mức và mã giám khảo
+
+Orchestrator có hai pool lượt soi tách riêng: công khai và giám khảo. Mỗi pool có trần theo phiên mỗi ngày, trần cả pool mỗi ngày (giờ +07:00) và trần trọn đời không reset. Chạm trần nào cũng trả HTTP 429 với thông báo tiếng Việt, trước khi gọi bất kỳ lớp nào, nên không tốn lượt gọi Bedrock.
+
+| Biến | Mặc định khi thiếu |
+|---|---|
+| `PUBLIC_SESSION_DAILY` | 10 |
+| `PUBLIC_GLOBAL_DAILY` | 40 |
+| `JUDGE_SESSION_DAILY` | 60 |
+| `JUDGE_GLOBAL_DAILY` | 100 |
+| `LIFETIME_CAP_PUBLIC` | 500 |
+| `LIFETIME_CAP_JUDGE` | 1000 |
+
+Sinh mã giám khảo ngẫu nhiên (ít nhất 20 ký tự) và digest SHA-256 của nó, ngay trong CloudShell:
+
+```bash
+python3 - <<'PY'
+import hashlib, secrets
+code = secrets.token_urlsafe(24)   # 32 ký tự
+print("Mã gửi riêng cho giám khảo:", code)
+print("JUDGE_CODE_SHA256:", hashlib.sha256(code.encode()).hexdigest())
+PY
+```
+
+- Chỉ đặt **digest** vào biến `JUDGE_CODE_SHA256` của hàm Orchestrator (tham số template hoặc Console). Nhiều mã thì nối các digest bằng dấu phẩy.
+- Gửi mã cho giám khảo qua kênh riêng. Không ghi mã vào repo, nhóm chat chung, log hay ảnh chụp màn hình.
+- Server so sánh bằng `hmac.compare_digest` trên SHA-256. Mã sai được coi như không có mã: lượt soi tính vào pool công khai, và không có thông báo nào khác biệt.
+- Đổi mã: sinh mã mới, thay digest, deploy lại. Mã cũ hết hiệu lực ngay.
+
+## 6c. Smoke test `POST /check`
+
+Sau khi stack có Orchestrator và output `ApiUrl`:
+
+```bash
+cd ~/soibill-ai && bash scripts/smoke-test-check.sh 2>&1 | tee ~/smoke-check.txt
+```
+
+Script tạo một Client_Token ngẫu nhiên, tải ba ảnh demo qua `POST /uploads`, gọi `POST /check`, `GET /check/{id}` rồi `DELETE /check/{id}`. Nó in kết luận, `layer_status`, cờ và `timings_ms` của từng lớp. Kết quả mong đợi: demo 1 `RECEIVED`, demo 2 `NOT_FOUND`, demo 3 `TAMPERED_SUSPECTED`. Script dùng 3 lượt của pool công khai; muốn dùng pool giám khảo thì chạy `JUDGE_CODE=<mã> bash scripts/smoke-test-check.sh`. Mã chỉ nằm trong biến môi trường của lệnh đó. Xóa `/tmp/soibill-smoke-check` sau khi đọc, vì thư mục chứa giá trị trên bill.
+
 ## 7. Tiết kiệm chi phí
 
 - Mọi log group giữ 7 ngày.

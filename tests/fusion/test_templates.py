@@ -117,3 +117,18 @@ def test_skipped_not_deployed_text_stays_neutral():
                     layer_status=LayerStatus(forensics="SKIPPED_NOT_DEPLOYED"))
     text = explanation_template(Verdict.NOT_FOUND, template_condition(ev, Verdict.NOT_FOUND))
     assert not contains_forbidden_term(text)
+
+
+def test_txn_reuse_warning_text():
+    from soibill.fusion.templates import txn_reuse_warning
+
+    same_day = txn_reuse_warning("2026-11-28T09:05:00+07:00", "2026-11-28T15:00:00+07:00")
+    assert same_day == "Mã giao dịch này đã được soi lúc 09:05. Nếu đây là đơn khác, đừng giao hàng."
+    utc = txn_reuse_warning("2026-11-28T02:05:00+00:00", "2026-11-28T15:00:00+07:00")
+    assert "lúc 09:05." in utc
+    other_day = txn_reuse_warning("2026-11-27T23:10:00+07:00", "2026-11-28T08:00:00+07:00")
+    assert "lúc 23:10 ngày 27/11." in other_day
+    unknown = txn_reuse_warning(None, "2026-11-28T08:00:00+07:00")
+    assert unknown == "Mã giao dịch này đã được soi trước đó. Nếu đây là đơn khác, đừng giao hàng."
+    for text in (same_day, other_day, unknown):
+        assert not contains_forbidden_term(text)

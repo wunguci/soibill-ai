@@ -191,3 +191,16 @@ def test_always_a_valid_result_and_hard_rule_1(evidence):
         ledger = evidence.ledger["ledger"]
         assert ledger["status"] == "match" and "amount_vnd" in ledger["matched_on"]
         assert len(ledger["matched_on"]) >= 2
+
+
+def test_txn_already_checked_warning_goes_in_front_of_the_stop_point():
+    ev = h.evidence(forensics=fr.build_skipped_result(), layer_status=LayerStatus(forensics="SKIPPED_CONFIRMED_MATCH"))
+    base = _run(ev)
+    r = build_check_result(
+        ev, check_id="chk_20261128_0002", created_at="a", expires_at="b", forensics_state="SKIPPED",
+        demo=False, timings_ms=build_timings(), txn_already_checked=True,
+        txn_first_checked_at="2026-11-28T09:05:00+07:00")
+    assert r["verdict"] == base["verdict"] == "RECEIVED"
+    assert r["stop_point"] == ("Mã giao dịch này đã được soi lúc 09:05. Nếu đây là đơn khác, đừng giao hàng. "
+                               + base["stop_point"])
+    validate_check_result(r)

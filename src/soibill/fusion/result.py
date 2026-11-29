@@ -71,7 +71,11 @@ _FORENSICS_KEYS = (
     "image_url", "highlight", "status",
 )
 _PIPELINE_KEYS = ("reader", "ledger", "consistency", "forensics", "fusion")
-_TIMING_KEYS = ("reader", "parallel", "fusion", "explain", "store", "total")
+# `ledger` and `consistency` (each layer inside `parallel`) are added to requirement 2.11 so
+# every layer has its own time (docs/DECISIONS.md).
+_TIMING_KEYS = (
+    "reader", "parallel", "ledger", "consistency", "fusion", "explain", "store", "total",
+)
 
 # Verdict words must not appear in generated strings except as the `verdict` value (11.9).
 VERDICT_WORDS = ("RECEIVED", "NOT_FOUND", "TAMPERED_SUSPECTED")
@@ -102,13 +106,15 @@ def _non_negative_int(value: Any, name: str) -> int:
 
 
 def build_timings(
-    *, reader: int = 0, parallel: int = 0, fusion: int = 0, explain: int = 0, store: int = 0,
-    total: int = 0,
+    *, reader: int = 0, parallel: int = 0, ledger: int = 0, consistency: int = 0,
+    fusion: int = 0, explain: int = 0, store: int = 0, total: int = 0,
 ) -> dict:
-    """Six non-negative integer timings; `total` is raised to the largest of the others."""
+    """Non-negative integer timings in ms; `total` is raised to the largest of the others."""
     parts = {
         "reader": _non_negative_int(reader, "reader"),
         "parallel": _non_negative_int(parallel, "parallel"),
+        "ledger": _non_negative_int(ledger, "ledger"),
+        "consistency": _non_negative_int(consistency, "consistency"),
         "fusion": _non_negative_int(fusion, "fusion"),
         "explain": _non_negative_int(explain, "explain"),
         "store": _non_negative_int(store, "store"),

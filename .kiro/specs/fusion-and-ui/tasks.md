@@ -156,7 +156,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 9. Implement pure orchestration helpers
-  - [ ] 9.1 Implement `orchestrator_logic.py` — **Rút gọn 28/11: bỏ followup, Monotone_Update, cụm radar, CSV (xem docs/CRITICAL_PATH.md)**
+  - [x] 9.1 Implement `orchestrator_logic.py` — **Rút gọn 28/11: bỏ followup, Monotone_Update, cụm radar, CSV (xem docs/CRITICAL_PATH.md)**
     - In `src/soibill/fusion/orchestrator_logic.py`: `ValidationStep` and `first_failure` (order of Requirement 1.10), `Deadlines` and `compute_deadlines` (reader 3,000 ms, parallel stage the smaller of 2,200 ms and the remaining time to 4,300 ms, Explainer the smaller of 1,000 ms and the time to `explain_cutoff`), the four Synthetic_Result builders (the forensics one is the Pending_Result), `build_followup_input` (layer 4 request plus the Evidence_Set without OCR lines and with `message`, `status_text`, `app_name` values nulled), `forensics_state_after`, `monotone_update(stored, followup)` (Requirement 2.14), `format_check_id` and `parse_check_id`, `is_queued`, `is_expired`, `build_timings`, `fingerprint`, `cluster_checks`, `escape_csv_field`, `parse_daily_check_limit`, `parse_demo_mode`
     - All functions pure and total; the clock is passed in, never read
     - _Requirements: 1.7, 1.10, 2.2, 2.3, 2.4, 2.5, 2.6, 2.11, 2.14, 2.15, 12.1, 12.2, 12.6, 12.7, 14.10, 16.3, 22.1, 22.2, 22.3, 22.5_
@@ -196,7 +196,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - **Validates: Requirements 2.14, 2.15**
 
 - [ ] 10. Implement Fusion_Handler
-  - [ ] 10.1 Implement the handler
+  - [x] 10.1 Implement the handler
     - In `aws/lambda/handler_fusion.py`: validate the Evidence_Set shape, load the Fusion_Artifact, Brand_Template metadata and `explanation` prompt once at global scope (log `cold_start` true with the start-up time as integer milliseconds), call `verdict.build_check_result`, record `timings_ms.fusion` from handler start through the end of Hard_Rules and `timings_ms.explain` separately, return the result without storage fields
     - Missing `FUSION_MODEL_PATH` takes the rules-only path; missing `BEDROCK_EXPLAIN_MODEL_ID` takes the template path; catch-all guard so no exception escapes
     - Route every logged name or account value through Log_Masker; never log the Evidence_JSON name values, the raw Nova response, OCR text or image content
@@ -212,14 +212,14 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - **Validates: Requirements 16.1, 30.16**
 
 - [ ] 11. Implement the Orchestrator
-  - [ ] 11.1 Implement intake and the check pipeline
+  - [x] 11.1 Implement intake and the check pipeline
     - Thêm 28/11 (mốc 1.5): khi mã giao dịch khớp sổ (`txn_id` trong `matched_on`), `PutItem` có điều kiện `attribute_not_exists` một mục `txn#<SHA-256 của txn_id đã chuẩn hóa>` (TTL 7 ngày) vào Checks_Table; nếu điều kiện thất bại thì gọi `build_check_result(..., txn_already_checked=True)` để thêm cờ `TXN_ALREADY_CHECKED`
     - In `aws/lambda/orchestrator.py`: required-env check (503 `SERVICE_UNAVAILABLE`, names only logged), `X-Client-Token` validation, `POST /uploads` (presigned POST, 300 s expiry, size 1 to 10,485,760 bytes, entropy of at least 128 bits, no file name), `POST /check` with the validation order from `first_failure`, content-based format, size and decode checks (object deleted, no layer called, no check written on rejection), per-token daily limit with `Retry-After`, atomic Check_Id counter, layer 1 then layers 2 and 3 in parallel with the deadlines of `compute_deadlines`, the Pending_Result for layer 4 with `layer_status.forensics` `PENDING` or `SKIPPED_CONFIRMED_MATCH`, Followup_Input with the layer 4 request of Requirement 2.7, the asynchronous Forensics_Followup invocation (`InvocationType=Event`, payload `{check_id}`) unless Confirmed_Match holds, `forensics_state` `PENDING`, `SKIPPED` or `FAILED` (failed invoke or `NOT_STORED`), Synthetic_Result substitution on timeout, error or interface violation, Fusion_Handler call with `explain_cutoff` and the 4,900 ms safe default, `layout_fingerprint`, `queued`, `queue_bucket`, `queue_time`, the Checks_Table write with one retry and the `NOT_STORED` flag, fresh presigned URLs, `timings_ms`
     - `seller_id` absent gives a `no_ledger` ReconcileResult with `layer_status.ledger` = `SKIPPED_NO_SELLER`; never raise out of the handler once Requirement 1 checks pass; every error is the two-key JSON form with a message of 1 to 160 characters and no forbidden wording; 404 uses `CHECK_NOT_FOUND`; bodies over 16,384 bytes return 413 `INVALID_REQUEST`
     - Orchestration and AWS calls only; every decision is delegated to `orchestrator_logic.py` and `fusion/`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 12.1, 12.2, 12.3, 12.5, 12.7, 12.8, 15.3, 15.7, 15.8, 16.2, 16.5, 16.10_
 
-  - [ ] 11.2 Implement seller routes and the read-only ledger view — **Rút gọn 28/11: chỉ `GET /check/{id}` và `DELETE /check/{id}`; bỏ history và ledger view**
+  - [x] 11.2 Implement seller routes and the read-only ledger view — **Rút gọn 28/11: chỉ `GET /check/{id}` và `DELETE /check/{id}`; bỏ history và ledger view**
     - In `aws/lambda/orchestrator.py`: `GET /check/{id}` (ownership by `owner_hash`, expired items treated as absent, the current stored CheckResult including any follow-up update, fresh presigned URLs, `Cache-Control: no-store`), `GET /checks` (limit 1 to 50, cursor bound to the Client_Token, newest first, summary fields), `DELETE /check/{id}` (delete image, heatmap and item; 500 and item kept when any deletion fails)
     - New `aws/lambda/handler_ledger_view.py`: `GET /ledger/status` and `GET /ledger` (separate function, queries only, `seller_id` validated to 1 to 64 characters, no full account number, `updated_at` derived as `expires_at` minus 604,800 s in +07:00)
     - Return `CHECK_NOT_FOUND` for an invalid owner, expired, deleted or unknown id so ownership is never revealed
@@ -275,7 +275,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - Parse `aws/template.yaml` and assert the routes, throttling values, CORS origin, table TTL and both GSIs, bucket lifecycle rules, Lambda timeouts and memory, that no IAM role or Budgets resource is declared, that every function uses `ExecutionRoleArn`, the resource-based policies of Requirement 16.6 and the CloudFront setup; scan `src/soibill/fusion/`, `aws/lambda/orchestrator.py`, `aws/lambda/handler_fusion.py`, `aws/bedrock/prompts.yaml` and `frontend/src/` for `(AKIA|ASIA)[A-Z0-9]{16}` and secret-like assignments (expect 0 matches); assert no real bank name or logo
     - _Requirements: 12.3, 12.4, 13.8, 15.1, 15.2, 15.4, 15.5, 15.6, 16.4, 16.6, 16.9, 17.7_
 
-- [ ] 13. Checkpoint - Ensure all tests pass
+- [x] 13. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 14. Implement the web app

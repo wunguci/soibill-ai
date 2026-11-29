@@ -99,14 +99,16 @@ def test_ambiguous_is_never_received(reading):
 
 
 # --- TXN_ALREADY_CHECKED ----------------------------------------------------------------------
-def test_txn_already_checked_adds_flag_only():
+def test_txn_already_checked_keeps_the_verdict_and_warns_in_the_stop_point():
     ev = h.evidence(forensics=None, layer_status=LayerStatus(forensics="SKIPPED_CONFIRMED_MATCH"))
     first = _check(ev)
     again = _check(ev, txn_already_checked=True)
     assert "TXN_ALREADY_CHECKED" not in first["flags"]
     assert "TXN_ALREADY_CHECKED" in again["flags"]
-    for key in ("verdict", "risk", "risk_level", "explanation_vi", "stop_point"):
+    for key in ("verdict", "risk", "risk_level", "explanation_vi"):
         assert first[key] == again[key]
+    assert again["stop_point"].endswith(first["stop_point"])
+    assert again["stop_point"].startswith("Mã giao dịch này đã được soi")
 
 
 # --- properties -------------------------------------------------------------------------------

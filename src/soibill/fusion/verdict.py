@@ -24,7 +24,12 @@ from soibill.fusion.rules import (
     rules_only_entry,
     rules_only_score,
 )
-from soibill.fusion.templates import explanation_template, stop_point_for, template_condition
+from soibill.fusion.templates import (
+    explanation_template,
+    stop_point_for,
+    template_condition,
+    txn_reuse_warning,
+)
 from soibill.fusion.types import (
     FLAG_FUSION_MODEL_UNAVAILABLE,
     FLAG_RISK_INVALID,
@@ -102,6 +107,7 @@ def build_check_result(
     timings_ms: dict,
     model: RiskModel | None = None,
     txn_already_checked: bool = False,
+    txn_first_checked_at: str | None = None,
     heatmap_url: str | None = None,
     image_url: str | None = None,
 ) -> dict:
@@ -109,7 +115,8 @@ def build_check_result(
     the caller turns into the safe default of requirement 2.9.
 
     `txn_already_checked` is set by the Orchestrator when the matched transaction code was
-    already matched in an earlier check; it only adds the flag TXN_ALREADY_CHECKED."""
+    already matched in an earlier check (`txn_first_checked_at`, ISO time, when known). It adds the
+    flag TXN_ALREADY_CHECKED and a warning in front of the stop point; the verdict is unchanged."""
     vector = build(evidence)
     risk, entry, risk_source, model_version, flags = _score(evidence, vector, model)
     flags |= set(vector.flags)
@@ -121,6 +128,9 @@ def build_check_result(
     outcome = hard_rules.apply(candidate, evidence, risk, risk, entry)
     # Nothing below changes verdict, risk or risk_level.
 
+    stop_point = stop_point_for(evidence, outcome.verdict)
+    if txn_already_checked:
+        stop_point = f"{txn_reuse_warning(txn_first_checked_at, evidence.request_time)} {stop_point}"
     condition = template_condition(
         evidence, outcome.verdict, clean_image=_clean_image(evidence)
     )
@@ -144,7 +154,7 @@ def build_check_result(
         hard_rules_applied=list(outcome.hard_rules_applied),
         explanation_vi=explanation_template(outcome.verdict, condition),
         explanation_source="template",
-        stop_point=stop_point_for(evidence, outcome.verdict),
+        stop_point=stop_point,
         model_version=model_version,
         demo=demo,
         forensics_state=forensics_state,

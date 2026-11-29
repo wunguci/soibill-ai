@@ -99,14 +99,10 @@ def test_rules_only_config_shape():
 
 
 def test_env_helpers(monkeypatch):
-    for name in ("DAILY_CHECK_LIMIT", "DEMO_MODE", "FUSION_MODEL_PATH", "CHECKS_TABLE"):
+    for name in ("DEMO_MODE", "FUSION_MODEL_PATH", "CHECKS_TABLE"):
         monkeypatch.delenv(name, raising=False)
-    assert config.daily_check_limit() == 200
     assert config.demo_mode() is False
     assert config.fusion_model_path() == ""
-    for raw, expected in (("0", 200), ("100001", 200), ("abc", 200), ("1", 1), ("100000", 100000)):
-        monkeypatch.setenv("DAILY_CHECK_LIMIT", raw)
-        assert config.daily_check_limit() == expected
     for raw, expected in (("true", True), ("TRUE", True), ("false", False), ("yes", False), ("", False)):
         monkeypatch.setenv("DEMO_MODE", raw)
         assert config.demo_mode() is expected
@@ -121,3 +117,10 @@ def test_evidence_set_strategy_builds_valid_shapes(evidence):
     assert len(evidence.consistency["rules"]) == 11
     assert len(evidence.forensics["fields"]) == 5
     assert evidence.layer_status.forensics in ALLOWED_LAYER_STATUS["forensics"]
+
+
+def test_allowed_origins_is_a_list_without_wildcards(monkeypatch):
+    monkeypatch.setenv("ALLOWED_ORIGIN", "http://localhost:5173, https://app.example.org/ ,*,http://evil.example,https://app.example.org")
+    assert config.allowed_origins() == ("http://localhost:5173", "https://app.example.org")
+    monkeypatch.setenv("ALLOWED_ORIGIN", "")
+    assert config.allowed_origins() == ()

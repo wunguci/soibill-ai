@@ -6,6 +6,8 @@ or verified. Python 3.11 compatible.
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+
 from soibill.fusion.result import SAFE_DEFAULT_EXPLANATION_VI, SAFE_DEFAULT_STOP_POINT_VI
 from soibill.fusion.rules import retake_condition
 from soibill.fusion.types import EvidenceSet, Verdict
@@ -89,6 +91,30 @@ def stop_point(
     if no_ledger:
         return _CONDITION_STOP_POINTS["no_ledger"]
     return _VERDICT_STOP_POINTS[_verdict(verdict)]
+
+
+_VN_TZ = timezone(timedelta(hours=7))
+
+
+def txn_reuse_warning(first_checked_at: str | None, request_time: str | None) -> str:
+    """Warning put in front of the stop point when the transaction code already matched in an
+    earlier check (flag TXN_ALREADY_CHECKED). The verdict is not changed. The time is shown in
+    +07:00 as HH:MM, with the date added when it is not the day of the request."""
+    tail = "Nếu đây là đơn khác, đừng giao hàng."
+    try:
+        first = datetime.fromisoformat(first_checked_at).astimezone(_VN_TZ) if first_checked_at else None
+    except (TypeError, ValueError):
+        first = None
+    if first is None:
+        return f"Mã giao dịch này đã được soi trước đó. {tail}"
+    when = f"{first:%H:%M}"
+    try:
+        today = datetime.fromisoformat(request_time).astimezone(_VN_TZ).date() if request_time else None
+    except (TypeError, ValueError):
+        today = None
+    if today is not None and first.date() != today:
+        when += f" ngày {first:%d/%m}"
+    return f"Mã giao dịch này đã được soi lúc {when}. {tail}"
 
 
 def template_condition(

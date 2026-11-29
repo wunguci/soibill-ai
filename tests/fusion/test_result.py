@@ -195,7 +195,7 @@ def test_pending_state_requires_null_forensics_values():
 
 def test_build_timings():
     t = build_timings(reader=1, parallel=2, fusion=3, explain=4, store=5, total=1)
-    assert list(t) == ["reader", "parallel", "fusion", "explain", "store", "total"]
+    assert list(t) == ["reader", "parallel", "ledger", "consistency", "fusion", "explain", "store", "total"]
     assert t["total"] == 5
     with pytest.raises(ValueError):
         build_timings(reader=-1)

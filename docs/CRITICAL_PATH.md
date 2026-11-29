@@ -19,13 +19,13 @@ Lý do bỏ hoặc hoãn từng task được ghi ngay trong `tasks.md` của m�
 | 4.1 | Nạp Fusion_Artifact (LightGBM) | - | Hoãn: chờ trưởng nhóm; đang chạy rules-only. `build_check_result` đã nhận `model` để gắn sau |
 | 5.1 | Explanation_Verifier | - | Bỏ: không có Explainer nên không có ứng viên cần kiểm; template được test trực tiếp |
 | 6.1 | Explainer Nova Micro | - | Bỏ: quyết định 2 |
-| 9.1 | `orchestrator_logic.py` | 2 | Rút gọn: thứ tự kiểm tra, deadline (không có Explainer), Synthetic_Result, Check_Id, hết hạn. Bỏ followup, Monotone_Update, cụm radar, CSV |
-| 10.1 | Fusion_Handler | 2 | Làm |
-| 11.1 | Tiếp nhận và `POST /check` | 2 | Làm, gồm **dấu mã giao dịch đã khớp** (`TXN_ALREADY_CHECKED`, `PutItem` có điều kiện), **bộ đếm lượt theo Client_Token** (`DAILY_CHECK_LIMIT`, `UpdateItem` có điều kiện, 429 `RATE_LIMITED` kèm `Retry-After`) và bộ đếm Check_Id (429 `DAILY_CAPACITY`). Không gọi Forensics_Followup |
-| 11.2 | Route người bán | 2 | Rút gọn: `GET /check/{id}` và `DELETE /check/{id}` (xóa theo yêu cầu, 16.8). Bỏ `GET /checks` (history) và ledger view |
+| 9.1 | `orchestrator_logic.py` | 2 | Xong (chờ duyệt commit). Rút gọn: thứ tự kiểm tra, deadline (không có Explainer), Synthetic_Result, Check_Id, hết hạn. Bỏ followup, Monotone_Update, cụm radar, CSV |
+| 10.1 | Fusion_Handler | 2 | Xong (chờ duyệt commit). Làm |
+| 11.1 | Tiếp nhận và `POST /check` | 2 | Xong (chờ duyệt commit). Làm, gồm **dấu mã giao dịch đã khớp** (`TXN_ALREADY_CHECKED`, `PutItem` có điều kiện), **trần lượt soi** (pool công khai và pool giám khảo tách riêng; trần phiên mỗi ngày, cả pool mỗi ngày, trọn đời; mỗi trần một `UpdateItem` có điều kiện; 429 `RATE_LIMITED`, `DAILY_CAPACITY` kèm `Retry-After`, hoặc `LIFETIME_CAPACITY`) và bộ đếm Check_Id. Không gọi Forensics_Followup |
+| 11.2 | Route người bán | 2 | Xong (chờ duyệt commit). Rút gọn: `GET /check/{id}` và `DELETE /check/{id}` (xóa theo yêu cầu, 16.8). Bỏ `GET /checks` (history) và ledger view |
 | 11.3 | Route Officer | - | Bỏ: ngoài phạm vi |
 | 11.9 | Forensics_Followup | - | Bỏ: ngoài phạm vi và phương án A |
-| 13 | Checkpoint | 2 | Làm |
+| 13 | Checkpoint | 2 | Xong (chờ duyệt commit). Làm |
 | 14.1 | Nền frontend | 3 | Làm, không có sidebar Officer |
 | 14.3 | Trang chủ và tải ảnh | 3 | Rút gọn: bỏ chip trạng thái sổ và 5 lượt gần nhất (cần ledger view và history) |
 | 14.4 | Màn hình kết quả | 3 | Làm, có "Chưa kiểm tra ảnh" cho `SKIPPED_NOT_DEPLOYED` và "Chưa đối chiếu được" cho chế độ không có sổ |
