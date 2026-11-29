@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# SoiBill smoke test of the HTTP API (POST /uploads -> presigned upload -> POST /check -> GET -> DELETE),
-# run in AWS CloudShell after the Orchestrator is deployed (docs/DEPLOY.md, section "Smoke test POST /check").
+# SoiBill smoke test of the HTTP API, run in AWS CloudShell after `sam deploy` (docs/DEPLOY.md, 6c).
 #   cd ~/soibill-ai && bash scripts/smoke-test-check.sh
+# For each of the three demo images: 1 POST /uploads, 2 presigned S3 upload, 3 POST /check,
+# 4 GET /check/{id}, 5 DELETE /check/{id}. Every step prints its HTTP status.
 # The API address comes from the stack output ApiUrl, or from API_URL when set. No key, token or private
 # address is stored here: the Client_Token is random per run, and a judge code is read only from the
 # environment variable JUDGE_CODE when it is set (never written to a file or printed).
-# Expected: scenario1 RECEIVED, scenario2 NOT_FOUND, scenario3 TAMPERED_SUSPECTED (layer 4 SKIPPED_*).
-# Each scenario uses one check of the daily caps and one short Nova 2 Lite call.
+# Expected: scenario1 RECEIVED, scenario2 NOT_FOUND, scenario3 TAMPERED_SUSPECTED.
+# The first run of a demo image is a real check (one Nova 2 Lite call, one unit of the public quota).
+# Later runs are answered from the demo cache: cached=true, no Nova call, no quota used, and steps 4 and 5
+# are skipped because the cached check belongs to the first run.
 set -u
 STACK="${STACK:-soibill}"
 export AWS_DEFAULT_REGION="${REGION:-us-east-1}" AWS_PAGER=""
@@ -19,23 +22,28 @@ if [ -z "$API" ] || [ "$API" = "None" ]; then echo "No ApiUrl output in stack $S
 TOKEN="$(python3 -c 'import secrets; print("smoke_" + secrets.token_urlsafe(24))')"
 SELLER="$(python3 -c "import json;print(json.load(open('$DEMO/demo.json'))['seller_id'])")"
 echo "api=$API"
+FAILED=0
 
 for f in scenario1_received scenario2_template_not_in_ledger scenario3_amount_raised; do
   echo; echo "== $f"
-  curl -sS -X POST "$API/uploads" -H "X-Client-Token: $TOKEN" -H "Content-Type: application/json" \
-    -d '{"content_type": "image/png"}' -o "$OUT/$f.upload.json" -w "  POST /uploads %{http_code}\n"
+  code=$(curl -sS -X POST "$API/uploads" -H "X-Client-Token: $TOKEN" -H "Content-Type: application/json" \
+    -d '{"content_type": "image/png"}' -o "$OUT/$f.upload.json" -w "%{http_code}")
+  echo "  1 POST /uploads      $code"
+  if [ "$code" != "200" ]; then cat "$OUT/$f.upload.json"; echo; FAILED=1; continue; fi
   # Build the multipart form from the presigned fields; the file part must come last.
   python3 - "$OUT/$f.upload.json" "$DEMO/$f.png" "$OUT/$f.curl" <<'PY'
 import json, shlex, sys
 up = json.load(open(sys.argv[1]))
-args = ["curl", "-sS", "-o", "/dev/null", "-w", "  S3 upload %{http_code}\\n", up["upload_url"]]
+args = ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", up["upload_url"]]
 for k, v in up["upload_fields"].items():
     args += ["-F", f"{k}={v}"]
 args += ["-F", f"file=@{sys.argv[2]};type=image/png"]
 open(sys.argv[3], "w").write(" ".join(shlex.quote(a) for a in args))
 open(sys.argv[3] + ".key", "w").write(up["image_key"])
 PY
-  bash "$OUT/$f.curl"
+  code=$(bash "$OUT/$f.curl")
+  echo "  2 S3 upload          $code (expected 204)"
+  if [ "$code" != "204" ]; then FAILED=1; continue; fi
   KEY="$(cat "$OUT/$f.curl.key")"
   BODY="$(python3 - "$KEY" "$SELLER" <<'PY'
 import json, os, sys
@@ -45,25 +53,32 @@ if os.environ.get("JUDGE_CODE"):
 print(json.dumps(body))
 PY
 )"
-  curl -sS -X POST "$API/check" -H "X-Client-Token: $TOKEN" -H "Content-Type: application/json" \
-    -d "$BODY" -o "$OUT/$f.check.json" -w "  POST /check %{http_code} in %{time_total}s\n"
+  out=$(curl -sS -X POST "$API/check" -H "X-Client-Token: $TOKEN" -H "Content-Type: application/json" \
+    -d "$BODY" -o "$OUT/$f.check.json" -w "%{http_code} %{time_total}")
+  echo "  3 POST /check        ${out% *} in ${out#* }s"
   python3 - "$OUT/$f.check.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))
 if "error_code" in r:
-    print(f"  [ERROR] {r['error_code']}: {r.get('message')}")
+    print(f"    [ERROR] {r['error_code']}: {r.get('message')}")
     sys.exit(0)
-print(f"  verdict {r['verdict']} ({r['verdict_vi']})  ledger {r['ledger']['status']}  risk_level {r['risk_level']}")
-print(f"  layer_status {r['pipeline']['fusion']['layer_status']}  forensics_state {r['forensics_state']}")
-print(f"  flags {r['flags']}")
-print(f"  timings_ms {r['timings_ms']}")
-open(sys.argv[1] + ".id", "w").write(r["check_id"])
+print(f"    verdict {r['verdict']} ({r['verdict_vi']})  ledger {r['ledger']['status']}  risk_level {r['risk_level']}  cached {r['cached']}")
+print(f"    layer_status {r['pipeline']['fusion']['layer_status']}  forensics_state {r['forensics_state']}")
+print(f"    flags {r['flags']}")
+print(f"    timings_ms {r['timings_ms']}")
+open(sys.argv[1] + ".id", "w").write(r["check_id"] + (" cached" if r["cached"] else ""))
 PY
-  if [ -f "$OUT/$f.check.json.id" ]; then
-    ID="$(cat "$OUT/$f.check.json.id")"
-    curl -sS "$API/check/$ID" -H "X-Client-Token: $TOKEN" -o /dev/null -w "  GET /check/$ID %{http_code}\n"
-    curl -sS -X DELETE "$API/check/$ID" -H "X-Client-Token: $TOKEN" -o /dev/null -w "  DELETE %{http_code}\n"
-    rm -f "$OUT/$f.check.json.id"
+  if [ ! -f "$OUT/$f.check.json.id" ]; then FAILED=1; continue; fi
+  read -r ID CACHED < "$OUT/$f.check.json.id"; rm -f "$OUT/$f.check.json.id"
+  if [ "${CACHED:-}" = "cached" ]; then
+    echo "  4 GET /check/$ID   skipped (cached result of an earlier run)"
+    echo "  5 DELETE             skipped (cached result of an earlier run)"
+    continue
   fi
+  code=$(curl -sS "$API/check/$ID" -H "X-Client-Token: $TOKEN" -o /dev/null -w "%{http_code}")
+  echo "  4 GET /check/$ID   $code"
+  code=$(curl -sS -X DELETE "$API/check/$ID" -H "X-Client-Token: $TOKEN" -o /dev/null -w "%{http_code}")
+  echo "  5 DELETE             $code (expected 204)"
 done
 echo; echo "Saved responses in $OUT (they hold bill values; delete them after reading: rm -rf $OUT)."
+exit $FAILED

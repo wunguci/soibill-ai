@@ -19,23 +19,23 @@ Lý do bỏ hoặc hoãn từng task được ghi ngay trong `tasks.md` của m�
 | 4.1 | Nạp Fusion_Artifact (LightGBM) | - | Hoãn: chờ trưởng nhóm; đang chạy rules-only. `build_check_result` đã nhận `model` để gắn sau |
 | 5.1 | Explanation_Verifier | - | Bỏ: không có Explainer nên không có ứng viên cần kiểm; template được test trực tiếp |
 | 6.1 | Explainer Nova Micro | - | Bỏ: quyết định 2 |
-| 9.1 | `orchestrator_logic.py` | 2 | Xong (chờ duyệt commit). Rút gọn: thứ tự kiểm tra, deadline (không có Explainer), Synthetic_Result, Check_Id, hết hạn. Bỏ followup, Monotone_Update, cụm radar, CSV |
-| 10.1 | Fusion_Handler | 2 | Xong (chờ duyệt commit). Làm |
-| 11.1 | Tiếp nhận và `POST /check` | 2 | Xong (chờ duyệt commit). Làm, gồm **dấu mã giao dịch đã khớp** (`TXN_ALREADY_CHECKED`, `PutItem` có điều kiện), **trần lượt soi** (pool công khai và pool giám khảo tách riêng; trần phiên mỗi ngày, cả pool mỗi ngày, trọn đời; mỗi trần một `UpdateItem` có điều kiện; 429 `RATE_LIMITED`, `DAILY_CAPACITY` kèm `Retry-After`, hoặc `LIFETIME_CAPACITY`) và bộ đếm Check_Id. Không gọi Forensics_Followup |
-| 11.2 | Route người bán | 2 | Xong (chờ duyệt commit). Rút gọn: `GET /check/{id}` và `DELETE /check/{id}` (xóa theo yêu cầu, 16.8). Bỏ `GET /checks` (history) và ledger view |
+| 9.1 | `orchestrator_logic.py` | 2 | Xong. Rút gọn: thứ tự kiểm tra, deadline (không có Explainer), Synthetic_Result, Check_Id, hết hạn. Bỏ followup, Monotone_Update, cụm radar, CSV |
+| 10.1 | Fusion_Handler | 2 | Xong. Làm |
+| 11.1 | Tiếp nhận và `POST /check` | 2 | Xong. Làm, gồm **dấu mã giao dịch đã khớp** (`TXN_ALREADY_CHECKED`, `PutItem` có điều kiện), **trần lượt soi** (pool công khai và pool giám khảo tách riêng; trần phiên mỗi ngày, cả pool mỗi ngày, trọn đời; mỗi trần một `UpdateItem` có điều kiện; 429 `RATE_LIMITED`, `DAILY_CAPACITY` kèm `Retry-After`, hoặc `LIFETIME_CAPACITY`) và bộ đếm Check_Id. Không gọi Forensics_Followup |
+| 11.2 | Route người bán | 2 | Xong. Rút gọn: `GET /check/{id}` và `DELETE /check/{id}` (xóa theo yêu cầu, 16.8). Bỏ `GET /checks` (history) và ledger view |
 | 11.3 | Route Officer | - | Bỏ: ngoài phạm vi |
 | 11.9 | Forensics_Followup | - | Bỏ: ngoài phạm vi và phương án A |
-| 13 | Checkpoint | 2 | Xong (chờ duyệt commit). Làm |
-| 14.1 | Nền frontend | 3 | Làm, không có sidebar Officer |
-| 14.3 | Trang chủ và tải ảnh | 3 | Rút gọn: bỏ chip trạng thái sổ và 5 lượt gần nhất (cần ledger view và history) |
-| 14.4 | Màn hình kết quả | 3 | Làm, có "Chưa kiểm tra ảnh" cho `SKIPPED_NOT_DEPLOYED` và "Chưa đối chiếu được" cho chế độ không có sổ |
+| 13 | Checkpoint | 2 | Xong. Làm |
+| 14.1 | Nền frontend | 3 | Xong. Làm, không có sidebar Officer |
+| 14.3 | Trang chủ và tải ảnh | 3 | Xong. Rút gọn: bỏ chip trạng thái sổ và 5 lượt gần nhất (cần ledger view và history) |
+| 14.4 | Màn hình kết quả | 3 | Xong. Làm, có "Chưa kiểm tra ảnh" cho `SKIPPED_NOT_DEPLOYED` và "Chưa đối chiếu được" cho chế độ không có sổ |
 | 14.5 | History, Ledger, Settings | - | Bỏ: ngoài phạm vi |
-| 14.6 | Kịch bản demo | 3 | Rút gọn: kịch bản 1 đến 3. Bỏ kịch bản 4 (cần ảnh F2) và `scripts/prepare-demo-scenarios.py` (đã có `frontend/public/demo/demo.json`) |
+| 14.6 | Kịch bản demo | 3 | Xong. Rút gọn: kịch bản 1 đến 3. Bỏ kịch bản 4 (cần ảnh F2) và `scripts/prepare-demo-scenarios.py` (đã có `frontend/public/demo/demo.json`) |
 | 14.7, 14.8 | Officer Console, radar | - | Bỏ: ngoài phạm vi |
-| 15 | Checkpoint | 3 | Làm |
-| 12.1 | SAM: API, hàm, bảng, bucket | 4 | Rút gọn: không có hàm forensics, followup, ledger view, JWT authorizer, SNS. Không thêm `AWS::IAM::*` |
+| 15 | Checkpoint | 3 | Xong. Làm |
+| 12.1 | SAM: API, hàm, bảng, bucket | 4 | Xong (chờ duyệt commit). Rút gọn: không có hàm forensics, followup, ledger view, JWT authorizer, SNS. Không thêm `AWS::IAM::*` |
 | 12.2 | Static site (CloudFront) | - | Hoãn: chờ trưởng nhóm |
-| 17 | Checkpoint cuối | 4 | Làm |
+| 17 | Checkpoint cuối | 4 | Xong (chờ duyệt commit). Làm |
 | 16.1 đến 16.5 | Evaluation_Harness | - | Bỏ: ngoài phạm vi. Kết quả 3 kịch bản demo được báo tay sau mỗi mốc |
 
 Đề xuất thêm cho mốc 4 (chưa có task): cập nhật `docs/DEPLOY.md` cho Orchestrator và Fusion_Handler, và mở rộng `scripts/smoke-test-layers.sh` thành smoke test `POST /check`. Hai việc này cần người dùng duyệt, vì `scripts/` nằm ngoài các thư mục được commit.

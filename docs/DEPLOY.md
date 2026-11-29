@@ -50,12 +50,19 @@ Khi `--guided` hỏi tham số:
 |---|---|
 | `ExecutionRoleArn` | `arn:aws:iam::376642292276:role/hackathon-bedrock-lambda` |
 | `BedrockReaderModelId` | giữ `us.amazon.nova-2-lite-v1:0` |
+| `AllowedOrigins` | giữ `http://localhost:5173` (chạy giao diện trên máy). Thêm origin khác, cách nhau bằng dấu phẩy, khi đã chọn nơi host giao diện. Không dùng `*`. |
+| `JudgeCodeSha256` | digest của mã giám khảo (mục 6b), hoặc để trống. Giá trị này bị ẩn (NoEcho). |
+| `PublicSessionDaily` … `LifetimeCapJudge` | giữ mặc định 10, 40, 60, 100, 500, 1000 (mục 6b) |
+| `ReaderDeadlineMs`, `ParallelDeadlineMs` | giữ 15000 và 4000 (một lượt soi dưới 25 giây) |
+| `DemoMode` | giữ `true` |
 | Các tham số còn lại | giữ mặc định (đã khóa trên tập val) |
 | Confirm changes before deploy | `y` |
 | Allow SAM CLI IAM role creation | `n` (template không tạo role) |
 | Save arguments to configuration file | `y` |
 
-Từ lần sau chỉ cần `sam build && sam deploy`.
+Từ lần sau chỉ cần `sam build && sam deploy`. Nếu đã lưu `samconfig.toml` từ lần deploy trước khi có Orchestrator, chạy lại `sam deploy --guided` một lần để nhập các tham số mới.
+
+Stack có bốn hàm dùng chung một image (`aws/lambda/Dockerfile`, chọn handler bằng `ImageConfig.Command`): `<stack>-reader`, `<stack>-ledger`, `<stack>-consistency` và `<stack>-orchestrator`. Chỉ Orchestrator có route HTTP (HTTP API với `POST /uploads`, `POST /check`, `GET /check/{id}`, `DELETE /check/{id}`). Bảng `<stack>-checks` lưu lượt soi, bộ đếm lượt và đệm bill mẫu. Không có hàm forensics (phương án A) và không có CloudFront (task 12.2 hoãn).
 
 Xem output của stack:
 
@@ -89,6 +96,44 @@ cd ~/soibill-ai && bash scripts/smoke-test-layers.sh 2>&1 | tee ~/smoke.txt
 
 Kết quả mong đợi: demo 1 `match`, demo 2 `not_found`, demo 3 `mismatch` có `amount_vnd`.
 
+## 6a. Kiểm tra API và URL tải lên
+
+Lấy địa chỉ API:
+
+```bash
+API=$(aws cloudformation describe-stacks --stack-name soibill --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text); echo "$API"
+TOKEN=$(python3 -c 'import secrets; print("manual_" + secrets.token_urlsafe(24))')
+```
+
+Thử ký URL tải lên (`POST /uploads`). Kết quả mong đợi: HTTP 200 với `upload_url`, `upload_fields` và `image_key` dạng `uploads/<22 ký tự>`:
+
+```bash
+curl -sS -X POST "$API/uploads" -H "X-Client-Token: $TOKEN" -H "Content-Type: application/json" \
+  -d '{"content_type": "image/png"}' | tee /tmp/upload.json; echo
+```
+
+Thử tải một ảnh demo lên bằng URL vừa ký. Kết quả mong đợi: `204`.
+
+```bash
+python3 - <<'PY' > /tmp/upload.sh
+import json, shlex
+up = json.load(open("/tmp/upload.json"))
+args = ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}\n", up["upload_url"]]
+for k, v in up["upload_fields"].items():
+    args += ["-F", f"{k}={v}"]
+args += ["-F", "file=@frontend/public/demo/scenario1_received.png;type=image/png"]
+print(" ".join(shlex.quote(a) for a in args))
+PY
+bash /tmp/upload.sh
+```
+
+Các lỗi thường gặp:
+- `401 UNAUTHORIZED`: thiếu header `X-Client-Token` hoặc token ngắn hơn 22 ký tự.
+- S3 trả `403` khi tải lên: URL đã hết hạn (300 giây), hoặc thiếu trường trong form. Trường `file` phải là phần cuối.
+- Trình duyệt báo lỗi CORS: origin của trang chưa có trong tham số `AllowedOrigins`. Thêm origin rồi deploy lại.
+
+Kiểm tra trần lượt soi: gọi `POST /check` quá `PublicSessionDaily` lần trong một ngày với cùng token phải ra `429 RATE_LIMITED` kèm `Retry-After`, và log của hàm reader không có lần gọi Bedrock mới.
+
 ## 6b. Hạn mức và mã giám khảo
 
 Orchestrator có hai pool lượt soi tách riêng: công khai và giám khảo. Mỗi pool có trần theo phiên mỗi ngày, trần cả pool mỗi ngày (giờ +07:00) và trần trọn đời không reset. Chạm trần nào cũng trả HTTP 429 với thông báo tiếng Việt, trước khi gọi bất kỳ lớp nào, nên không tốn lượt gọi Bedrock.
@@ -120,13 +165,29 @@ PY
 
 ## 6c. Smoke test `POST /check`
 
-Sau khi stack có Orchestrator và output `ApiUrl`:
+Sau khi stack có Orchestrator và output `ApiUrl` (và sổ giả đã nạp ở mục 5):
 
 ```bash
 cd ~/soibill-ai && bash scripts/smoke-test-check.sh 2>&1 | tee ~/smoke-check.txt
 ```
 
-Script tạo một Client_Token ngẫu nhiên, tải ba ảnh demo qua `POST /uploads`, gọi `POST /check`, `GET /check/{id}` rồi `DELETE /check/{id}`. Nó in kết luận, `layer_status`, cờ và `timings_ms` của từng lớp. Kết quả mong đợi: demo 1 `RECEIVED`, demo 2 `NOT_FOUND`, demo 3 `TAMPERED_SUSPECTED`. Script dùng 3 lượt của pool công khai; muốn dùng pool giám khảo thì chạy `JUDGE_CODE=<mã> bash scripts/smoke-test-check.sh`. Mã chỉ nằm trong biến môi trường của lệnh đó. Xóa `/tmp/soibill-smoke-check` sau khi đọc, vì thư mục chứa giá trị trên bill.
+Script tạo một Client_Token ngẫu nhiên. Với mỗi ảnh demo, nó in mã HTTP của từng bước: 1 `POST /uploads`, 2 tải lên S3 (mong đợi 204), 3 `POST /check`, 4 `GET /check/{id}`, 5 `DELETE /check/{id}` (mong đợi 204). Sau bước 3 nó in kết luận, `cached`, `layer_status`, cờ và `timings_ms` của từng lớp. Kết quả mong đợi: demo 1 `RECEIVED`, demo 2 `NOT_FOUND`, demo 3 `TAMPERED_SUSPECTED`. Từ lần chạy thứ hai, kết quả lấy từ đệm (`cached True`) và script bỏ qua bước 4, 5. Script trả mã thoát khác 0 khi một bước 1 đến 3 lỗi. Script dùng 3 lượt của pool công khai; muốn dùng pool giám khảo thì chạy `JUDGE_CODE=<mã> bash scripts/smoke-test-check.sh`. Mã chỉ nằm trong biến môi trường của lệnh đó. Xóa `/tmp/soibill-smoke-check` sau khi đọc, vì thư mục chứa giá trị trên bill.
+
+## 6d. Chạy giao diện người bán với API thật
+
+Giao diện đọc địa chỉ API từ biến build `VITE_API_URL`. Trên máy (Node 20 trở lên):
+
+```powershell
+cd frontend
+npm ci
+Set-Content .env.local "VITE_API_URL=<giá trị ApiUrl>"   # .env.local không commit (.gitignore: .env.*)
+npm run dev                                              # mở http://localhost:5173
+```
+
+- `http://localhost:5173` đã có trong `AllowedOrigins` mặc định, nên CORS của API và của Upload_Bucket đều cho phép.
+- Chạy trên origin khác thì thêm origin đó vào `AllowedOrigins` rồi `sam deploy`.
+- Build bản tĩnh: `npm run build` (đọc `VITE_API_URL` lúc build), kết quả ở `frontend/dist/`. Nơi host bản tĩnh chưa chọn.
+- Ba bill mẫu tự dùng mã cửa hàng mẫu `shop_cohanh`. Lần đầu mỗi bill mẫu chạy thật; các lần sau server trả kết quả đã lưu (`cached` = true), không gọi Bedrock và không tính lượt.
 
 ## 7. Tiết kiệm chi phí
 

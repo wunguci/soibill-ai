@@ -68,14 +68,82 @@ Parameters:
       Ngưỡng Layout_Distance đã khóa trên tập kiểm định (0 đến 1). Để trống thì luật bố cục không áp dụng.
       Đặt vào LAYOUT_DISTANCE_LIMIT.
 
+  AllowedOrigins:
+    Type: CommaDelimitedList
+    Default: http://localhost:5173
+    Description: >-
+      Origin được gọi API và tải ảnh lên (CORS của HTTP API và Upload_Bucket), cách nhau bằng dấu phẩy.
+      Không dùng *. Hosting giao diện chưa chọn (task 12.2 hoãn), nên mặc định chỉ có máy local.
+  DemoMode:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: DEMO_MODE (hiện nhãn "Dữ liệu giả lập" trong kết quả).
+  PublicSessionDaily:
+    Type: Number
+    Default: 10
+    MinValue: 1
+    MaxValue: 100000
+    Description: PUBLIC_SESSION_DAILY, lượt soi mỗi phiên mỗi ngày của pool công khai.
+  PublicGlobalDaily:
+    Type: Number
+    Default: 40
+    MinValue: 1
+    MaxValue: 100000
+    Description: PUBLIC_GLOBAL_DAILY, lượt soi mỗi ngày của cả pool công khai.
+  JudgeSessionDaily:
+    Type: Number
+    Default: 60
+    MinValue: 1
+    MaxValue: 100000
+    Description: JUDGE_SESSION_DAILY, lượt soi mỗi phiên mỗi ngày của pool giám khảo.
+  JudgeGlobalDaily:
+    Type: Number
+    Default: 100
+    MinValue: 1
+    MaxValue: 100000
+    Description: JUDGE_GLOBAL_DAILY, lượt soi mỗi ngày của cả pool giám khảo.
+  LifetimeCapPublic:
+    Type: Number
+    Default: 500
+    MinValue: 1
+    MaxValue: 100000
+    Description: LIFETIME_CAP_PUBLIC, trần trọn đời của pool công khai (không reset).
+  LifetimeCapJudge:
+    Type: Number
+    Default: 1000
+    MinValue: 1
+    MaxValue: 100000
+    Description: LIFETIME_CAP_JUDGE, trần trọn đời của pool giám khảo (không reset).
+  JudgeCodeSha256:
+    Type: String
+    Default: ""
+    NoEcho: true
+    AllowedPattern: '^$|^[0-9a-f]{64}(,[0-9a-f]{64})*$'
+    Description: >-
+      JUDGE_CODE_SHA256, digest SHA-256 (hex chữ thường) của mã giám khảo, cách nhau bằng dấu phẩy. Chỉ đặt
+      digest, không đặt mã. Để trống thì không có pool giám khảo. Cách sinh mã ở docs/DEPLOY.md.
+  ReaderDeadlineMs:
+    Type: Number
+    Default: 15000
+    MinValue: 1000
+    MaxValue: 15000
+    Description: READER_DEADLINE_MS, thời gian Orchestrator chờ hàm đọc bill.
+  ParallelDeadlineMs:
+    Type: Number
+    Default: 4000
+    MinValue: 500
+    MaxValue: 4000
+    Description: PARALLEL_DEADLINE_MS, thời gian chờ hàm đối soát sổ và hàm kiểm tra mẫu bill.
+
 Globals:
   Function:
     Architectures: [x86_64]
 
 Resources:
-  # ---- Upload_Bucket (spec bill-reader 2.2, 2.3) ----
-  # Ảnh tải lên nằm dưới uploads/ và tự xóa sau 7 ngày. Spec fusion-and-ui sẽ thêm CorsConfiguration
-  # (ALLOWED_ORIGIN) vào bucket này; không thêm ở đây.
+  # ---- Upload_Bucket (spec bill-reader 2.2, 2.3; fusion-and-ui 15.4) ----
+  # Ảnh tải lên nằm dưới uploads/ và tự xóa sau 7 ngày. Trình duyệt tải ảnh lên bằng presigned POST và xem
+  # ảnh bằng presigned GET, nên CORS chỉ mở POST và GET cho các origin trong AllowedOrigins.
   UploadBucket:
     Type: AWS::S3::Bucket
     DeletionPolicy: Delete
@@ -97,6 +165,12 @@ Resources:
             ExpirationInDays: 7
             AbortIncompleteMultipartUpload:
               DaysAfterInitiation: 1
+      CorsConfiguration:
+        CorsRules:
+          - AllowedOrigins: !Ref AllowedOrigins
+            AllowedMethods: [POST, GET]
+            AllowedHeaders: ["*"]
+            MaxAge: 600
 
   # Quyền S3 của role dùng chung (fusion-and-ui yêu cầu 16.6). ListBucket để đối tượng vắng trả 404, không phải 403.
   UploadBucketPolicy:
@@ -270,6 +344,157 @@ Resources:
       Action: lambda:InvokeFunction
       Principal: !Ref ExecutionRoleArn
 
+  # ---- Checks_Table (fusion-and-ui 12.1 to 12.3) ----
+  # Lượt soi (`chk_...`), các bộ đếm (`quota#`, `global#`, `lifetime#`, `counter#`), dấu mã giao dịch
+  # (`txn#`) và đệm bill mẫu (`demo#`) dùng chung khóa check_id. TTL trên expires_at; bộ đếm trọn đời
+  # không có expires_at nên không bao giờ hết hạn. Quyền của role dùng chung nằm trong ResourcePolicy.
+  ChecksTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      TableName: !Sub ${AWS::StackName}-checks
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: check_id
+          AttributeType: S
+        - AttributeName: owner_hash
+          AttributeType: S
+        - AttributeName: created_at
+          AttributeType: N
+        - AttributeName: queue_bucket
+          AttributeType: S
+        - AttributeName: queue_time
+          AttributeType: N
+      KeySchema:
+        - AttributeName: check_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: owner_hash-created_at
+          KeySchema:
+            - AttributeName: owner_hash
+              KeyType: HASH
+            - AttributeName: created_at
+              KeyType: RANGE
+          Projection:
+            ProjectionType: KEYS_ONLY
+        - IndexName: queue_bucket-queue_time
+          KeySchema:
+            - AttributeName: queue_bucket
+              KeyType: HASH
+            - AttributeName: queue_time
+              KeyType: RANGE
+          Projection:
+            ProjectionType: KEYS_ONLY
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+      ResourcePolicy:
+        PolicyDocument:
+          Version: "2012-10-17"
+          Statement:
+            - Sid: LambdaRoleChecks
+              Effect: Allow
+              Principal: {AWS: !Ref ExecutionRoleArn}
+              Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Query, dynamodb:DeleteItem]
+              Resource:
+                - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${AWS::StackName}-checks
+                - !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${AWS::StackName}-checks/index/*
+
+  # ---- Orchestrator (fusion-and-ui 11.1, 11.2) ----
+  # Hàm duy nhất có route HTTP. Gọi Reader, Ledger, Consistency (quyền nằm ở các AWS::Lambda::Permission
+  # bên trên) và chạy fusion ngay trong tiến trình. Không gọi Bedrock; không có hàm forensics hay followup.
+  # Timeout 25 s: Orchestrator giữ mỗi lượt soi dưới 25 s (ngân sách 22 s, docs/DECISIONS.md), HTTP API
+  # cho tối đa 30 s.
+  OrchestratorLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-orchestrator
+      RetentionInDays: 7
+
+  OrchestratorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-orchestrator
+      PackageType: Image
+      ImageConfig:
+        Command: ["orchestrator.handler"]
+      MemorySize: 512
+      Timeout: 25
+      Role: !Ref ExecutionRoleArn
+      LoggingConfig:
+        LogGroup: !Ref OrchestratorLogGroup
+      Environment:
+        Variables:
+          # AWS_REGION do Lambda tự cấp (= us-east-1), không đặt ở đây.
+          UPLOAD_BUCKET: !Ref UploadBucket
+          CHECKS_TABLE: !Ref ChecksTable
+          LEDGER_TABLE: !Ref LedgerTable
+          ALLOWED_ORIGIN: !Join [",", !Ref AllowedOrigins]
+          READER_FUNCTION: !Ref ReaderFunction
+          LEDGER_FUNCTION: !Ref LedgerFunction
+          CONSISTENCY_FUNCTION: !Ref ConsistencyFunction
+          DEMO_MODE: !Ref DemoMode
+          GLOBAL_SEED: !Ref GlobalSeed
+          PUBLIC_SESSION_DAILY: !Ref PublicSessionDaily
+          PUBLIC_GLOBAL_DAILY: !Ref PublicGlobalDaily
+          JUDGE_SESSION_DAILY: !Ref JudgeSessionDaily
+          JUDGE_GLOBAL_DAILY: !Ref JudgeGlobalDaily
+          LIFETIME_CAP_PUBLIC: !Ref LifetimeCapPublic
+          LIFETIME_CAP_JUDGE: !Ref LifetimeCapJudge
+          JUDGE_CODE_SHA256: !Ref JudgeCodeSha256
+          READER_DEADLINE_MS: !Ref ReaderDeadlineMs
+          PARALLEL_DEADLINE_MS: !Ref ParallelDeadlineMs
+      Events:
+        PostUploads:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SoiBillApi
+            Path: /uploads
+            Method: POST
+        PostCheck:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SoiBillApi
+            Path: /check
+            Method: POST
+        GetCheck:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SoiBillApi
+            Path: /check/{id}
+            Method: GET
+        DeleteCheck:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SoiBillApi
+            Path: /check/{id}
+            Method: DELETE
+    Metadata:
+      Dockerfile: aws/lambda/Dockerfile
+      DockerContext: ..
+      DockerTag: soibill
+
+  # ---- HTTP API (fusion-and-ui 15.1, 15.2, 15.4) ----
+  # Bốn route của người bán. CORS chỉ cho AllowedOrigins, không có *. Giới hạn tốc độ: mặc định 10 rps
+  # (burst 20), riêng POST /check 2 rps (burst 5). SAM tự tạo AWS::Lambda::Permission cho API gọi hàm.
+  SoiBillApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: !Ref AllowedOrigins
+        AllowMethods: [GET, POST, DELETE, OPTIONS]
+        AllowHeaders: [Content-Type, X-Client-Token, Authorization]
+        ExposeHeaders: [Retry-After]
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+      RouteSettings:
+        "POST /check":
+          ThrottlingBurstLimit: 5
+          ThrottlingRateLimit: 2
+
 Outputs:
   LedgerTableName:
     Description: Ledger_Table (đặt vào LEDGER_TABLE khi chạy ledger loader)
@@ -294,3 +519,10 @@ Outputs:
     Value: !Ref ReaderFunction
   ReaderFunctionArn:
     Value: !GetAtt ReaderFunction.Arn
+  ApiUrl:
+    Description: Địa chỉ HTTP API (đặt vào VITE_API_URL khi build giao diện; scripts/smoke-test-check.sh đọc output này)
+    Value: !Sub https://${SoiBillApi}.execute-api.${AWS::Region}.amazonaws.com
+  OrchestratorFunctionName:
+    Value: !Ref OrchestratorFunction
+  ChecksTableName:
+    Value: !Ref ChecksTable

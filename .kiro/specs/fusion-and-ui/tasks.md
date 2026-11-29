@@ -262,7 +262,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - _Requirements: 2.13, 2.14, 2.15, 2.16_
 
 - [ ] 12. Declare infrastructure
-  - [ ] 12.1 Extend the SAM template with API, functions, tables and bucket rules — **Rút gọn 28/11: không có hàm forensics, followup, ledger view, JWT authorizer, SNS**
+  - [x] 12.1 Extend the SAM template with API, functions, tables and bucket rules — **Rút gọn 28/11: không có hàm forensics, followup, ledger view, JWT authorizer, SNS**
     - In `aws/template.yaml`: one HTTP API with all routes of Requirement 15.1, default throttling 10 rps with burst 20 and `POST /check` 2 rps with burst 5, CORS limited to `ALLOWED_ORIGIN` (no wildcard; methods `GET, POST, DELETE, OPTIONS`; headers `Content-Type, X-Client-Token, Authorization`), the JWT authorizer for `/officer`, Orchestrator (timeout at most 10 s), Fusion_Handler (timeout 1 to 5 s, memory 256 to 1,024 MB, packaging that includes LightGBM and the artifact), Forensics_Followup (timeout 40 s, memory 256 to 512 MB, `EventInvokeConfig` with `MaximumRetryAttempts` 0 and `MaximumEventAgeInSeconds` 60) and the ledger-view function, the `checks` table (on-demand, TTL on `expires_at`, GSIs `owner_hash` + `created_at` and `queue_bucket` + `queue_time`), the Upload_Bucket lifecycle rules deleting `uploads/` and `heatmaps/` after 7 days, public access blocked, bucket CORS for `ALLOWED_ORIGIN` only, the SNS alert topic, all environment variables from parameters
     - Required parameter `ExecutionRoleArn` (the organizer role `hackathon-bedrock-lambda`) used by every function; no IAM role, policy, user or access key in the template. Remove the `CreateRoles` condition and the roles added by bill-reader and ledger-reconcile. Grant access only through resource-based policies (Requirement 16.6): Upload_Bucket policy (`s3:GetObject`, `PutObject`, `DeleteObject` on objects, `s3:ListBucket` on the bucket), `ResourcePolicy` on Checks_Table (GetItem, PutItem, UpdateItem, Query, DeleteItem on the table and its indexes) and on Ledger_Table (GetItem, Query), `AWS::Lambda::Permission` for the role on the reader, ledger, consistency, forensics, fusion and follow-up functions, SNS topic policy for `sns:Publish` when the topic exists. Every function logs to `/aws/lambda/<function name>` declared with 7-day retention. Bedrock needs no template permission (the role already allows Nova). Write `docs/DEPLOY.md` for deployment from AWS CloudShell in us-east-1: upload or clone the repo, copy `models/forensics/model.onnx` from S3 or upload, `sam build`, `sam deploy --guided` (no IAM capability is needed because the template creates no IAM resource), load the ledger with `python -m soibill.ledger.loader`, build and upload the frontend
     - _Requirements: 2.16, 12.3, 12.4, 13.8, 15.1, 15.2, 15.4, 16.3, 16.6, 16.7, 16.11, 16.12, 17.7_
@@ -366,7 +366,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - Write `docs/API.md` with every route, key, error code and one example request and response, and a test that checks the documented keys against the CheckResult builder and the error codes against the Orchestrator
     - _Requirements: 11.14, 30.20_
 
-- [ ] 17. Final checkpoint - Ensure all tests pass
+- [x] 17. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
