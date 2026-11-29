@@ -279,7 +279,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 14. Implement the web app
-  - [ ] 14.1 Create the frontend foundation
+  - [x] 14.1 Create the frontend foundation
     - In `frontend/`: `types/check.ts` mirroring the CheckResult exactly (no `any`), `api/soibillApi.ts` (thin fetch wrapper for every route, attaches `X-Client-Token` or `Authorization`, throws `ApiError{error_code, message}`, sends requests only to the API origin, presigned URLs and the app origin), `state/clientToken.ts` (`crypto.getRandomValues`, at least 128 bits, `localStorage`), `i18n/vi.ts` (every user-facing string by key, Vietnamese text, English reference texts from the requirements), an `escapeText` helper, `App.tsx` route shell (bottom navigation in Seller_App, sidebar in Officer_Console), `main.tsx`, the Vitest and fast-check setup; no third-party scripts, fonts or stylesheets
     - The Simulated_Label component shown while `DEMO_MODE` is true
     - _Requirements: 18.1, 18.8, 20.6, 21.1, 21.9, 23.7, 23.8_
@@ -289,11 +289,11 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - fast-check with `numRuns` of at least 100; strings include tags, script text, `&`, quotes and control characters
     - **Validates: Requirements 23.8**
 
-  - [ ] 14.3 Implement the Seller_App home and upload flow — **Rút gọn 28/11: bỏ chip trạng thái sổ và 5 lượt gần nhất (cần ledger view, history)**
+  - [x] 14.3 Implement the Seller_App home and upload flow — **Rút gọn 28/11: bỏ chip trạng thái sổ và 5 lượt gần nhất (cần ledger view, history)**
     - `BillUploader.tsx` (drag and drop, file choice, camera capture, clipboard paste; client-side sniff of leading bytes for PNG or JPG and size 1 to 10,485,760 bytes; on failure send nothing, keep state, and say whether format or size failed), `SellerDashboard.tsx` home (ledger status chip with the linked and not-linked texts, five-layer progress state, last 5 checks with verdict chips by text and icon, "No checks yet" empty state), the flow `POST /uploads` then upload then `POST /check`, "Try again" that repeats from `POST /uploads` with the image kept in memory and discarded once a result is shown or the user leaves the step
     - _Requirements: 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 20.7_
 
-  - [ ] 14.4 Implement the result screens
+  - [x] 14.4 Implement the result screens
     - `ResultCard.tsx`, `Heatmap.tsx`, `EvidenceTable.tsx` with the TAMPERED_SUSPECTED, NOT_FOUND and RECEIVED layouts, the `reduced_confidence` note, the "Estimate" label while `risk_calibrated` is false, null `risk`, null `heatmap_url` and null `highlight` handling, the three evidence groups, the per-field table, the extra notice for `IMAGE_SIGNALS_DISAGREE` or `CONSISTENCY_VIOLATIONS_PRESENT`, the "Retake photo" button on `RETAKE_PHOTO`, "Delete this check", the heatmap overlay at the image pixel size with an opacity control and alt text, focus moved to the result heading and an `aria-live` announcement; while `forensics_state` is `PENDING`, "Image check in progress" and polling of `GET /check/{id}` every 2 s for at most 40 s, the "verdict was updated" announcement when the verdict changes, the timeout text after 40 s and "Image could not be checked" on `FAILED`
     - Verdict, `verdict_vi`, `risk`, `risk_level`, `stop_point` and `explanation_vi` are shown exactly as returned; no numeric comparison of `risk`, `image_score` or `forensic_score` anywhere in `frontend/src/`; the NOT_FOUND text never implies the image is unedited
     - _Requirements: 7.4, 19.1, 19.2, 19.3, 19.4, 19.5, 19.6, 19.7, 19.8, 19.9, 19.10, 23.2, 23.3, 23.6_
@@ -302,7 +302,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - `HistoryList.tsx` and the Seller_App tabs: History with `next_cursor` pagination linking to the result screen, Ledger with `txn_id` deep link from a result, Settings with Seller_Id entry (1 to 64 characters), privacy text and app version; loading indicator with an accessible label, a 3-row skeleton for lists, error state with the `error_code` message and a retry button, empty state with one next-step sentence; include `seller_id` in later `POST /check` calls once saved
     - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.7_
 
-  - [ ] 14.6 Implement the demo scenarios — **Rút gọn 28/11: kịch bản 1 đến 3; bỏ kịch bản 4 (cần F2) và script chuẩn bị**
+  - [x] 14.6 Implement the demo scenarios — **Rút gọn 28/11: kịch bản 1 đến 3; bỏ kịch bản 4 (cần F2) và script chuẩn bị**
     - "Try a scenario" panel with four buttons that submit stored images from `frontend/public/demo/` through the normal upload and check path (demo Seller_Id for scenarios 1 to 3, none for scenario 4), the Simulated_Label beside it, `frontend/public/demo/manifest.json` with the expected first-phase and final verdicts and `forensics_state` (scenario 1 `SKIPPED`; scenarios 3 and 4 checked after `DONE`), `frontend/public/demo/README.md` recording `GLOBAL_SEED`, the generation date, the demo Seller_Id and the expected results, and `scripts/prepare-demo-scenarios.py` that copies the four chosen simulated-brand images from the generated set and adds the ledger entries scenarios 1 and 3 need to `data/soibill-vn/ledger-mock/ledger.json`
     - Only the simulated brand Ví Mẫu is used
     - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5, 24.6, 24.8_
@@ -327,7 +327,7 @@ Implement layer 5 of SoiBill, the Orchestrator, the HTTP API, check storage and 
     - A test that scans `frontend/src/` for comparisons of `risk`, `image_score` or `forensic_score` against numeric literals (expect 0 matches), a test for requests to origins other than the API, presigned URLs and the app origin, an axe-core pass over both apps, and a Lighthouse CI configuration checking performance at least 90, accessibility at least 90 and initial JavaScript at most 250 KB gzip
     - _Requirements: 23.1, 23.4, 23.6, 23.7_
 
-- [ ] 15. Checkpoint - Ensure all tests pass
+- [x] 15. Checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 16. Implement the evaluation harness
