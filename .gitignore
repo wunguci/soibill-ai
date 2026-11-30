@@ -69,3 +69,5 @@ HANDOFF_DATA.sha256
 data/reader-runs/
 VAL_IMAGES.sha256
 !data/soibill-vn/generated/ocr_train_lines.json
+# pytest base temp used by the fusion-tests-on-save hook
+.pt_tmp/

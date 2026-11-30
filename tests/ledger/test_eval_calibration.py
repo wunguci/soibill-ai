@@ -27,6 +27,11 @@ def test_refuses_test_split():
         cal.calibrate("test")
 
 
+@pytest.mark.requires_data(
+    "data/soibill-vn/generated/labels.csv",
+    "data/soibill-vn/ledger-mock/ledger.json",
+    "data/splits/val.txt",
+)
 def test_calibrate_on_validation_ground_truth():
     lock = cal.calibrate("val")
     assert lock["input_source"] == "ground_truth_fields"
