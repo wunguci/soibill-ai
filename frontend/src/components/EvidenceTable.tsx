@@ -1,9 +1,50 @@
 import type { CheckResult } from "../types/check";
 import { vi } from "../i18n/vi";
+import { formatVnd, parseAmount } from "../lib/amount";
 import { layerText, secondsText } from "../lib/status";
 
-/** Collapsed details: bill values against the ledger, and every layer with its time. */
-export function EvidenceTable({ result }: { result: CheckResult }) {
+/** Amounts get dots ("1.250.000 đ"); every other value is shown as read. */
+function show(name: string, value: string | null): string {
+  if (value === null) return "—";
+  if (name !== "amount_vnd") return value;
+  const n = parseAmount(value);
+  return n === null ? value : formatVnd(n);
+}
+
+/** Bill values against the ledger. Always visible; a row that does not match is tinted and also
+ * says "Không khớp" in words. */
+export function FieldsTable({ result }: { result: CheckResult }) {
+  return (
+    <section className="stack" aria-labelledby="fields-title">
+      <h2 id="fields-title">{vi.result.fieldsTitle}</h2>
+      <div className="fields-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{vi.result.colField}</th>
+              <th scope="col">{vi.result.colBill}</th>
+              <th scope="col">{vi.result.colLedger}</th>
+              <th scope="col">{vi.result.colCheck}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {result.fields.map((f) => (
+              <tr key={f.name} data-check={f.ledger_check}>
+                <th scope="row">{vi.fieldNames[f.name] ?? f.name}</th>
+                <td>{show(f.name, f.value)}</td>
+                <td>{show(f.name, f.ledger_value)}</td>
+                <td>{vi.ledgerCheck[f.ledger_check] ?? f.ledger_check}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+/** Collapsed: every layer with its time, for people who want the detail. */
+export function LayersDetails({ result }: { result: CheckResult }) {
   const layers = result.pipeline.fusion.layer_status;
   const t = result.timings_ms;
   const rows: Array<[string, string, number | null]> = [
@@ -18,27 +59,6 @@ export function EvidenceTable({ result }: { result: CheckResult }) {
     <details className="card">
       <summary>{vi.result.details}</summary>
       <div className="stack">
-        <h2>{vi.result.fieldsTitle}</h2>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Trường</th>
-              <th scope="col">Trên bill</th>
-              <th scope="col">Trong sổ</th>
-              <th scope="col">So sánh</th>
-            </tr>
-          </thead>
-          <tbody>
-            {result.fields.map((f) => (
-              <tr key={f.name}>
-                <th scope="row">{vi.fieldNames[f.name] ?? f.name}</th>
-                <td>{f.value ?? "—"}</td>
-                <td>{f.ledger_value ?? "—"}</td>
-                <td>{vi.ledgerCheck[f.ledger_check] ?? f.ledger_check}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
         <h2>{vi.result.layersTitle}</h2>
         <table>
           <tbody>
@@ -50,7 +70,7 @@ export function EvidenceTable({ result }: { result: CheckResult }) {
               </tr>
             ))}
             <tr>
-              <th scope="row">Tổng</th>
+              <th scope="row">{vi.result.totalLabel}</th>
               <td />
               <td>{secondsText(t.total)}</td>
             </tr>

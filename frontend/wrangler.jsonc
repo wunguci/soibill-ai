@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers static assets: serves the Vite build in ./dist (a single page app).
+  // The Worker name must equal the project name in the Cloudflare dashboard.
+  "name": "soibill-ai",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

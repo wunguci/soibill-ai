@@ -5,31 +5,33 @@ Giao diện người bán của SoiBill (mốc 3, 28/11). Mục tiêu: người 
 ## Nhận diện riêng
 
 SoiBill không dùng tên, logo, màu hay bố cục của MoMo, và không giống một ngân hàng hay ví điện tử nào. Cụ thể:
-- Không dùng hồng hay tím đỏ (màu của MoMo), xanh lá của các ngân hàng lớn, đỏ thương hiệu hay xanh dương thương hiệu của ví.
+- Không dùng hồng hay tím đỏ (màu của MoMo), xanh lá của các ngân hàng lớn, đỏ thương hiệu.
 - Không có lưới biểu tượng dịch vụ, không có thẻ số dư, không có banner khuyến mãi, không có logo hình. Tên "SoiBill" chỉ là chữ.
 - Ảnh và dữ liệu mẫu chỉ dùng thương hiệu giả lập Ví Mẫu, Ngân hàng Sen, Ngân hàng Lúa.
 
-Gốc của bảng màu là "giấy và mực": nền giấy ấm, chữ màu mực than, một màu nhấn nghệ (saffron) chỉ dùng cho viền focus và điểm nhấn nhỏ.
+Màu nhấn chàm `#3346D3` lấy từ bản giao diện tham khảo của nhóm. Nhóm cần xác nhận màu này không trùng nhận diện của một ví hay ngân hàng cụ thể trước khi công bố.
 
 ## Bảng màu
 
+Bảng màu bám bản giao diện tham khảo của nhóm (cập nhật 30/11, trước đó là "giấy và mực": nền kem, nút đen, màu nhấn nghệ). Màu nhấn là chàm; màu trạng thái giữ ý nghĩa cũ.
+
 | Token | Giá trị | Dùng cho | Độ tương phản |
 |---|---|---|---|
-| `--paper` | `#F7F5F0` | nền trang | |
+| `--bg` | `#F5F6F8` | nền trang | |
 | `--surface` | `#FFFFFF` | thẻ, thanh hành động | |
-| `--ink` | `#1C1E21` | chữ chính, nút chính | 15,3:1 trên `--paper` |
-| `--ink-soft` | `#4A4F57` | chữ phụ | 7,6:1 trên `--paper` |
-| `--line` | `#D9D5CC` | viền thẻ, đường kẻ | |
-| `--saffron` | `#E3A008` | viền focus (vòng ngoài), điểm nhấn nhỏ | 2,1:1 trên `--paper`, nên luôn đi kèm vòng trong màu `--ink` (15,3:1) |
-| `--ok` / `--ok-bg` | `#2F6B47` / `#E7F0EA` | khớp sổ | 5,4:1 trên `--ok-bg` |
-| `--warn` / `--warn-bg` | `#8A5300` / `#F7EEDD` | chưa thấy trong sổ | 5,5:1 trên `--warn-bg` |
-| `--danger` / `--danger-bg` | `#A3271F` / `#F6E6E4` | số tiền hoặc thông tin không khớp sổ | 6,1:1 trên `--danger-bg` |
-| `--neutral` / `--neutral-bg` | `#4F5864` / `#ECEDEF` | chưa đối chiếu được | 6,2:1 trên `--neutral-bg` |
-| `--info` / `--info-bg` | `#38506E` / `#E6EBF1` | chưa đọc được bill | 6,9:1 trên `--info-bg` |
+| `--ink` | `#111827` | chữ chính | 16,4:1 trên `--bg` |
+| `--ink-soft` | `#4B5563` | chữ phụ | 7,0:1 trên `--bg` |
+| `--line` | `#E5E7EB` | viền thẻ, đường kẻ | |
+| `--accent` | `#3346D3` | nút chính, liên kết, viền focus | chữ trắng trên `--accent` 7,1:1; `--accent` trên `--bg` 6,6:1 |
+| `--ok` / `--ok-bg` | `#0B5C47` / `#E7F5EF` | khớp sổ | 7,1:1 (nhãn nhỏ `#0F7B5F`: 4,65:1) |
+| `--warn` / `--warn-bg` | `#6B3A00` / `#FDF3E3` | chưa thấy trong sổ | 8,6:1 (nhãn nhỏ `#8A4B00`: 6,2:1) |
+| `--danger` / `--danger-bg` | `#8C1D13` / `#FDECEA` | số tiền hoặc thông tin không khớp sổ | 8,0:1 (nhãn nhỏ `#B42318`: 5,8:1) |
+| `--neutral` / `--neutral-bg` | `#374151` / `#EEF0F3` | chưa đối chiếu được | 9,0:1 |
+| `--info` / `--info-bg` | `#1B2580` / `#EEF0FB` | chưa đọc được bill | 11,4:1 |
 
-Tỷ lệ tính theo công thức WCAG 2.x; mọi cặp chữ và nền đều từ 4,5:1 trở lên. Nút chính: chữ trắng trên `--ink`, 16,7:1.
+Tỷ lệ tính theo công thức WCAG 2.x; mọi cặp chữ và nền đều từ 4,5:1 trở lên.
 
-Màu trạng thái không bao giờ là tín hiệu duy nhất: mỗi trạng thái có tiêu đề chữ và một ký hiệu (✓, ≠, …, ?, ↻).
+Màu trạng thái không bao giờ là tín hiệu duy nhất: mỗi trạng thái có tiêu đề chữ và một biểu tượng (dấu tích, tam giác cảnh báo, đồng hồ, dấu hỏi, mũi tên chụp lại).
 
 ## Phông chữ
 
@@ -72,3 +74,13 @@ Màu đi theo `verdict` (RECEIVED xanh `--ok`, TAMPERED_SUSPECTED đỏ gạch `
 - Kết quả và lỗi được thông báo qua vùng `aria-live="polite"`; khi kết quả hiện, focus chuyển tới tiêu đề trạng thái.
 - Vùng chọn ảnh dùng được bằng bàn phím, kéo thả, hoặc dán ảnh (Ctrl+V).
 - Ảnh có chữ thay thế; trạng thái có chữ, không chỉ dựa vào màu.
+
+## Cập nhật 30/11: bám bản giao diện tham khảo
+
+Màn đầu: tiêu đề có biểu tượng và tên cửa hàng mẫu, dải "Đã liên kết sổ Ví Mẫu (giả lập)", thẻ tải ảnh có nút "Chụp hoặc chọn ảnh" và nút dán, dòng "Ảnh tự xóa sau 7 ngày · số tài khoản được che", danh sách bill mẫu kèm số tiền. Ô "Mã cửa hàng" và mã giám khảo chuyển vào mục "Cài đặt nâng cao"; cửa hàng mẫu được chọn sẵn, người dùng gõ mã khác thì dải liên kết đổi theo.
+
+Màn kết quả, theo thứ tự: banner trạng thái có biểu tượng (kèm nhãn kết luận của hệ thống nếu khác tiêu đề, một lý do, thanh mức rủi ro 3 nấc bằng chữ), khung "Điểm dừng", ảnh bill kèm số tiền và cách đọc bằng chữ, "Bằng chứng" (ba hàng luôn hiện: Đối soát sổ, Pháp y ảnh, Nhất quán mẫu), bảng "Từng trường so với sổ" (hàng không khớp tô màu và ghi "Không khớp" bằng chữ), hộp "Vì sao chỉ có ảnh thì chưa đủ?" (chỉ khi chưa thấy trong sổ), và mục "Xem chi tiết" thu gọn chứa thời gian từng lớp.
+
+Giữ nguyên các ràng buộc cũ (có test): không in số rủi ro thập phân, không có câu trấn an về ảnh, "Chưa kiểm tra ảnh" khi pháp y không chạy, không dùng tên hay màu của MoMo.
+
+Chưa có so với bản tham khảo, vì thiếu dữ liệu hoặc ngoài phạm vi: bản đồ nhiệt và điểm vùng nghi sửa (pháp y không triển khai), "Soi gần đây" và lịch sử, thanh điều hướng bốn tab, chuông thông báo, các nút nối với sổ ("Mở giao dịch trong sổ", "Báo bill này"), bảng chuyên viên rủi ro và radar xưởng bill giả.

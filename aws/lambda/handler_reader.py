@@ -102,9 +102,12 @@ def _get_s3_client() -> Any:
 # Lambda gives the init phase 10 s and kills it after that; init also gets boosted CPU, unlike the
 # time between requests. The OCR runtime import, the engine build and the first inference took
 # 9.75-10 s together on AWS, so one daemon thread does all three and init waits for it only until
-# ``_INIT_BUDGET_S`` after the process started. If it is not done by then, init returns anyway and
-# the first request waits for the thread BEFORE it reads S3 (the thread would starve the S3 read).
-_INIT_BUDGET_S = 8.0
+# ``_INIT_BUDGET_S`` after this module was imported. The runtime start-up and the imports before that
+# also count against the 10 s, so 8 s was too much: the first cold start after a deploy (engine build
+# 7 s instead of 1-2 s) hit `Init Duration: 9999 ms, Status: timeout` on 2026-11-30. If the thread is not
+# done by then, init returns anyway and the first request waits for it BEFORE it reads S3 (the thread
+# would starve the S3 read); that wait is bounded by the time left in the request.
+_INIT_BUDGET_S = 5.0
 _WARM_DONE = threading.Event()
 _WARM_LOCK = threading.Lock()
 _WARM_THREAD: threading.Thread | None = None

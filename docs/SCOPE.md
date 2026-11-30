@@ -17,7 +17,7 @@ Trạng thái được ghi theo hai mức:
 | Kiểm tra nhất quán mẫu bill | 11 luật theo mẫu của từng thương hiệu giả lập: định dạng mã giao dịch, ngày trong mã khớp ngày trên bill, chữ trạng thái, định dạng số tiền, khoảng cách bố cục so với mẫu, dòng lạ ở chân bill… | **Chạy trên AWS.** Ngưỡng bố cục khóa ở 0,1039 trên tập kiểm định. Sau khi sửa luật dòng lạ ở chân bill (so gần đúng, thêm nút "Chia sẻ" và "Lưu ảnh"), không bill thật nào của tập kiểm định bị báo nhầm ở luật này (24 trên 111 trước đó). Luật này không phân biệt được bill giả: trên 82 bill giả của tập kiểm định nó báo 1 bill, vì các bill giả đó không chèn chữ vào chân bill. Smoke test trên AWS: `datetime_plausible` báo ở cả ba bill mẫu, đúng thiết kế vì ngày trên bill là 29/11. |
 | Bảng quyết định và luật cứng | Kết luận do mã Python quyết định, không do mô hình ngôn ngữ. Ba luật cứng chạy sau cùng: (1) có sổ mà không có giao dịch khớp thì không bao giờ ra "Đã nhận tiền"; (2) mã giao dịch khớp nhưng số tiền lệch thì ít nhất là "Ảnh có dấu hiệu sửa"; (3) mô hình ngôn ngữ chỉ trích xuất. "Đã nhận tiền" cần khớp sổ chặt: khớp cả mã giao dịch và số tiền, hoặc (khi bill không có mã) khớp số tiền, thời gian, người gửi với đúng một giao dịch. Mỗi kết luận có một câu giải thích và một câu "việc nên làm" cố định, trung tính. | Đã viết và kiểm thử, chưa chạy trên AWS. Luật cứng có property test 10.000 mẫu. Điểm rủi ro ở chế độ hiện tại (rules-only) là điểm dựa trên luật, không phải xác suất; ngưỡng Cao và Vừa được khóa trên tập kiểm định ngày 30/11 (báo nhầm 1/112 bill thật ở mức Cao, 5/112 ở mức Vừa), nên chỉ hiện dạng Cao, Vừa, Thấp kèm chữ "ước lượng". |
 | Điều phối và API | `POST /uploads`, `POST /check`, `GET /check/{id}`, `DELETE /check/{id}`. Gọi đọc bill, rồi đối soát sổ và kiểm tra mẫu song song, rồi ra kết luận và lưu 7 ngày. Mỗi lớp có thời gian riêng trong kết quả; một lượt soi giữ dưới 25 giây (không hứa mục tiêu 5 giây). Ba bill mẫu được lưu kết quả sau lần chạy đầu. Cờ cảnh báo khi một mã giao dịch đã khớp sổ ở lượt soi trước. | Đã viết và kiểm thử với AWS giả lập; template SAM qua cfn-lint; chưa chạy trên AWS. |
-| Giao diện người bán | Tải ảnh, kéo thả hoặc dán; ba bill mẫu bấm thử; màn chờ với các bước thật; màn kết quả có kết luận, một lý do, việc nên làm, số tiền kèm cách đọc bằng chữ, và nút xóa ảnh. Không dùng tên, logo, màu hay bố cục của ví hay ngân hàng nào. | Đã viết và kiểm thử (test logic và build), chưa chạy với API thật trên AWS. Chưa chọn nơi host trang. |
+| Giao diện người bán | Tải ảnh, kéo thả hoặc dán; ba bill mẫu bấm thử; màn chờ với các bước thật; màn kết quả có kết luận, một lý do, việc nên làm, số tiền kèm cách đọc bằng chữ, và nút xóa ảnh. Không dùng tên, logo, màu hay bố cục của ví hay ngân hàng nào. | Đã viết, kiểm thử (58 test logic, build) và xem bằng ảnh chụp màn hình trên máy; chưa chạy với API thật bằng trình duyệt. Bám bản giao diện tham khảo ở màn tải ảnh và màn kết quả (docs/DESIGN.md, 30/11). Không có lịch sử, thanh điều hướng, bản đồ nhiệt, bảng chuyên viên. Chưa chọn nơi host trang. |
 | Hạn mức | Hai nhóm lượt soi tách riêng (công khai và giám khảo, có mã riêng). Mỗi nhóm có trần mỗi phiên mỗi ngày, trần cả nhóm mỗi ngày và trần trọn đời; số URL tải lên mỗi ngày cũng có trần. Hết lượt thì trả thông báo tiếng Việt và không gọi mô hình. API có giới hạn tốc độ. | Đã viết và kiểm thử, chưa chạy trên AWS. |
 
 ## 2. Nghiên cứu, không triển khai: pháp y ảnh
@@ -71,6 +71,27 @@ Vì vậy thiết kế dùng điểm cả ảnh (trung bình 0,5% điểm ảnh 
 
 - **Chế độ không có sổ gần như không bắt được bill giả.** Khi không thể khớp sổ, kết luận dựa vào điểm rủi ro rules-only (hệ số thiết kế, ngưỡng khóa trên val ngày 30/11, `scripts/lock-rules-only.py`). Điểm này chỉ lấy từ số luật vi phạm và khoảng cách bố cục. Trên 83 bill giả của tập val, mức Cao bắt được 0 bill và mức Vừa bắt được 5 bill (F1 3/33, F3 hoàn hảo 1/17, F3 có lỗi mẫu 1/16, F4 0/17); đây là kết quả âm. Việc bắt bill giả ở chế độ có sổ đến từ sổ (số tiền lệch cho điểm 1,0 và luật cứng 2), không từ bố cục.
 - **Bill thật vẫn có thể ra "Ảnh có dấu hiệu sửa" khi không có sổ.** Trên 112 bill thật của val, 1 bill (0,9%) chạm ngưỡng Cao và 5 bill (4,5%) chạm ngưỡng Vừa; đây là số trên tập kiểm định, không bảo đảm cho bill mới. Bill có `layout_distance` từ khoảng 0,104 trở lên chạm ngưỡng Cao. Khi sổ khớp, kết luận vẫn là "Đã nhận tiền" cho mọi bill thật đã đo.
+
+## Chưa có hoặc chưa đo (cập nhật 30/11)
+
+So với kế hoạch ban đầu (bản nghiên cứu đề tài C), những điều dưới đây chưa có trong sản phẩm hoặc chưa có số đo. Mọi số trong tài liệu này là số trên tập kiểm định (val), trừ khi ghi khác.
+
+| Hạng mục theo kế hoạch | Tình trạng |
+|---|---|
+| Pháp y ảnh trong sản phẩm và bản đồ nhiệt ("vùng bị sửa được tô sáng") | Không có. Pháp y chỉ là kết quả nghiên cứu (mục 2) |
+| Hợp nhất LightGBM có hiệu chỉnh; lời giải thích bằng mô hình | Không có. Chạy rules-only và câu giải thích cố định (mục 3) |
+| Bảng chuyên viên rủi ro, radar xưởng bill giả, lịch sử, sổ giao dịch | Không có (ngoài phạm vi) |
+| Kịch bản demo 4 (bill sửa bằng AI có dòng chèn lệnh, chế độ không có sổ) | Chưa có. 250 ảnh F2 (Nova Canvas) chưa được sinh. Có ba kịch bản demo |
+| Chạy tập test một lần | **Chưa chạy lần nào.** Không có bản ghi chạy tập test trong `data/metrics/evaluation-results.json`. Vì vậy chưa so được với các mốc đã công bố (TruFor 0,751; DocTamper 0,563; GPT-4o 0,509), vốn đo trên tập test AIForge-Doc |
+| H2 trên tập test, H3/K1, K2, bảng "bỏ từng lớp" theo F1/F2/F3/F4, giả mạo do người làm (Find it again!) | Chưa có. Chỉ có H1 trên val (kết quả âm, mục 2) |
+| 30 ca chèn lệnh trong ảnh, mục tiêu 30/30 | Có bộ ca và mã chạy (`src/soibill/bill_reader/evaluation/injection.py`), chưa có kết quả chạy trên AWS |
+| 50 bill thật của thành viên (báo nhầm trên bill ứng dụng thật) | Không có dữ liệu trong kho mã. Báo nhầm trên bill thật chưa đo |
+| Ngân hàng Lúa | Không có bill nào ở train hay val; tập test có 250 bill thật của Lúa trên tổng 363. Ngưỡng bố cục và ngưỡng rủi ro khóa từ Ví Mẫu và Ngân hàng Sen, nên tỉ lệ báo nhầm trên Lúa chưa biết (bài K1) |
+| Thời gian: "dưới 5 giây ở p95" | Chưa đạt chắc. Đọc bill khi đã ấm có p95 4,3 giây trên 195 bill (mục tiêu của chính lớp này là 2,5 giây); toàn lượt soi qua API đo được 4,1 đến 5,1 giây trên ba lần gọi. Chưa đo p95 của cả lượt soi |
+| Chi phí USD cho 1.000 bill | Chưa tính |
+| AWS Budgets 10 và 16 USD | Không làm được: tài khoản sandbox không có Billing |
+
+Khác với kế hoạch vì môi trường: đọc bill dùng Amazon Nova 2 Lite (sandbox chỉ cho Nova) thay cho Claude Haiku 4.5, và OCR dùng RapidOCR chạy PP-OCRv5 trên ONNX thay cho PaddleOCR (PaddlePaddle không build được trong dung lượng CloudShell).
 
 ## 3. Ngoài phạm vi và hướng phát triển
 

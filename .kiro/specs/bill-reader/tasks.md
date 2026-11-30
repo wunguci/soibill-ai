@@ -329,7 +329,7 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
   - [x] 16.4 Init waits for the warm-up up to 8 s; the first request waits before reading S3
     - Seen on AWS after 16.1: init 911 ms, but the first two smoke requests failed with `STORAGE_ERROR` because the warm-up thread (import 4.5 s, engine 13.8 s, inference 8.2 s outside init) starved the 5 s S3 read
     - `handler_reader._warm_ocr` waits for the thread until `_INIT_BUDGET_S` (8 s) after process start, so init keeps its boosted CPU and still ends under 10 s; `handler` waits for the thread before `_read_object` (key `ocr_wait`); if it is still not ready after validate the reading is OCR_FAILED
-    - Tests in `tests/bill_reader/test_handler_warmup.py`. Measured on AWS 2026-11-28: Init Duration 3989 ms, reader_init total 3735 ms (import 856, engine 1910, warm 704), cold smoke request OK with ocr_wait 0; one sample only
+    - Tests in `tests/bill_reader/test_handler_warmup.py`. Init budget lowered from 8 s to 5 s on 2026-11-30 after a cold start with `Init Duration: 9999 ms, Status: timeout` (engine 7078 ms). Measured on AWS 2026-11-28: Init Duration 3989 ms, reader_init total 3735 ms (import 856, engine 1910, warm 704), cold smoke request OK with ocr_wait 0; one sample only
 
 - [x] 17. Footer rule on genuine bills (2026-11-28)
   - [x] 17.1 `footer_odd_lines`: tolerate OCR damage in the footer zone
@@ -342,6 +342,10 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - `calibration --readings-dir`: LEDGER_TXN_TIME_TOLERANCE_S 300, LEDGER_FUZZY_WINDOW_S 1800 (unchanged), LAYOUT_DISTANCE_LIMIT 0.105 to 0.1039; false alarm 0 of 112; no negative results. Applied: `aws/template.yaml` default and `config.LAYOUT_DISTANCE_LIMIT_DEFAULT` set to 0.1039, `.env.example` and `docs/HANDOFF.md` updated
     - `run_report` wrote `bill_reader.val_runs` to `data/metrics/evaluation-results.json`: warm p95 of `timings_ms.total` 4259 ms against the 2500 ms target (`p95_total_warm_pass: false`, a negative result); Fabricated_Value_Rate 0 of 1751; exact `app_name` 48.2% and `status_text` 0.0% (OCR drops diacritics), folded 99.5% and 100.0%
     - `regression --record --from-run`: new reference for Regression_Set_20 (all 20 bills are val), prompt sha256 `2eeab0f86b56` (LF hash)
+
+- [x] 19. Warm-up and UI check (2026-11-30)
+  - [x] 19.1 `scripts/warm-up.sh`: wake reader, ledger, consistency and the Orchestrator before a demo without a Bedrock call (reader gets a missing image key; it waits for OCR before reading S3, so the container and OCR load). Not run on AWS yet
+  - [x] 19.2 Frontend checked on the dev machine (Node 25): `npm ci`, `npm test` 50 passed, `npm run build` (includes `tsc -b`) built. Not run against the real API yet
 
 ## Notes
 
