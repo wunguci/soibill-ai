@@ -205,7 +205,7 @@ def test_demo_hashes_match_the_demo_files():
 
     demo = Path(__file__).resolve().parents[2] / "frontend" / "public" / "demo"
     files = sorted(demo.glob("*.png"))
-    assert len(files) == 3
+    assert len(files) == 4
     assert {hashlib.sha256(f.read_bytes()).hexdigest() for f in files} == ol.DEMO_IMAGE_SHA256
 
 

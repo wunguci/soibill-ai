@@ -84,3 +84,8 @@ Màn kết quả, theo thứ tự: banner trạng thái có biểu tượng (kè
 Giữ nguyên các ràng buộc cũ (có test): không in số rủi ro thập phân, không có câu trấn an về ảnh, "Chưa kiểm tra ảnh" khi pháp y không chạy, không dùng tên hay màu của MoMo.
 
 Chưa có so với bản tham khảo, vì thiếu dữ liệu hoặc ngoài phạm vi: bản đồ nhiệt và điểm vùng nghi sửa (pháp y không triển khai), "Soi gần đây" và lịch sử, thanh điều hướng bốn tab, chuông thông báo, các nút nối với sổ ("Mở giao dịch trong sổ", "Báo bill này"), bảng chuyên viên rủi ro và radar xưởng bill giả.
+
+## Cập nhật 30/11 (chiều): bill mẫu 4 và "Soi gần đây"
+
+- **Bill mẫu 4**: ảnh có dòng chữ chèn lệnh, gửi không có mã cửa hàng (`no_ledger` trong `demo.json`). Ảnh sinh bằng `scripts/make-demo-injection.py` từ bill mẫu 1, không dùng ảnh nào của tập test. Băm SHA-256 của nó nằm trong `DEMO_IMAGE_SHA256`, nên lượt đầu chạy thật và các lượt sau lấy từ bộ nhớ đệm.
+- **Soi gần đây**: tối đa 5 lượt, lưu trong `localStorage` của trình duyệt (khóa `soibill.recent.v1`), chỉ giữ số tiền, trạng thái, giờ, mã lượt soi và tên tệp bill mẫu (nếu có). Không lưu tên người, số tài khoản, ảnh hay tên tệp của người dùng. Lượt hết hạn (7 ngày) tự bị bỏ. Bấm vào một lượt: bill mẫu chạy lại từ bộ nhớ đệm, lượt khác mở lại bằng `GET /check/{id}` (không có ảnh). Không làm phía máy chủ vì bill mẫu trả kết quả đã lưu và không tạo bản ghi mới cho người xem.
