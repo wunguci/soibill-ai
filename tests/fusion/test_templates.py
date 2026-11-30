@@ -4,7 +4,7 @@ from __future__ import annotations
 import unicodedata
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 
 from soibill.forensics import result as fr
 from soibill.fusion.result import build_timings, contains_forbidden_term
@@ -22,7 +22,7 @@ from soibill.fusion.types import LayerStatus, ThresholdEntry, Verdict
 from soibill.fusion.verdict import build_check_result
 
 from . import helpers as h
-from .strategies import evidence_sets
+from .strategies import evidence_sets, light_evidence_sets
 
 # Phrases that would contradict a verdict, from requirement 9.3, plus the sentences that review
 # 29/11 found under a TAMPERED_SUSPECTED verdict.
@@ -193,22 +193,86 @@ def test_model_high_risk_on_not_found_ledger_uses_the_signals_text():
 
 
 # --- property: verdict and texts never contradict ---------------------------------------------
-# Feature: fusion-and-ui, review 29/11: no contradicting (verdict, explanation_vi) pair
-@settings(max_examples=300)
-@given(evidence_sets())
-def test_property_no_contradicting_verdict_and_explanation(evidence):
+# --- property: each sentence is backed by the evidence (review 30/11, bug 4) -------------------
+# The facts below are computed here from the raw Evidence_Set, independently of templates.py and
+# rules.py, so the test cannot pass just by reading back the template table.
+NO_TXN_RECEIVED = "số tiền, thời gian và người gửi khớp"
+TXN_RECEIVED = "số tiền và mã giao dịch khớp"
+LEDGER_DIFFERS = "khác với giao dịch tương ứng trong sổ"
+RETAKE = "chưa đọc được số tiền hoặc mã giao dịch"
+NO_LEDGER = "chưa liên kết sổ"
+
+
+def _field_read(evidence, key: str) -> bool:
+    f = evidence.bill_reading.get("fields", {}).get(key) or {}
+    return f.get("status") == "READ"
+
+
+def _txn_readable(evidence) -> bool:
+    f = evidence.bill_reading.get("fields", {}).get("txn_id") or {}
+    value = f.get("value")
+    return f.get("status") == "READ" and isinstance(value, str) and "".join(value.split()) != ""
+
+
+def _retake(evidence) -> bool:
+    return evidence.bill_reading.get("reader_status") != "OK" or (
+        not _field_read(evidence, "txn_id") and not _field_read(evidence, "amount_vnd"))
+
+
+def _check_backed(evidence):
     r = _result(evidence)
-    verdict = Verdict(r["verdict"])
-    allowed = {explanation_template(verdict, c) for c in CONDITIONS_BY_VERDICT[verdict]}
-    assert r["explanation_vi"] in allowed
+    verdict = r["verdict"]
     text = _lower(r["explanation_vi"])
-    assert not any(p in text for p in CONTRADICT[verdict.value]), (verdict, text)
+    status = evidence.ledger["ledger"]["status"]
+
+    # RECEIVED "no_txn" exactly when the bill has no readable txn_id.
+    if NO_TXN_RECEIVED in text:
+        assert verdict == "RECEIVED" and not _txn_readable(evidence)
+    if TXN_RECEIVED in text:
+        assert verdict == "RECEIVED" and _txn_readable(evidence)
+    if verdict == "RECEIVED":
+        assert (NO_TXN_RECEIVED in text) != _txn_readable(evidence)
+
+    # "differs from the matching ledger row" only when the ledger reported a mismatch.
+    if LEDGER_DIFFERS in text:
+        assert status == "mismatch"
+    if verdict == "TAMPERED_SUSPECTED" and status == "mismatch":
+        assert LEDGER_DIFFERS in text
+
+    # "could not read the amount or code" only under Retake_Condition.
+    if RETAKE in text:
+        assert _retake(evidence) and verdict == "NOT_FOUND"
+
+    # "no ledger linked" only when there is no ledger.
+    if NO_LEDGER in text:
+        assert status == "no_ledger"
+
+    # Stop points follow the verdict.
     stop = _lower(r["stop_point"])
-    if verdict is Verdict.TAMPERED_SUSPECTED:
+    if verdict == "TAMPERED_SUSPECTED":
         assert "đừng giao hàng" in stop
-    if verdict is Verdict.RECEIVED:
+    if verdict == "RECEIVED":
         assert "đừng giao hàng" not in stop
-    assert r["stop_point"] in {stop_point(verdict, c) for c in CONDITIONS_BY_VERDICT[verdict]}
+
+
+# Feature: fusion-and-ui, review 30/11: no explanation without the evidence it states
+@settings(max_examples=500)
+@given(evidence_sets())
+@example(h.evidence(reading_=h.reading(unreadable=("txn_id",)),
+                    ledger_=h.ledger("match", matched_on=("amount_vnd", "datetime", "sender_name"), candidates=1)))
+@example(h.evidence(reading_=h.reading(reader_status="OCR_FAILED"),
+                    ledger_=h.ledger("mismatch", mismatched=("amount_vnd",), matched_on=("txn_id",))))
+@example(h.evidence(ledger_=h.ledger("no_ledger", matched_on=()), consistency_=h.consistency(layout_distance=0.12)))
+def test_property_explanation_is_backed_by_the_evidence(evidence):
+    _check_backed(evidence)
+
+
+# The broad strategy rarely builds a RECEIVED bill without a readable txn_id; this one draws the
+# ledger fields, the candidate count and a readable or unreadable txn_id directly.
+@settings(max_examples=500)
+@given(light_evidence_sets())
+def test_property_explanation_is_backed_by_the_evidence_ledger_cases(evidence):
+    _check_backed(evidence)
 
 
 def test_skipped_not_deployed_text_stays_neutral():
