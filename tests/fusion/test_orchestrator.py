@@ -217,11 +217,16 @@ def test_validation_order_and_no_layer_call():
     (b"GIF89a not an image", 415, "UNSUPPORTED_FORMAT"),
     (b"\x89PNG\r\n\x1a\n" + b"broken", 422, "IMAGE_UNREADABLE"),
     (b"", 422, "IMAGE_UNREADABLE"),
+    ("huge", 422, "IMAGE_UNREADABLE"),  # 12000 x 12000 PNG under 1 MB (review 30/11)
 ])
 def test_bad_objects_are_deleted_and_quota_is_given_back(monkeypatch, data, status, code):
     monkeypatch.setenv("PUBLIC_SESSION_DAILY", "1")
     monkeypatch.setenv("PUBLIC_GLOBAL_DAILY", "1")
     monkeypatch.setenv("LIFETIME_CAP_PUBLIC", "1")
+    if data == "huge":
+        from .test_image_limits import huge_png
+
+        data = huge_png()
     w = World()
     w.upload(data)
     resp = _check(w)

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import io
 import logging
+import warnings
 from dataclasses import dataclass
 from enum import Enum
 from typing import Literal
@@ -26,6 +27,9 @@ logger = logging.getLogger(__name__)
 
 MAX_BYTES = 10_485_760
 MAX_LONG_SIDE = 2000
+# Decoded size limit (review 30/11): a small PNG can declare a huge canvas and exhaust Lambda
+# memory on load(). 40 Mpx is 160 MB as RGBA, far above any phone screenshot or scan.
+MAX_PIXELS = 40_000_000
 DOWNSCALE_RESAMPLING = Image.Resampling.LANCZOS
 JPEG_QUALITY = 95
 
@@ -101,9 +105,18 @@ def validate_and_prepare(raw: bytes) -> PreparedImage | ImageError:
     if fmt is None:
         return _reject(ImageError.UNSUPPORTED_FORMAT, size)
     try:
-        with Image.open(io.BytesIO(raw)) as img:
+        with warnings.catch_warnings():
+            # Pillow's own bomb check warns (or raises) at open; treat both as unreadable.
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            img = Image.open(io.BytesIO(raw))  # lazy: reads the header only
+    except Exception:  # noqa: BLE001 - includes DecompressionBombError and the warning above
+        return _reject(ImageError.IMAGE_UNREADABLE, size)
+    try:
+        with img:
+            if img.width < 1 or img.height < 1 or img.width * img.height > MAX_PIXELS:
+                return _reject(ImageError.IMAGE_UNREADABLE, size)
             img.load()
-            if img.format != fmt or img.width < 1 or img.height < 1:
+            if img.format != fmt:
                 return _reject(ImageError.IMAGE_UNREADABLE, size)
             width, height = img.width, img.height
             if max(width, height) <= MAX_LONG_SIDE:
