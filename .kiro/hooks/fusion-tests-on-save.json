@@ -1,1 +1,1 @@
-﻿{"version":"v1","hooks":[{"name":"Run fusion tests on save","trigger":"PostFileSave","matcher":"src[\\\\/]soibill[\\\\/]fusion[\\\\/].*\\.py$","action":{"type":"command","command":"python -m pytest tests/fusion -q"}}]}
+{"version":"v1","hooks":[{"name":"Run fusion tests on save","trigger":"PostFileSave","matcher":"src[\\\\/]soibill[\\\\/]fusion[\\\\/].*\\.py$","action":{"type":"command","command":".venv\\Scripts\\python -m pytest tests/fusion -q -m \"not slow\" --basetemp=.pt_tmp"}}]}

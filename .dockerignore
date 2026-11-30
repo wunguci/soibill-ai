@@ -12,5 +12,7 @@
 !aws/lambda/handler_reader.py
 !aws/lambda/handler_ledger.py
 !aws/lambda/handler_consistency.py
+!aws/lambda/handler_fusion.py
+!aws/lambda/orchestrator.py
 **/__pycache__
 **/*.pyc

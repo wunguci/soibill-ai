@@ -1,0 +1,83 @@
+# Phạm vi của SoiBill
+
+Tài liệu cho người đọc bên ngoài (ban giám khảo). Nó nói SoiBill làm được gì hôm nay, phần nào chỉ dừng ở nghiên cứu, và phần nào nằm ngoài phạm vi. Lý do của từng quyết định nằm trong `docs/DECISIONS.md`.
+
+SoiBill trả lời câu hỏi của người bán: "tiền trong bill chuyển khoản này đã vào sổ của tôi chưa?". Kết quả là một trong ba kết luận: Đã nhận tiền, Chưa thấy tiền (đừng giao hàng), hoặc Ảnh có dấu hiệu sửa. Mọi dữ liệu trong bản demo là dữ liệu giả lập, với các thương hiệu giả Ví Mẫu, Ngân hàng Sen và Ngân hàng Lúa.
+
+Trạng thái được ghi theo hai mức:
+- **Chạy trên AWS**: đã deploy lên tài khoản AWS của cuộc thi và đã chạy smoke test.
+- **Đã viết và kiểm thử, chưa chạy trên AWS**: có mã và test tự động chạy được trên máy, nhưng chưa deploy hoặc chưa smoke test.
+
+## 1. Đã triển khai
+
+| Khả năng | Người dùng thấy gì | Trạng thái |
+|---|---|---|
+| Đọc bill có kiểm chứng | OCR (PP-OCRv5 qua RapidOCR) cộng Amazon Nova 2 Lite đọc 9 trường của bill. Từng giá trị Nova trả về được đối chiếu lại với chữ OCR thật trên ảnh; trường nào không khớp thì ghi "chưa đọc được", không bịa. Lời lẽ hay lệnh viết trong ảnh không ảnh hưởng tới kết luận: kết luận chỉ dựa trên giá trị các trường đã được đối chiếu lại với chữ OCR (luật cứng 3). | **Chạy trên AWS.** Smoke test lần đầu ngày 27/11 cho thấy lỗi lấy tên cửa hàng làm người gửi; bản sửa đã có trong mã (Nova 2 Lite, kiểm tra vai người gửi và người nhận theo dòng nhãn), nhưng repo chưa ghi kết quả smoke test lại. |
+| Đối soát sổ giao dịch | Tra mã giao dịch trong sổ của người bán; nếu không đọc được mã thì tìm theo số tiền, thời gian và người gửi. So từng trường: khớp, lệch, hay chưa so. | **Chạy trên AWS** (sổ giả lập nạp vào DynamoDB). Kết quả smoke test giống dòng trên. |
+| Kiểm tra nhất quán mẫu bill | 11 luật theo mẫu của từng thương hiệu giả lập: định dạng mã giao dịch, ngày trong mã khớp ngày trên bill, chữ trạng thái, định dạng số tiền, khoảng cách bố cục so với mẫu, dòng lạ ở chân bill… | **Chạy trên AWS.** Smoke test lần đầu báo nhầm hai luật vì OCR làm mất dấu tiếng Việt; bản sửa đã có trong mã, chưa có kết quả smoke test lại. |
+| Bảng quyết định và luật cứng | Kết luận do mã Python quyết định, không do mô hình ngôn ngữ. Ba luật cứng chạy sau cùng: (1) có sổ mà không có giao dịch khớp thì không bao giờ ra "Đã nhận tiền"; (2) mã giao dịch khớp nhưng số tiền lệch thì ít nhất là "Ảnh có dấu hiệu sửa"; (3) mô hình ngôn ngữ chỉ trích xuất. "Đã nhận tiền" cần khớp sổ chặt: khớp cả mã giao dịch và số tiền, hoặc (khi bill không có mã) khớp số tiền, thời gian, người gửi với đúng một giao dịch. Mỗi kết luận có một câu giải thích và một câu "việc nên làm" cố định, trung tính. | Đã viết và kiểm thử, chưa chạy trên AWS. Luật cứng có property test 10.000 mẫu. Điểm rủi ro ở chế độ hiện tại (rules-only) chưa được hiệu chỉnh trên tập kiểm định, nên chỉ hiện dạng Cao, Vừa, Thấp kèm chữ "ước lượng". |
+| Điều phối và API | `POST /uploads`, `POST /check`, `GET /check/{id}`, `DELETE /check/{id}`. Gọi đọc bill, rồi đối soát sổ và kiểm tra mẫu song song, rồi ra kết luận và lưu 7 ngày. Mỗi lớp có thời gian riêng trong kết quả; một lượt soi giữ dưới 25 giây (không hứa mục tiêu 5 giây). Ba bill mẫu được lưu kết quả sau lần chạy đầu. Cờ cảnh báo khi một mã giao dịch đã khớp sổ ở lượt soi trước. | Đã viết và kiểm thử với AWS giả lập; template SAM qua cfn-lint; chưa chạy trên AWS. |
+| Giao diện người bán | Tải ảnh, kéo thả hoặc dán; ba bill mẫu bấm thử; màn chờ với các bước thật; màn kết quả có kết luận, một lý do, việc nên làm, số tiền kèm cách đọc bằng chữ, và nút xóa ảnh. Không dùng tên, logo, màu hay bố cục của ví hay ngân hàng nào. | Đã viết và kiểm thử (test logic và build), chưa chạy với API thật trên AWS. Chưa chọn nơi host trang. |
+| Hạn mức | Hai nhóm lượt soi tách riêng (công khai và giám khảo, có mã riêng). Mỗi nhóm có trần mỗi phiên mỗi ngày, trần cả nhóm mỗi ngày và trần trọn đời; số URL tải lên mỗi ngày cũng có trần. Hết lượt thì trả thông báo tiếng Việt và không gọi mô hình. API có giới hạn tốc độ. | Đã viết và kiểm thử, chưa chạy trên AWS. |
+
+## 2. Nghiên cứu, không triển khai: pháp y ảnh
+
+Mô hình pháp y ảnh được huấn luyện và đo trên Kaggle (notebook 01 đến 06d trong `notebooks/`), nhưng **không chạy trong sản phẩm**. Mọi kết quả trả về có `forensics.status` = `SKIPPED_NOT_DEPLOYED`, và giao diện ghi "Chưa kiểm tra ảnh". Kết luận hiện chỉ dựa trên sổ và nội dung bill.
+
+| Notebook | Nội dung |
+|---|---|
+| 01, 02 | Chuẩn bị dữ liệu công khai (AIForge-Doc, DocTamper) và sinh bộ SoiBill-VN (bill giả lập, các kiểu sửa F1, F3, F4) |
+| 03 | Tái lập mốc TruFor trên tập test AIForge-Doc: AUC 0,755 (công bố 0,751) |
+| 04, 04b | Tinh chỉnh SegFormer-B2 thêm ba kênh nhiễu SRM (`soibill-forensics-v2`), xuất ONNX fp32 (110 MB) |
+| 05, 05b | So với TruFor trên cùng ảnh của tập kiểm định; kiểm tra giả thuyết H1 |
+| 06, 06b, 06c, 06d | Khóa ngưỡng trên tập kiểm định; đo tốc độ CPU, chia tile và chạy song song |
+| 07 | Chạy tập test một lần. **Chưa chạy**, nên chưa có con số nào trên tập test của mô hình này. |
+
+**Kết quả trên tập kiểm định (val).** Tất cả đo ngày 26 và 27/11, `GLOBAL_SEED` = 42, mọi ảnh đi qua cùng một bước hậu xử lý ngẫu nhiên.
+
+| Tập | Ảnh sửa / ảnh không sửa điểm ảnh | AUC mô hình (KTC 95%) | AUC TruFor, cùng ảnh (KTC 95%) |
+|---|---|---|---|
+| AIForge-Doc val | 253 / 252 | 0,908 (0,882 đến 0,933) | 0,539 (0,488 đến 0,591) |
+| SoiBill-VN val | 50 / 145 | 0,829 (0,748 đến 0,906) | 0,556 (0,464 đến 0,643) |
+
+Ở bảng AUC, nhóm "không sửa điểm ảnh" của SoiBill-VN gồm 145 ảnh: 112 bill thật và 33 bill F3 dựng lại từ mẫu (16 F3 có lỗi mẫu, 17 F3 không lỗi), đều mang nhãn 0 trong `data/metrics/forensics-val-scores-v2-all.csv`. Lý do: F3 là bill giả nhưng không có vùng nào bị sửa điểm ảnh, nên với bài toán pháp y điểm ảnh chúng được tính như ảnh không sửa. Bảng ngưỡng bên dưới chỉ tính 112 bill thật ở mẫu số báo nhầm. 50 ảnh sửa gồm 33 F1 và 17 F4.
+
+Ở ngưỡng đang dùng (điểm fp32 trên CPU, `data/metrics/forensics-lock-v2-cpu.json`, khóa `val_report`; cỡ mẫu lấy từ `data/metrics/forensics-lock-v2.json`, cùng các ảnh val):
+
+| Miền | Ảnh sửa / ảnh thật | Bắt được | Báo nhầm |
+|---|---|---|---|
+| Tài liệu scan (AIForge-Doc val) | 253 / 252 | 150 (59,3%) | 2 (0,8%) |
+| SoiBill-VN val | 50 / 112 | 27 (54%) | 1 (0,9%) |
+
+Điều kiện kèm theo:
+- Checkpoint được chọn trên một phần 150 ảnh của chính tập AIForge-Doc val, nên AUC 0,908 hơi lạc quan.
+- Ngưỡng đang dùng nằm trong `src/soibill/forensics/thresholds.json` (`locked_on` 2026-11-26): 0,9873 cho SoiBill-VN, 0,9884 cho tài liệu scan. Bản này khóa lại trên điểm fp32 của CPU (runtime sản phẩm) và thay cho bản khóa ngày 27/11 trên điểm GPU fp16 (0,9872 cho SoiBill-VN, `forensics-lock-v2.json`). Ở cả hai ngưỡng, số bắt được và số báo nhầm ở bảng trên như nhau. Ngưỡng của ảnh chụp màn hình điện thoại thật là tạm, chép từ SoiBill-VN, vì tập kiểm định không có bill điện thoại thật.
+- Ngưỡng được đặt để báo nhầm khoảng 1% bill thật trên tập kiểm định (`target_false_alarm_rate` = 0,01); đây không phải bảo đảm cho bill mới. Mẫu số nhỏ: SoiBill-VN báo nhầm 1 trên 112 bill thật, cận trên 95% theo Wilson là 4,9%; tài liệu scan báo nhầm 2 trên 252 ảnh thật, cận trên 95% theo Wilson là 2,9%.
+- Các mốc đã công bố (TruFor 0,751; DocTamper 0,563; GPT-4o 0,509) đo trên tập **test** AIForge-Doc. Các số của mô hình ở bảng trên là số **val**, nên không so trực tiếp được với các mốc đó.
+- Bill dựng lại từ mẫu (F3) không có vùng sửa điểm ảnh: mô hình bắt được 0 trên 33 ở ngưỡng đã khóa. Loại này do lớp kiểm tra mẫu và lớp đối soát sổ đảm nhận.
+
+**H1 là kết quả âm.** Giả thuyết H1 nói rằng chấm điểm theo trường (chỉ nhìn vùng số tiền, mã giao dịch…) tốt hơn chấm điểm cả ảnh. Trên tập kiểm định, H1 không được ủng hộ:
+- AIForge-Doc: theo trường 0,762, so với cách cả ảnh tốt nhất (giá trị lớn nhất) 0,946. Chênh −0,184 (KTC 95% −0,231 đến −0,140).
+- SoiBill-VN: theo trường 0,823, so với trung bình 0,5% điểm ảnh cao nhất 0,829. Chênh −0,006 (KTC 95% −0,020 đến 0,005).
+
+Vì vậy thiết kế dùng điểm cả ảnh (trung bình 0,5% điểm ảnh cao nhất); điểm theo trường chỉ dùng để chỉ ra trường đáng ngờ.
+
+**Độ trễ: ước tính, chưa đo trên Lambda.** Số đo trên CPU Kaggle (4 nhân, ONNX fp32, chia đủ tile 512 px), trong `src/soibill/forensics/runtime_plan.json`:
+- Bill SoiBill-VN, trung vị khoảng 10 tile: p50 13,6 giây, p95 14,6 giây với 4 luồng; p50 16,0 giây, p95 16,2 giây với 2 luồng (gần với Lambda 2 vCPU).
+- Ảnh tài liệu AIForge-Doc lớn hơn: p95 26,3 giây với 4 luồng, 32,1 giây với 2 luồng.
+- CPU của Lambda có thể khác CPU Kaggle, và chưa có lần đo nào trên Lambda. Mức 10 đến 25 giây cho mỗi bill trên Lambda 3.008 MB (`docs/HANDOFF.md`, mục 7) chỉ là ước tính. Vì không vừa thời gian chờ của một lượt soi, pháp y được thiết kế để chạy sau (bất đồng bộ), và phần đó cũng chưa triển khai.
+
+## Rủi ro hiện tại
+
+- **Bill thật có thể ra "Ảnh có dấu hiệu sửa" khi không có sổ hoặc sổ không có dòng.** Khi không thể khớp sổ, kết luận dựa vào điểm rủi ro rules-only, trong đó trọng số bố cục (`RULES_LAYOUT_WEIGHT`) chưa được hiệu chỉnh trên tập kiểm định. Với trọng số hiện tại, bill có `layout_distance` từ 0,1 trở lên chạm ngưỡng rủi ro cao. Trên bill thật, 1,8% (2 trên 112, tập val) đến 3,2% (17 trên 525, tập train) bill có `layout_distance` từ 0,1 trở lên, và chính các bill này ra "Ảnh có dấu hiệu sửa" ở cả hai chế độ không có sổ và có sổ nhưng không có dòng. Con số đo bằng `scripts/measure-layout-distance.py` trên khung đã gán nhãn của `labels.csv`, không phải trên OCR thật. Khi sổ khớp, kết luận vẫn là "Đã nhận tiền" cho mọi bill thật đã đo.
+
+## 3. Ngoài phạm vi và hướng phát triển
+
+| Hạng mục | Lý do |
+|---|---|
+| Hợp nhất bằng LightGBM | Cần một bộ dữ liệu hợp nhất có đủ đầu ra thật của cả năm lớp, mà pháp y chưa chạy; hiện dùng chế độ rules-only, và mã đã chừa chỗ để gắn mô hình sau. |
+| Giải thích bằng mô hình ngôn ngữ | Câu giải thích cố định theo từng kết luận an toàn hơn (không bịa số, không buộc tội), không tốn chi phí, và không cần bộ kiểm duyệt câu chữ. |
+| Bảng chuyên viên rủi ro | Cần xác thực và phân quyền chuyên viên (JWT), hàng đợi và lịch sử quyết định; ưu tiên luồng của người bán trước. |
+| Radar bill tương tự | Cần nhiều lượt soi thật để gom cụm có ý nghĩa; với dữ liệu giả lập thì kết quả không nói lên điều gì. |
+| Xác thực người bán | `seller_id` hiện do trình duyệt gửi lên và chưa gắn với tài khoản, nên ai cũng có thể chọn sổ để đối chiếu; vì vậy bản demo chỉ dùng sổ giả lập. |
+| Kết nối sổ ví hoặc ngân hàng thật | Cần thỏa thuận và API của ví hoặc ngân hàng, cùng yêu cầu về dữ liệu cá nhân; ngoài khả năng của một bản demo trên tài khoản sandbox. |

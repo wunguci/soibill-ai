@@ -34,6 +34,22 @@ Mỗi lần sửa code trên máy: `git push`, rồi trong CloudShell chạy `gi
 mkdir -p ~/soibill-ai/models/forensics && mv ~/model.onnx ~/soibill-ai/models/forensics/
 ```
 
+## 3b. Probe trước khi deploy mốc 4
+
+Trước lần deploy đầu có Orchestrator, chạy probe để biết sandbox có cho phép những gì template cần không:
+
+```bash
+cd ~/soibill-ai && bash scripts/aws-probe-api.sh 2>&1 | tee ~/probe-api.txt
+```
+
+Script tạo ba stack tạm `soibill-probe-api-*` và luôn xóa chúng khi kết thúc, kể cả khi lỗi hay bấm Ctrl+C. Nó không tạo IAM và không gọi Bedrock. Cuối output là bảng `[PASS]`/`[FAIL]` cho từng mục:
+- bảng DynamoDB có ResourcePolicy ghi cả `.../index/*`, và role đọc, ghi được bảng đó (gồm `UpdateItem` có điều kiện và Query trên GSI);
+- presigned POST do role ký, tải lên từ CloudShell, rồi role đọc lại được;
+- tạo và gọi được HTTP API, CORS preflight, và lỗi 429 khi bị giới hạn tốc độ có mang header CORS không;
+- tạo và gọi được Lambda Function URL.
+
+Mục nào `[FAIL]` thì gửi output cho Kiro. Phương án dự phòng tương ứng nằm trong `docs/DECISIONS.md`, mục "Phương án dự phòng".
+
 ## 4. Build và deploy
 
 ```bash
@@ -48,14 +64,22 @@ Khi `--guided` hỏi tham số:
 
 | Tham số | Giá trị |
 |---|---|
-| `ExecutionRoleArn` | `arn:aws:iam::376642292276:role/hackathon-bedrock-lambda` |
+| `ExecutionRoleArn` | `arn:aws:iam::<ACCOUNT_ID>:role/hackathon-bedrock-lambda` (thay `<ACCOUNT_ID>` bằng số tài khoản của đội: `aws sts get-caller-identity --query Account --output text`) |
 | `BedrockReaderModelId` | giữ `us.amazon.nova-2-lite-v1:0` |
+| `AllowedOrigins` | giữ `http://localhost:5173` (chạy giao diện trên máy). Thêm origin khác, cách nhau bằng dấu phẩy, khi đã chọn nơi host giao diện. Không dùng `*`. |
+| `JudgeCodeSha256` | digest của mã giám khảo (mục 6b), hoặc để trống. Giá trị này bị ẩn (NoEcho). |
+| `PublicSessionDaily` … `LifetimeCapJudge` | giữ mặc định 10, 40, 60, 200, 500, 1500 (mục 6b) |
+| `UploadsPublicDaily`, `UploadsJudgeDaily` | giữ 300 và 600 (số URL tải lên mỗi ngày) |
+| `ReaderDeadlineMs`, `ParallelDeadlineMs` | giữ 15000 và 4000 (một lượt soi dưới 25 giây) |
+| `DemoMode` | giữ `true` |
 | Các tham số còn lại | giữ mặc định (đã khóa trên tập val) |
 | Confirm changes before deploy | `y` |
 | Allow SAM CLI IAM role creation | `n` (template không tạo role) |
 | Save arguments to configuration file | `y` |
 
-Từ lần sau chỉ cần `sam build && sam deploy`.
+Từ lần sau chỉ cần `sam build && sam deploy`. Nếu đã lưu `samconfig.toml` từ lần deploy trước khi có Orchestrator, chạy lại `sam deploy --guided` một lần để nhập các tham số mới.
+
+Stack có bốn hàm dùng chung một image (`aws/lambda/Dockerfile`, chọn handler bằng `ImageConfig.Command`): `<stack>-reader`, `<stack>-ledger`, `<stack>-consistency` và `<stack>-orchestrator`. Chỉ Orchestrator có route HTTP (HTTP API với `POST /uploads`, `POST /check`, `GET /check/{id}`, `DELETE /check/{id}`). Bảng `<stack>-checks` lưu lượt soi, bộ đếm lượt và đệm bill mẫu. Không có hàm forensics (phương án A) và không có CloudFront (task 12.2 hoãn).
 
 Xem output của stack:
 
@@ -79,7 +103,22 @@ cd ~/soibill-ai
     -m soibill.ledger.loader --file data/soibill-vn/ledger-mock/ledger.json )
 ```
 
-Kết quả mong đợi: `total=1152 valid=1152 rejected=0`. Các mục trong sổ tự hết hạn sau 7 ngày, nên phải nạp lại trước buổi demo nếu đã quá hạn.
+Kết quả mong đợi: `total=1152 valid=1152 rejected=0`.
+
+### Hạn của sổ giả
+
+Loader đặt `expires_at` = lúc nạp + 7 ngày (spec ledger-reconcile, `TTL_SECONDS` trong `src/soibill/ledger/loader.py`). Sau hạn đó, DynamoDB xóa mục và Ledger_Client coi mục là vắng: bill mẫu 1 sẽ ra `NOT_FOUND` thay vì `RECEIVED`. Đệm bill mẫu cũng giữ 7 ngày, nên kết quả cũ không che lỗi này lâu hơn sổ. Nếu nạp ngày 29/11, sổ hết hạn ngày 06/12. Hạn cuối nộp là 03/12, nhưng buổi demo có thể muộn hơn, và tài khoản bị xóa ngày 15/12.
+
+Xem ngày hết hạn sớm nhất của sổ:
+
+```bash
+aws dynamodb scan --table-name soibill-ledger --projection-expression expires_at --output json \
+  | python3 -c "import json,sys,datetime as d; v=[int(i['expires_at']['N']) for i in json.load(sys.stdin)['Items']]; print(len(v), 'mục, hết hạn sớm nhất', d.datetime.fromtimestamp(min(v)).isoformat() if v else '-')"
+```
+
+Đề xuất (chọn một, chưa làm):
+1. **Nạp lại trước mỗi buổi demo, không đổi mã (khuyên dùng).** Chạy lại đúng lệnh nạp ở trên trong vòng 7 ngày trước buổi demo. Loader ghi đè từng mục bằng `PutItem` nên chạy lại an toàn; mỗi lần khoảng 1.152 lượt ghi, chi phí không đáng kể. Sau khi nạp lại, xóa đệm bill mẫu để lần soi đầu chạy với sổ mới: `aws dynamodb scan --table-name soibill-checks --filter-expression "begins_with(check_id, :d)" --expression-attribute-values '{":d":{"S":"demo#"}}' --projection-expression check_id --output json`, rồi `delete-item` từng khóa in ra.
+2. **Thêm tùy chọn `--ttl-days` cho loader** (mặc định 7, tối đa 15) để sổ giả sống tới hết đời tài khoản. Cách này đổi mã của spec ledger-reconcile (yêu cầu 7 ngày), nên cần trưởng nhóm duyệt trước. Ước lượng khoảng 0,1 ngày kèm test.
 
 ## 6. Kiểm tra nhanh
 
@@ -88,6 +127,101 @@ cd ~/soibill-ai && bash scripts/smoke-test-layers.sh 2>&1 | tee ~/smoke.txt
 ```
 
 Kết quả mong đợi: demo 1 `match`, demo 2 `not_found`, demo 3 `mismatch` có `amount_vnd`.
+
+## 6a. Kiểm tra API và URL tải lên
+
+Lấy địa chỉ API:
+
+```bash
+API=$(aws cloudformation describe-stacks --stack-name soibill --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text); echo "$API"
+TOKEN=$(python3 -c 'import secrets; print("manual_" + secrets.token_urlsafe(24))')
+```
+
+Thử ký URL tải lên (`POST /uploads`). Kết quả mong đợi: HTTP 200 với `upload_url`, `upload_fields` và `image_key` dạng `uploads/<22 ký tự>`:
+
+```bash
+curl -sS -X POST "$API/uploads" -H "X-Client-Token: $TOKEN" -H "Content-Type: application/json" \
+  -d '{"content_type": "image/png"}' | tee /tmp/upload.json; echo
+```
+
+Thử tải một ảnh demo lên bằng URL vừa ký. Kết quả mong đợi: `204`.
+
+```bash
+python3 - <<'PY' > /tmp/upload.sh
+import json, shlex
+up = json.load(open("/tmp/upload.json"))
+args = ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}\n", up["upload_url"]]
+for k, v in up["upload_fields"].items():
+    args += ["-F", f"{k}={v}"]
+args += ["-F", "file=@frontend/public/demo/scenario1_received.png;type=image/png"]
+print(" ".join(shlex.quote(a) for a in args))
+PY
+bash /tmp/upload.sh
+```
+
+Các lỗi thường gặp:
+- `401 UNAUTHORIZED`: thiếu header `X-Client-Token` hoặc token ngắn hơn 22 ký tự.
+- S3 trả `403` khi tải lên: URL đã hết hạn (300 giây), hoặc thiếu trường trong form. Trường `file` phải là phần cuối.
+- Trình duyệt báo lỗi CORS: origin của trang chưa có trong tham số `AllowedOrigins`. Thêm origin rồi deploy lại.
+
+Kiểm tra trần lượt soi: gọi `POST /check` quá `PublicSessionDaily` lần trong một ngày với cùng token phải ra `429 RATE_LIMITED` kèm `Retry-After`, và log của hàm reader không có lần gọi Bedrock mới.
+
+## 6b. Hạn mức và mã giám khảo
+
+Orchestrator có hai pool lượt soi tách riêng: công khai và giám khảo. Mỗi pool có trần theo phiên mỗi ngày, trần cả pool mỗi ngày (giờ +07:00) và trần trọn đời không reset. Chạm trần nào cũng trả HTTP 429 với thông báo tiếng Việt, trước khi gọi bất kỳ lớp nào, nên không tốn lượt gọi Bedrock.
+
+| Biến | Mặc định khi thiếu |
+|---|---|
+| `PUBLIC_SESSION_DAILY` | 10 |
+| `PUBLIC_GLOBAL_DAILY` | 40 |
+| `JUDGE_SESSION_DAILY` | 60 |
+| `JUDGE_GLOBAL_DAILY` | 200 |
+| `LIFETIME_CAP_PUBLIC` | 500 |
+| `LIFETIME_CAP_JUDGE` | 1500 |
+| `UPLOADS_PUBLIC_DAILY` | 300 (URL tải lên mỗi ngày, `POST /uploads`) |
+| `UPLOADS_JUDGE_DAILY` | 600 (khi có mã giám khảo hợp lệ) |
+
+Sinh mã giám khảo ngẫu nhiên (ít nhất 20 ký tự) và digest SHA-256 của nó, ngay trong CloudShell:
+
+```bash
+python3 - <<'PY'
+import hashlib, secrets
+code = secrets.token_urlsafe(24)   # 32 ký tự
+print("Mã gửi riêng cho giám khảo:", code)
+print("JUDGE_CODE_SHA256:", hashlib.sha256(code.encode()).hexdigest())
+PY
+```
+
+- Chỉ đặt **digest** vào biến `JUDGE_CODE_SHA256` của hàm Orchestrator (tham số template hoặc Console). Nhiều mã thì nối các digest bằng dấu phẩy.
+- Gửi mã cho giám khảo qua kênh riêng. Không ghi mã vào repo, nhóm chat chung, log hay ảnh chụp màn hình.
+- Server so sánh bằng `hmac.compare_digest` trên SHA-256. Mã sai được coi như không có mã: lượt soi tính vào pool công khai, và không có thông báo nào khác biệt.
+- Đổi mã: sinh mã mới, thay digest, deploy lại. Mã cũ hết hiệu lực ngay.
+
+## 6c. Smoke test `POST /check`
+
+Sau khi stack có Orchestrator và output `ApiUrl` (và sổ giả đã nạp ở mục 5):
+
+```bash
+cd ~/soibill-ai && bash scripts/smoke-test-check.sh 2>&1 | tee ~/smoke-check.txt
+```
+
+Script tạo một Client_Token ngẫu nhiên. Với mỗi ảnh demo, nó in mã HTTP của từng bước: 1 `POST /uploads`, 2 tải lên S3 (mong đợi 204), 3 `POST /check`, 4 `GET /check/{id}`, 5 `DELETE /check/{id}` (mong đợi 204). Sau bước 3 nó in kết luận, `cached`, `layer_status`, cờ và `timings_ms` của từng lớp. Kết quả mong đợi: demo 1 `RECEIVED`, demo 2 `NOT_FOUND`, demo 3 `TAMPERED_SUSPECTED`. Từ lần chạy thứ hai, kết quả lấy từ đệm (`cached True`) và script bỏ qua bước 4, 5. Script trả mã thoát khác 0 khi một bước 1 đến 3 lỗi. Script dùng 3 lượt của pool công khai; muốn dùng pool giám khảo thì chạy `JUDGE_CODE=<mã> bash scripts/smoke-test-check.sh`. Mã chỉ nằm trong biến môi trường của lệnh đó. Xóa `/tmp/soibill-smoke-check` sau khi đọc, vì thư mục chứa giá trị trên bill.
+
+## 6d. Chạy giao diện người bán với API thật
+
+Giao diện đọc địa chỉ API từ biến build `VITE_API_URL`. Trên máy (Node 20 trở lên):
+
+```powershell
+cd frontend
+npm ci
+Set-Content .env.local "VITE_API_URL=<giá trị ApiUrl>"   # .env.local không commit (.gitignore: .env.*)
+npm run dev                                              # mở http://localhost:5173
+```
+
+- `http://localhost:5173` đã có trong `AllowedOrigins` mặc định, nên CORS của API và của Upload_Bucket đều cho phép.
+- Chạy trên origin khác thì thêm origin đó vào `AllowedOrigins` rồi `sam deploy`.
+- Build bản tĩnh: `npm run build` (đọc `VITE_API_URL` lúc build), kết quả ở `frontend/dist/`. Nơi host bản tĩnh chưa chọn.
+- Ba bill mẫu tự dùng mã cửa hàng mẫu `shop_cohanh`. Lần đầu mỗi bill mẫu chạy thật; các lần sau server trả kết quả đã lưu (`cached` = true), không gọi Bedrock và không tính lượt.
 
 ## 7. Tiết kiệm chi phí
 
