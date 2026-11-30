@@ -94,8 +94,8 @@ def test_rules_only_config_shape():
     for risk, medium in table.values():
         ThresholdEntry(risk, medium)
     assert config.RULES_VIOLATION_WEIGHT > 0 and config.RULES_LAYOUT_WEIGHT > 0
-    # Provisional: no lock date until the values are locked on the validation split.
-    assert config.RULES_ONLY_LOCK_DATE is None
+    # Locked on the validation split (scripts/lock-rules-only.py); see test_rules for the record check.
+    assert config.RULES_ONLY_LOCK_DATE == "2026-11-30"
 
 
 def test_env_helpers(monkeypatch):

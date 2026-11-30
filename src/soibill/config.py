@@ -306,17 +306,20 @@ REQUIRED_ORCHESTRATOR_ENV = (
     "ALLOWED_ORIGIN",
 )
 
-# Rules-only scorer (requirement 7.2). CHUA HIEU CHINH TREN VAL (not calibrated on val):
-# these values are placeholders, not locked on the validation split, and must not be tuned to
-# fit a demo. `RULES_ONLY_LOCK_DATE` stays None until they are locked (<= 1% false alarms for
-# `risk`, <= 5% for `medium`); do not treat them as measured results.
+# Rules-only scorer (requirement 7.2). Thresholds locked on the validation split on 2026-11-30 from the
+# real Bill_Reader run `val-nova2lite-20261128b` by `scripts/lock-rules-only.py` (record:
+# `fusion.rules_only_lock` in `data/metrics/evaluation-results.json`). The weights are the design values and
+# were not tuned. On the 112 Group_Genuine val bills 1 (0.9%) reaches `risk` and 5 (4.5%) reach `medium`.
+# Forensics is not deployed, so only the `forensics_available=False` entries are used; the `True` entries
+# repeat them and were not measured. Re-run the script after the reader, the consistency rules or the
+# layout limit change; do not edit these values by hand.
 RULES_VIOLATION_WEIGHT = 0.2
 RULES_LAYOUT_WEIGHT = 5.0
-RULES_ONLY_LOCK_DATE: str | None = None
+RULES_ONLY_LOCK_DATE: str | None = "2026-11-30"
 # (regime, forensics_available) -> (risk_threshold, medium_threshold)
 RULES_ONLY_THRESHOLDS: dict[tuple[str, bool], tuple[float, float]] = {
-    ("linked", True): (0.5, 0.3),
-    ("linked", False): (0.5, 0.3),
-    ("no_ledger", True): (0.5, 0.3),
-    ("no_ledger", False): (0.5, 0.3),
+    ("linked", True): (0.5192, 0.4817),
+    ("linked", False): (0.5192, 0.4817),
+    ("no_ledger", True): (0.5192, 0.4817),
+    ("no_ledger", False): (0.5192, 0.4817),
 }

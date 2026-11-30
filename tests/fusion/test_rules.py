@@ -75,10 +75,10 @@ def test_rules_only_non_decreasing_in_image_score_and_violations():
         prev = s
 
 
-def test_thresholds_come_from_config_and_are_marked_uncalibrated():
+def test_thresholds_come_from_config_and_are_locked_on_val():
     table = rules_only_thresholds()
     assert set(table) == {("linked", True), ("linked", False), ("no_ledger", True), ("no_ledger", False)}
-    assert config.RULES_ONLY_LOCK_DATE is None
+    assert config.RULES_ONLY_LOCK_DATE == "2026-11-30"
     assert rules_only_entry(_ev()) == table[("linked", False)]
     assert rules_only_entry(_ev(ledger_=h.ledger("no_ledger", matched_on=()))) == table[("no_ledger", False)]
     assert regime(_ev(ledger_=h.ledger("no_ledger", matched_on=()))).value == "no_ledger"
@@ -226,3 +226,24 @@ def test_reduced_confidence_conditions():
     assert reduced_confidence(timed_out, "model") is True
     no_seller = _ev(forensics=h.forensics_ok(), layer_status=LayerStatus(forensics="OK", ledger="SKIPPED_NO_SELLER"))
     assert reduced_confidence(no_seller, "model") is False
+
+
+def test_config_thresholds_match_the_recorded_val_lock():
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "data" / "metrics" / "evaluation-results.json"
+    if not path.exists():
+        import pytest
+
+        pytest.skip("data/metrics/evaluation-results.json is not in this checkout")
+    lock = json.loads(path.read_text(encoding="utf-8"))["fusion"]["rules_only_lock"]
+    assert lock["locked_on"] == "validation"
+    assert lock["lock_date"] == config.RULES_ONLY_LOCK_DATE
+    assert lock["weights"] == {
+        "RULES_VIOLATION_WEIGHT": config.RULES_VIOLATION_WEIGHT,
+        "RULES_LAYOUT_WEIGHT": config.RULES_LAYOUT_WEIGHT,
+    }
+    want = (lock["thresholds"]["risk_threshold"], lock["thresholds"]["medium_threshold"])
+    assert config.RULES_ONLY_THRESHOLDS[("linked", False)] == want
+    assert config.RULES_ONLY_THRESHOLDS[("no_ledger", False)] == want

@@ -257,5 +257,95 @@
         }
       }
     }
+  },
+  "fusion": {
+    "rules_only_lock": {
+      "locked_on": "validation",
+      "lock_date": "2026-11-30",
+      "global_seed": 42,
+      "input_source": "reader_run:val-nova2lite-20261128b",
+      "weights": {
+        "RULES_VIOLATION_WEIGHT": 0.2,
+        "RULES_LAYOUT_WEIGHT": 5.0
+      },
+      "layout_distance_limit": 0.1039,
+      "thresholds": {
+        "risk_threshold": 0.5192,
+        "medium_threshold": 0.4817
+      },
+      "group_genuine": 112,
+      "false_alarm_targets_percent": {
+        "risk": 1.0,
+        "medium": 5.0
+      },
+      "false_alarms_at_locked": {
+        "risk": [
+          1,
+          0.9
+        ],
+        "medium": [
+          5,
+          4.5
+        ]
+      },
+      "other_kinds_informational": {
+        "genuine": {
+          "n": 112,
+          "risk_ge_risk_threshold": [
+            1,
+            0.9
+          ],
+          "risk_ge_medium_threshold": [
+            5,
+            4.5
+          ]
+        },
+        "f1": {
+          "n": 33,
+          "risk_ge_risk_threshold": [
+            0,
+            0.0
+          ],
+          "risk_ge_medium_threshold": [
+            3,
+            9.1
+          ]
+        },
+        "f3_perfect": {
+          "n": 17,
+          "risk_ge_risk_threshold": [
+            0,
+            0.0
+          ],
+          "risk_ge_medium_threshold": [
+            1,
+            5.9
+          ]
+        },
+        "f3_error": {
+          "n": 16,
+          "risk_ge_risk_threshold": [
+            0,
+            0.0
+          ],
+          "risk_ge_medium_threshold": [
+            1,
+            6.2
+          ]
+        },
+        "f4": {
+          "n": 17,
+          "risk_ge_risk_threshold": [
+            0,
+            0.0
+          ],
+          "risk_ge_medium_threshold": [
+            0,
+            0.0
+          ]
+        }
+      },
+      "note": "Forensics is not deployed, so only the forensics_available=false entries are used."
+    }
   }
 }

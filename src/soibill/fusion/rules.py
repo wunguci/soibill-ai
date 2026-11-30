@@ -3,8 +3,9 @@
 Pure functions of the Evidence_Set and the Risk: no clock, random source, network or file.
 Weights and thresholds are read from `soibill.config` at call time, never written here.
 
-The rules-only weights and thresholds in `config.py` are NOT calibrated on the validation split
-yet (chua hieu chinh tren val); treat any Risk they produce as an estimate.
+The rules-only thresholds in `config.py` are locked on the validation split (2026-11-30,
+`scripts/lock-rules-only.py`); the weights are design values. The Risk is still a rules-based estimate,
+not a calibrated probability.
 Python 3.11 compatible.
 """
 from __future__ import annotations
