@@ -258,7 +258,9 @@ def test_daily_limit_per_session_with_retry_after(monkeypatch):
     assert body["error_code"] == "RATE_LIMITED" and "0 giờ" in body["message"]
     assert 1 <= int(resp["headers"]["Retry-After"]) <= 86_400
     assert len(w.lam.calls) == calls
+    assert KEY not in w.s3.objects  # the rejected upload was deleted (review 30/11)
     # Another session still has its own quota.
+    w.upload()
     assert _check(w, token=OTHER)["statusCode"] == 200
 
 
@@ -279,6 +281,7 @@ def test_judge_session_has_its_own_quota(monkeypatch):
     w.upload()
     assert _check(w, body=judge)["statusCode"] == 429
     wrong = {"image_key": KEY, "seller_id": SELLER, "judge_code": "khong-dung-ma"}
+    w.upload()
     assert _check(w, body=wrong)["statusCode"] == 429  # a wrong code falls back to the default quota
 
 
@@ -297,6 +300,7 @@ def test_public_pool_daily_cap_does_not_touch_the_judge_pool(monkeypatch):
     # The session unit taken before the pool cap was hit is given back.
     assert w.db._n(ol.quota_counters(orch._now(), ol.sha256_hex(OTHER), "public")[0].key) == 0
     judge = {"image_key": KEY, "seller_id": SELLER, "judge_code": code}
+    w.upload()
     assert _check(w, token=OTHER, body=judge)["statusCode"] == 200
 
 
@@ -558,3 +562,19 @@ def test_client_cannot_claim_demo_or_cached():
     w.upload()
     for extra in ({"demo": True}, {"cached": True}, {"image_sha256": "x"}):
         assert _check(w, body={"image_key": KEY, "seller_id": SELLER, **extra})["statusCode"] == 400
+
+
+@pytest.mark.parametrize("cap_var, code", [
+    ("PUBLIC_SESSION_DAILY", "RATE_LIMITED"),
+    ("PUBLIC_GLOBAL_DAILY", "DAILY_CAPACITY"),
+    ("LIFETIME_CAP_PUBLIC", "LIFETIME_CAPACITY"),
+])
+def test_cap_reached_deletes_the_uploaded_image(monkeypatch, cap_var, code):
+    monkeypatch.setenv(cap_var, "1")
+    w = World()
+    w.upload()
+    assert _check(w)["statusCode"] == 200
+    w.upload()
+    resp = _check(w, token=OTHER if code != "RATE_LIMITED" else TOKEN)
+    assert resp["statusCode"] == 429 and _body(resp)["error_code"] == code
+    assert KEY not in w.s3.objects and KEY in w.s3.deleted

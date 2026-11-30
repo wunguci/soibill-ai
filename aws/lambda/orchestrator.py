@@ -443,6 +443,7 @@ def post_check(event: dict) -> dict:
     taken, full = _take_all(ol.quota_counters(now, owner_hash, pool), now_s + COUNTER_TTL_S)  # step 4
     if full is not None:
         _log("info", "cap_reached", pool=pool, error_code=full)
+        _delete_object(req.image_key)  # the image is never checked, so it is not kept (review 30/11)
         headers = _retry_after(now) if full in (ERROR_RATE_LIMITED, ERROR_DAILY_CAPACITY) else None
         return _error(full, headers=headers)
 
