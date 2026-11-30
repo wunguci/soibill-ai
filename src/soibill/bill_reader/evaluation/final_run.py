@@ -440,7 +440,8 @@ def render_markdown(rep: dict[str, Any]) -> str:
     title = "# Kết quả chạy tập test (một lần duy nhất)" if split == "test" else "# Diễn tập trên tập kiểm định (val), chưa phải số test"
     L = [title, "",
          f"Lần chạy `{rep['run'].get('run_name')}` ngày {rep['run'].get('date')}, mô hình {rep['run'].get('model_id')}. "
-         f"{rep['bills']} bill; thiếu kết quả đọc: {rep['missing_readings']}.",
+         f"{rep['bills']} bill; thiếu kết quả đọc: {rep['missing_readings']}; "
+         f"đọc lỗi (không có kết quả đọc, kết luận dùng kết quả đọc giả như Orchestrator): {rep['run'].get('n_error') or 0}.",
          "Mọi ngưỡng đã khóa trên tập kiểm định trước lần chạy này; không chỉnh gì sau khi thấy kết quả." if split == "test"
          else "Ngưỡng đã khóa trên chính tập này, nên đây là số kiểm định, không phải số kiểm tra.", "",
          "Quy ước: **chặn** = kết luận khác `RECEIVED` (người bán được bảo dừng giao hàng); **nghi sửa** = `TAMPERED_SUSPECTED`.", ""]

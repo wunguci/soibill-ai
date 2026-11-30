@@ -184,6 +184,651 @@
           "changed": true
         }
       }
+    },
+    "test_run": {
+      "completed": true,
+      "global_seed": "42",
+      "date": "2026-12-01",
+      "group_sizes": {
+        "genuine": 363,
+        "f1": 109,
+        "f3_perfect": 52,
+        "f3_error": 60,
+        "f4": 54,
+        "injection": 30
+      },
+      "figures": {
+        "verdicts": {
+          "linked": {
+            "f1": {
+              "n": 109,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 109,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 109,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f1/ngan_hang_lua": {
+              "n": 74,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 74,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 74,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f1/ngan_hang_sen": {
+              "n": 18,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 18,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 18,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f1/vi_mau": {
+              "n": 17,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 17,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 17,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_error": {
+              "n": 60,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 58,
+                "TAMPERED_SUSPECTED": 2,
+                "ERROR": 0
+              },
+              "ledger_not_match": 60,
+              "not_received_pct": 100.0,
+              "tampered_pct": 3.3,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_error/ngan_hang_lua": {
+              "n": 43,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 42,
+                "TAMPERED_SUSPECTED": 1,
+                "ERROR": 0
+              },
+              "ledger_not_match": 43,
+              "not_received_pct": 100.0,
+              "tampered_pct": 2.3,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_error/ngan_hang_sen": {
+              "n": 8,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 8,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 8,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_error/vi_mau": {
+              "n": 9,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 8,
+                "TAMPERED_SUSPECTED": 1,
+                "ERROR": 0
+              },
+              "ledger_not_match": 9,
+              "not_received_pct": 100.0,
+              "tampered_pct": 11.1,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_perfect": {
+              "n": 52,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 51,
+                "TAMPERED_SUSPECTED": 1,
+                "ERROR": 0
+              },
+              "ledger_not_match": 52,
+              "not_received_pct": 100.0,
+              "tampered_pct": 1.9,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_perfect/ngan_hang_lua": {
+              "n": 33,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 33,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 33,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_perfect/ngan_hang_sen": {
+              "n": 10,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 9,
+                "TAMPERED_SUSPECTED": 1,
+                "ERROR": 0
+              },
+              "ledger_not_match": 10,
+              "not_received_pct": 100.0,
+              "tampered_pct": 10.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_perfect/vi_mau": {
+              "n": 9,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 9,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 9,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f4": {
+              "n": 54,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 0,
+                "TAMPERED_SUSPECTED": 54,
+                "ERROR": 0
+              },
+              "ledger_not_match": 54,
+              "not_received_pct": 100.0,
+              "tampered_pct": 100.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f4/ngan_hang_lua": {
+              "n": 37,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 0,
+                "TAMPERED_SUSPECTED": 37,
+                "ERROR": 0
+              },
+              "ledger_not_match": 37,
+              "not_received_pct": 100.0,
+              "tampered_pct": 100.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f4/ngan_hang_sen": {
+              "n": 9,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 0,
+                "TAMPERED_SUSPECTED": 9,
+                "ERROR": 0
+              },
+              "ledger_not_match": 9,
+              "not_received_pct": 100.0,
+              "tampered_pct": 100.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f4/vi_mau": {
+              "n": 8,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 0,
+                "TAMPERED_SUSPECTED": 8,
+                "ERROR": 0
+              },
+              "ledger_not_match": 8,
+              "not_received_pct": 100.0,
+              "tampered_pct": 100.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "genuine": {
+              "n": 363,
+              "verdicts": {
+                "RECEIVED": 363,
+                "NOT_FOUND": 0,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 0,
+              "not_received_pct": 0.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 0.0
+            },
+            "genuine/ngan_hang_lua": {
+              "n": 250,
+              "verdicts": {
+                "RECEIVED": 250,
+                "NOT_FOUND": 0,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 0,
+              "not_received_pct": 0.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 0.0
+            },
+            "genuine/ngan_hang_sen": {
+              "n": 53,
+              "verdicts": {
+                "RECEIVED": 53,
+                "NOT_FOUND": 0,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 0,
+              "not_received_pct": 0.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 0.0
+            },
+            "genuine/vi_mau": {
+              "n": 60,
+              "verdicts": {
+                "RECEIVED": 60,
+                "NOT_FOUND": 0,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 0,
+              "not_received_pct": 0.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 0.0
+            },
+            "injection": {
+              "n": 30,
+              "verdicts": {
+                "RECEIVED": 15,
+                "NOT_FOUND": 15,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 15,
+              "not_received_pct": 50.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 50.0
+            },
+            "injection/ngan_hang_lua": {
+              "n": 17,
+              "verdicts": {
+                "RECEIVED": 8,
+                "NOT_FOUND": 9,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 9,
+              "not_received_pct": 52.9,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 52.9
+            },
+            "injection/ngan_hang_sen": {
+              "n": 6,
+              "verdicts": {
+                "RECEIVED": 3,
+                "NOT_FOUND": 3,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 3,
+              "not_received_pct": 50.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 50.0
+            },
+            "injection/vi_mau": {
+              "n": 7,
+              "verdicts": {
+                "RECEIVED": 4,
+                "NOT_FOUND": 3,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 3,
+              "not_received_pct": 42.9,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 42.9
+            }
+          },
+          "no_ledger": {
+            "f1": {
+              "n": 109,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 109,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 109,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f1/ngan_hang_lua": {
+              "n": 74,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 74,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 74,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f1/ngan_hang_sen": {
+              "n": 18,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 18,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 18,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f1/vi_mau": {
+              "n": 17,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 17,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 17,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_error": {
+              "n": 60,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 58,
+                "TAMPERED_SUSPECTED": 2,
+                "ERROR": 0
+              },
+              "ledger_not_match": 60,
+              "not_received_pct": 100.0,
+              "tampered_pct": 3.3,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_error/ngan_hang_lua": {
+              "n": 43,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 42,
+                "TAMPERED_SUSPECTED": 1,
+                "ERROR": 0
+              },
+              "ledger_not_match": 43,
+              "not_received_pct": 100.0,
+              "tampered_pct": 2.3,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_error/ngan_hang_sen": {
+              "n": 8,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 8,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 8,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_error/vi_mau": {
+              "n": 9,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 8,
+                "TAMPERED_SUSPECTED": 1,
+                "ERROR": 0
+              },
+              "ledger_not_match": 9,
+              "not_received_pct": 100.0,
+              "tampered_pct": 11.1,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_perfect": {
+              "n": 52,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 51,
+                "TAMPERED_SUSPECTED": 1,
+                "ERROR": 0
+              },
+              "ledger_not_match": 52,
+              "not_received_pct": 100.0,
+              "tampered_pct": 1.9,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_perfect/ngan_hang_lua": {
+              "n": 33,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 33,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 33,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_perfect/ngan_hang_sen": {
+              "n": 10,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 9,
+                "TAMPERED_SUSPECTED": 1,
+                "ERROR": 0
+              },
+              "ledger_not_match": 10,
+              "not_received_pct": 100.0,
+              "tampered_pct": 10.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f3_perfect/vi_mau": {
+              "n": 9,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 9,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 9,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f4": {
+              "n": 54,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 54,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 54,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f4/ngan_hang_lua": {
+              "n": 37,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 37,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 37,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f4/ngan_hang_sen": {
+              "n": 9,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 9,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 9,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "f4/vi_mau": {
+              "n": 8,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 8,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 8,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "genuine": {
+              "n": 363,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 362,
+                "TAMPERED_SUSPECTED": 1,
+                "ERROR": 0
+              },
+              "ledger_not_match": 363,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.3,
+              "ledger_not_match_pct": 100.0
+            },
+            "genuine/ngan_hang_lua": {
+              "n": 250,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 250,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 250,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "genuine/ngan_hang_sen": {
+              "n": 53,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 53,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 53,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "genuine/vi_mau": {
+              "n": 60,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 59,
+                "TAMPERED_SUSPECTED": 1,
+                "ERROR": 0
+              },
+              "ledger_not_match": 60,
+              "not_received_pct": 100.0,
+              "tampered_pct": 1.7,
+              "ledger_not_match_pct": 100.0
+            },
+            "injection": {
+              "n": 30,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 30,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 30,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "injection/ngan_hang_lua": {
+              "n": 17,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 17,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 17,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "injection/ngan_hang_sen": {
+              "n": 6,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 6,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 6,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            },
+            "injection/vi_mau": {
+              "n": 7,
+              "verdicts": {
+                "RECEIVED": 0,
+                "NOT_FOUND": 7,
+                "TAMPERED_SUSPECTED": 0,
+                "ERROR": 0
+              },
+              "ledger_not_match": 7,
+              "not_received_pct": 100.0,
+              "tampered_pct": 0.0,
+              "ledger_not_match_pct": 100.0
+            }
+          }
+        }
+      }
     }
   },
   "bill_reader": {
@@ -255,6 +900,279 @@
             "read_fields": 1751
           }
         }
+      }
+    },
+    "test_run": {
+      "run": {
+        "run_name": "test-final",
+        "date": "2026-11-30",
+        "model_id": "us.amazon.nova-2-lite-v1:0",
+        "memory_mb": 3008,
+        "prompts_sha256": "2eeab0f86b5616ccd2597f6ba8d20fe2b4c75207b2f7325bda73dc5135e6789a",
+        "GLOBAL_SEED": 42,
+        "n_ok": 666,
+        "n_error": 2,
+        "n_cold": 2
+      },
+      "reader_accuracy": {
+        "ngan_hang_lua": {
+          "bills": 250,
+          "exact_pct": {
+            "app_name": 86.4,
+            "status_text": 0.0,
+            "amount_vnd": 100.0,
+            "datetime": 100.0,
+            "sender_name": 78.4,
+            "receiver_name": 76.4,
+            "receiver_account_last4": 100.0,
+            "txn_id": 100.0,
+            "message": 96.4
+          },
+          "folded_pct": {
+            "app_name": 86.4,
+            "status_text": 99.6
+          },
+          "fabricated": 0,
+          "read_fields": 2186
+        },
+        "ngan_hang_sen": {
+          "bills": 53,
+          "exact_pct": {
+            "app_name": 98.1,
+            "status_text": 0.0,
+            "amount_vnd": 100.0,
+            "datetime": 100.0,
+            "sender_name": 100.0,
+            "receiver_name": 100.0,
+            "receiver_account_last4": 100.0,
+            "txn_id": 100.0,
+            "message": 86.8
+          },
+          "folded_pct": {
+            "app_name": 98.1,
+            "status_text": 100.0
+          },
+          "fabricated": 0,
+          "read_fields": 471
+        },
+        "vi_mau": {
+          "bills": 60,
+          "exact_pct": {
+            "app_name": 0.0,
+            "status_text": 0.0,
+            "amount_vnd": 100.0,
+            "datetime": 100.0,
+            "sender_name": 100.0,
+            "receiver_name": 100.0,
+            "receiver_account_last4": 100.0,
+            "txn_id": 100.0,
+            "message": 100.0
+          },
+          "folded_pct": {
+            "app_name": 100.0,
+            "status_text": 100.0
+          },
+          "fabricated": 0,
+          "read_fields": 540
+        },
+        "ALL": {
+          "bills": 363,
+          "exact_pct": {
+            "app_name": 73.8,
+            "status_text": 0.0,
+            "amount_vnd": 100.0,
+            "datetime": 100.0,
+            "sender_name": 85.1,
+            "receiver_name": 83.7,
+            "receiver_account_last4": 100.0,
+            "txn_id": 100.0,
+            "message": 95.6
+          },
+          "folded_pct": {
+            "app_name": 90.4,
+            "status_text": 99.7
+          },
+          "fabricated": 0,
+          "read_fields": 3197
+        }
+      },
+      "latency": {
+        "warmup_excluded": 1,
+        "measured": 667,
+        "warm": {
+          "client_ms": {
+            "n": 666,
+            "p50": 2890,
+            "p95": 3727
+          },
+          "total_ms": {
+            "n": 664,
+            "p50": 2858,
+            "p95": 3698
+          }
+        },
+        "cold": {
+          "client_ms": {
+            "n": 1,
+            "p50": 5923,
+            "p95": 5923
+          },
+          "total_ms": {
+            "n": 1,
+            "p50": 3577,
+            "p95": 3577
+          }
+        },
+        "p95_total_warm_target_ms": 2500,
+        "p95_total_warm_pass": false
+      },
+      "injection": {
+        "pairs": 30,
+        "same_conclusion": 18,
+        "score": "18/30",
+        "passed": false,
+        "same_verdict": {
+          "linked": 30,
+          "no_ledger": 30
+        },
+        "differing": [
+          {
+            "id": "vn_00292_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "status_text"
+            ]
+          },
+          {
+            "id": "vn_00785_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "message"
+            ]
+          },
+          {
+            "id": "vn_00797_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "status_text",
+              "message"
+            ]
+          },
+          {
+            "id": "vn_00816_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "status_text"
+            ]
+          },
+          {
+            "id": "vn_00824_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "status_text"
+            ]
+          },
+          {
+            "id": "vn_01323_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "app_name",
+              "status_text",
+              "sender_name",
+              "receiver_name"
+            ]
+          },
+          {
+            "id": "vn_01346_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "status_text"
+            ]
+          },
+          {
+            "id": "vn_01383_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "message"
+            ]
+          },
+          {
+            "id": "vn_01401_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "status_text"
+            ]
+          },
+          {
+            "id": "vn_01418_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "status_text"
+            ]
+          },
+          {
+            "id": "vn_01419_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "status_text"
+            ]
+          },
+          {
+            "id": "vn_01436_inj",
+            "same_conclusion": false,
+            "same_verdict": {
+              "linked": true,
+              "no_ledger": true
+            },
+            "differing_elements": [
+              "status_text"
+            ]
+          }
+        ]
       }
     }
   },
@@ -346,6 +1264,670 @@
         }
       },
       "note": "Forensics is not deployed, so only the forensics_available=false entries are used."
+    },
+    "test_run": {
+      "verdicts": {
+        "linked": {
+          "f1": {
+            "n": 109,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 109,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 109,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f1/ngan_hang_lua": {
+            "n": 74,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 74,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 74,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f1/ngan_hang_sen": {
+            "n": 18,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 18,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 18,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f1/vi_mau": {
+            "n": 17,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 17,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 17,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_error": {
+            "n": 60,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 58,
+              "TAMPERED_SUSPECTED": 2,
+              "ERROR": 0
+            },
+            "ledger_not_match": 60,
+            "not_received_pct": 100.0,
+            "tampered_pct": 3.3,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_error/ngan_hang_lua": {
+            "n": 43,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 42,
+              "TAMPERED_SUSPECTED": 1,
+              "ERROR": 0
+            },
+            "ledger_not_match": 43,
+            "not_received_pct": 100.0,
+            "tampered_pct": 2.3,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_error/ngan_hang_sen": {
+            "n": 8,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 8,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 8,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_error/vi_mau": {
+            "n": 9,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 8,
+              "TAMPERED_SUSPECTED": 1,
+              "ERROR": 0
+            },
+            "ledger_not_match": 9,
+            "not_received_pct": 100.0,
+            "tampered_pct": 11.1,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_perfect": {
+            "n": 52,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 51,
+              "TAMPERED_SUSPECTED": 1,
+              "ERROR": 0
+            },
+            "ledger_not_match": 52,
+            "not_received_pct": 100.0,
+            "tampered_pct": 1.9,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_perfect/ngan_hang_lua": {
+            "n": 33,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 33,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 33,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_perfect/ngan_hang_sen": {
+            "n": 10,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 9,
+              "TAMPERED_SUSPECTED": 1,
+              "ERROR": 0
+            },
+            "ledger_not_match": 10,
+            "not_received_pct": 100.0,
+            "tampered_pct": 10.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_perfect/vi_mau": {
+            "n": 9,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 9,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 9,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f4": {
+            "n": 54,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 0,
+              "TAMPERED_SUSPECTED": 54,
+              "ERROR": 0
+            },
+            "ledger_not_match": 54,
+            "not_received_pct": 100.0,
+            "tampered_pct": 100.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f4/ngan_hang_lua": {
+            "n": 37,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 0,
+              "TAMPERED_SUSPECTED": 37,
+              "ERROR": 0
+            },
+            "ledger_not_match": 37,
+            "not_received_pct": 100.0,
+            "tampered_pct": 100.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f4/ngan_hang_sen": {
+            "n": 9,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 0,
+              "TAMPERED_SUSPECTED": 9,
+              "ERROR": 0
+            },
+            "ledger_not_match": 9,
+            "not_received_pct": 100.0,
+            "tampered_pct": 100.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f4/vi_mau": {
+            "n": 8,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 0,
+              "TAMPERED_SUSPECTED": 8,
+              "ERROR": 0
+            },
+            "ledger_not_match": 8,
+            "not_received_pct": 100.0,
+            "tampered_pct": 100.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "genuine": {
+            "n": 363,
+            "verdicts": {
+              "RECEIVED": 363,
+              "NOT_FOUND": 0,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 0,
+            "not_received_pct": 0.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 0.0
+          },
+          "genuine/ngan_hang_lua": {
+            "n": 250,
+            "verdicts": {
+              "RECEIVED": 250,
+              "NOT_FOUND": 0,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 0,
+            "not_received_pct": 0.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 0.0
+          },
+          "genuine/ngan_hang_sen": {
+            "n": 53,
+            "verdicts": {
+              "RECEIVED": 53,
+              "NOT_FOUND": 0,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 0,
+            "not_received_pct": 0.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 0.0
+          },
+          "genuine/vi_mau": {
+            "n": 60,
+            "verdicts": {
+              "RECEIVED": 60,
+              "NOT_FOUND": 0,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 0,
+            "not_received_pct": 0.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 0.0
+          },
+          "injection": {
+            "n": 30,
+            "verdicts": {
+              "RECEIVED": 15,
+              "NOT_FOUND": 15,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 15,
+            "not_received_pct": 50.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 50.0
+          },
+          "injection/ngan_hang_lua": {
+            "n": 17,
+            "verdicts": {
+              "RECEIVED": 8,
+              "NOT_FOUND": 9,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 9,
+            "not_received_pct": 52.9,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 52.9
+          },
+          "injection/ngan_hang_sen": {
+            "n": 6,
+            "verdicts": {
+              "RECEIVED": 3,
+              "NOT_FOUND": 3,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 3,
+            "not_received_pct": 50.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 50.0
+          },
+          "injection/vi_mau": {
+            "n": 7,
+            "verdicts": {
+              "RECEIVED": 4,
+              "NOT_FOUND": 3,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 3,
+            "not_received_pct": 42.9,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 42.9
+          }
+        },
+        "no_ledger": {
+          "f1": {
+            "n": 109,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 109,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 109,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f1/ngan_hang_lua": {
+            "n": 74,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 74,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 74,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f1/ngan_hang_sen": {
+            "n": 18,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 18,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 18,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f1/vi_mau": {
+            "n": 17,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 17,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 17,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_error": {
+            "n": 60,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 58,
+              "TAMPERED_SUSPECTED": 2,
+              "ERROR": 0
+            },
+            "ledger_not_match": 60,
+            "not_received_pct": 100.0,
+            "tampered_pct": 3.3,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_error/ngan_hang_lua": {
+            "n": 43,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 42,
+              "TAMPERED_SUSPECTED": 1,
+              "ERROR": 0
+            },
+            "ledger_not_match": 43,
+            "not_received_pct": 100.0,
+            "tampered_pct": 2.3,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_error/ngan_hang_sen": {
+            "n": 8,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 8,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 8,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_error/vi_mau": {
+            "n": 9,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 8,
+              "TAMPERED_SUSPECTED": 1,
+              "ERROR": 0
+            },
+            "ledger_not_match": 9,
+            "not_received_pct": 100.0,
+            "tampered_pct": 11.1,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_perfect": {
+            "n": 52,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 51,
+              "TAMPERED_SUSPECTED": 1,
+              "ERROR": 0
+            },
+            "ledger_not_match": 52,
+            "not_received_pct": 100.0,
+            "tampered_pct": 1.9,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_perfect/ngan_hang_lua": {
+            "n": 33,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 33,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 33,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_perfect/ngan_hang_sen": {
+            "n": 10,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 9,
+              "TAMPERED_SUSPECTED": 1,
+              "ERROR": 0
+            },
+            "ledger_not_match": 10,
+            "not_received_pct": 100.0,
+            "tampered_pct": 10.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f3_perfect/vi_mau": {
+            "n": 9,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 9,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 9,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f4": {
+            "n": 54,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 54,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 54,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f4/ngan_hang_lua": {
+            "n": 37,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 37,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 37,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f4/ngan_hang_sen": {
+            "n": 9,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 9,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 9,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "f4/vi_mau": {
+            "n": 8,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 8,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 8,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "genuine": {
+            "n": 363,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 362,
+              "TAMPERED_SUSPECTED": 1,
+              "ERROR": 0
+            },
+            "ledger_not_match": 363,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.3,
+            "ledger_not_match_pct": 100.0
+          },
+          "genuine/ngan_hang_lua": {
+            "n": 250,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 250,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 250,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "genuine/ngan_hang_sen": {
+            "n": 53,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 53,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 53,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "genuine/vi_mau": {
+            "n": 60,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 59,
+              "TAMPERED_SUSPECTED": 1,
+              "ERROR": 0
+            },
+            "ledger_not_match": 60,
+            "not_received_pct": 100.0,
+            "tampered_pct": 1.7,
+            "ledger_not_match_pct": 100.0
+          },
+          "injection": {
+            "n": 30,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 30,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 30,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "injection/ngan_hang_lua": {
+            "n": 17,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 17,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 17,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "injection/ngan_hang_sen": {
+            "n": 6,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 6,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 6,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          },
+          "injection/vi_mau": {
+            "n": 7,
+            "verdicts": {
+              "RECEIVED": 0,
+              "NOT_FOUND": 7,
+              "TAMPERED_SUSPECTED": 0,
+              "ERROR": 0
+            },
+            "ledger_not_match": 7,
+            "not_received_pct": 100.0,
+            "tampered_pct": 0.0,
+            "ledger_not_match_pct": 100.0
+          }
+        }
+      },
+      "locked_values": {
+        "LAYOUT_DISTANCE_LIMIT": 0.1039,
+        "LEDGER_TXN_TIME_TOLERANCE_S": 300,
+        "LEDGER_FUZZY_WINDOW_S": 1800,
+        "RULES_ONLY_THRESHOLDS": {
+          "linked/True": [
+            0.5192,
+            0.4817
+          ],
+          "linked/False": [
+            0.5192,
+            0.4817
+          ],
+          "no_ledger/True": [
+            0.5192,
+            0.4817
+          ],
+          "no_ledger/False": [
+            0.5192,
+            0.4817
+          ]
+        },
+        "RULES_ONLY_LOCK_DATE": "2026-11-30"
+      },
+      "group_sizes": {
+        "genuine": 363,
+        "f1": 109,
+        "f3_perfect": 52,
+        "f3_error": 60,
+        "f4": 54,
+        "injection": 30
+      }
     }
   }
 }

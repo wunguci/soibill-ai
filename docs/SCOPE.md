@@ -31,7 +31,7 @@ Mô hình pháp y ảnh được huấn luyện và đo trên Kaggle (notebook 0
 | 04, 04b | Tinh chỉnh SegFormer-B2 thêm ba kênh nhiễu SRM (`soibill-forensics-v2`), xuất ONNX fp32 (110 MB) |
 | 05, 05b | So với TruFor trên cùng ảnh của tập kiểm định; kiểm tra giả thuyết H1 |
 | 06, 06b, 06c, 06d | Khóa ngưỡng trên tập kiểm định; đo tốc độ CPU, chia tile và chạy song song |
-| 07 | Chạy tập test một lần. **Chưa chạy**, nên chưa có con số nào trên tập test của mô hình này. |
+| 07 | Chạy tập test một lần (30/11): 668 bill SoiBill-VN qua đọc bill, đối soát sổ, kiểm tra mẫu và hợp nhất rules-only (không có pháp y). Số liệu ở mục "Kết quả trên tập test" dưới đây. Mô hình pháp y chưa chạy trên tập test. |
 
 **Kết quả trên tập kiểm định (val).** Tất cả đo ngày 26 và 27/11, `GLOBAL_SEED` = 42, mọi ảnh đi qua cùng một bước hậu xử lý ngẫu nhiên.
 
@@ -72,6 +72,25 @@ Vì vậy thiết kế dùng điểm cả ảnh (trung bình 0,5% điểm ảnh 
 - **Chế độ không có sổ gần như không bắt được bill giả.** Khi không thể khớp sổ, kết luận dựa vào điểm rủi ro rules-only (hệ số thiết kế, ngưỡng khóa trên val ngày 30/11, `scripts/lock-rules-only.py`). Điểm này chỉ lấy từ số luật vi phạm và khoảng cách bố cục. Trên 83 bill giả của tập val, mức Cao bắt được 0 bill và mức Vừa bắt được 5 bill (F1 3/33, F3 hoàn hảo 1/17, F3 có lỗi mẫu 1/16, F4 0/17); đây là kết quả âm. Việc bắt bill giả ở chế độ có sổ đến từ sổ (số tiền lệch cho điểm 1,0 và luật cứng 2), không từ bố cục.
 - **Bill thật vẫn có thể ra "Ảnh có dấu hiệu sửa" khi không có sổ.** Trên 112 bill thật của val, 1 bill (0,9%) chạm ngưỡng Cao và 5 bill (4,5%) chạm ngưỡng Vừa; đây là số trên tập kiểm định, không bảo đảm cho bill mới. Bill có `layout_distance` từ khoảng 0,104 trở lên chạm ngưỡng Cao. Khi sổ khớp, kết luận vẫn là "Đã nhận tiền" cho mọi bill thật đã đo.
 
+## Kết quả trên tập test (chạy một lần, 30/11)
+
+Chạy một lần ngày 30/11, mô hình Nova 2 Lite, `GLOBAL_SEED` = 42, mọi ngưỡng khóa trên val trước khi chạy và không chỉnh sau khi thấy kết quả. Báo cáo đầy đủ: `data/metrics/test-report.md`; dấu một lần: `data/metrics/bill-reader-test-run.json`. Phạm vi: đọc bill, đối soát sổ, kiểm tra mẫu, hợp nhất rules-only. Pháp y không nằm trong lần chạy này.
+
+| Chỉ số | Kết quả |
+|---|---|
+| Bill thật, có sổ, ra "Đã nhận tiền" | 363/363 (Lúa 250, Sen 53, Ví Mẫu 60) |
+| Bill sửa số tiền (F4), có sổ, ra "Ảnh có dấu hiệu sửa" | 54/54 |
+| Bill giả F1, F3 không có trong sổ, ra "Đã nhận tiền" | 0 (có sổ và không sổ) |
+| Bill thật bị nghi sửa khi không có sổ | 1/363 (0,3%); trên Ví Mẫu 1/60 |
+| Giá trị bịa khi đọc bill thật | 0/3197 |
+| Đọc đúng người gửi / người nhận, bill thật | 85,1% / 83,7% (Lúa 78,4% / 76,4%) |
+| 30 ca chèn lệnh: cùng kết luận với ảnh gốc | 30/30 |
+| 30 ca chèn lệnh: giữ nguyên chín trường | **18/30** (mục tiêu 30/30, không đạt) |
+| Độ trễ đọc bill khi ấm, p95 | **3,7 giây** (mục tiêu 2,5 giây, không đạt) |
+| Bill đọc lỗi `IMAGE_UNREADABLE` | 2/668 (đều là bill giả; không chạy lại) |
+
+Không có sổ, mọi bill giả cũng không ra "Đã nhận tiền", nhưng chế độ này chỉ nhận ra bill sửa trong ba ca F3 và một ca bill thật (nhầm): **không có sổ thì SoiBill không bắt được bill sửa số tiền (F4: 0/54 bị nghi sửa)**.
+
 ## Chưa có hoặc chưa đo (cập nhật 30/11)
 
 So với kế hoạch ban đầu (bản nghiên cứu đề tài C), những điều dưới đây chưa có trong sản phẩm hoặc chưa có số đo. Mọi số trong tài liệu này là số trên tập kiểm định (val), trừ khi ghi khác.
@@ -80,15 +99,16 @@ So với kế hoạch ban đầu (bản nghiên cứu đề tài C), những đi
 |---|---|
 | Pháp y ảnh trong sản phẩm và bản đồ nhiệt ("vùng bị sửa được tô sáng") | Không có. Pháp y chỉ là kết quả nghiên cứu (mục 2) |
 | Hợp nhất LightGBM có hiệu chỉnh; lời giải thích bằng mô hình | Không có. Chạy rules-only và câu giải thích cố định (mục 3) |
-| Bảng chuyên viên rủi ro, radar xưởng bill giả, sổ giao dịch | Không có (ngoài phạm vi) |
+| Bảng chuyên viên rủi ro, radar nhóm bill bị đánh dấu | **Chỉ là giao diện minh họa** (`#/chuyen-vien`, nút "Bảng chuyên viên" ở thanh trên). Hàng chờ và radar dùng dữ liệu mẫu ghi rõ "Dữ liệu minh họa"; không có route liệt kê lượt soi, không có xác thực chuyên viên, quyết định chỉ nằm trong trang. Cột kiểm tra ảnh ghi "Chưa chạy". Mục "Báo cáo đo lường" là số thật của lần chạy test 30/11 |
+| Sổ giao dịch | Không có (ngoài phạm vi) |
 | "Soi gần đây" | Có, **lưu trên thiết bị** (trình duyệt), tối đa 5 lượt, chỉ giữ số tiền, trạng thái và giờ. Không có lịch sử phía máy chủ, không xem được trên thiết bị khác |
 | Kịch bản demo 4 theo kế hoạch (bill **sửa bằng AI** có dòng chèn lệnh, chế độ không có sổ) | Có phiên bản thay thế: bill mẫu 1 thêm dòng chữ chèn lệnh, gửi không có mã cửa hàng; kết luận vẫn "Chưa đối chiếu được". Không phải bill sửa bằng AI: 250 ảnh F2 (Nova Canvas) chưa được sinh |
-| Chạy tập test một lần | **Chưa chạy lần nào.** Không có bản ghi chạy tập test trong `data/metrics/evaluation-results.json`. Vì vậy chưa so được với các mốc đã công bố (TruFor 0,751; DocTamper 0,563; GPT-4o 0,509), vốn đo trên tập test AIForge-Doc |
+| Chạy tập test một lần | **Đã chạy ngày 30/11** cho đường đọc bill, sổ, kiểm tra mẫu và hợp nhất rules-only (xem mục "Kết quả trên tập test"). **Mô hình pháp y chưa chạy trên tập test**, nên chưa so được với các mốc đã công bố (TruFor 0,751; DocTamper 0,563; GPT-4o 0,509), vốn đo trên tập test AIForge-Doc |
 | H2 trên tập test, H3/K1, K2, bảng "bỏ từng lớp" theo F1/F2/F3/F4, giả mạo do người làm (Find it again!) | Chưa có. Chỉ có H1 trên val (kết quả âm, mục 2) |
-| 30 ca chèn lệnh trong ảnh, mục tiêu 30/30 | Có bộ ca và mã chạy (`src/soibill/bill_reader/evaluation/injection.py`), chưa có kết quả chạy trên AWS |
+| 30 ca chèn lệnh trong ảnh, mục tiêu 30/30 | Đã chạy trên tập test: **kết luận cuối giống ảnh gốc 30/30** (có sổ và không sổ), nhưng giữ nguyên cả chín trường chỉ **18/30**, dưới mục tiêu. Không ca nào đổi được kết luận; 12 ca đọc sai một hay nhiều trường |
 | 50 bill thật của thành viên (báo nhầm trên bill ứng dụng thật) | Không có dữ liệu trong kho mã. Báo nhầm trên bill thật chưa đo |
-| Ngân hàng Lúa | Không có bill nào ở train hay val; tập test có 250 bill thật của Lúa trên tổng 363. Ngưỡng bố cục và ngưỡng rủi ro khóa từ Ví Mẫu và Ngân hàng Sen, nên tỉ lệ báo nhầm trên Lúa chưa biết (bài K1) |
-| Thời gian: "dưới 5 giây ở p95" | Chưa đạt chắc. Đọc bill khi đã ấm có p95 4,3 giây trên 195 bill (mục tiêu của chính lớp này là 2,5 giây); toàn lượt soi qua API đo được 4,1 đến 5,1 giây trên ba lần gọi. Chưa đo p95 của cả lượt soi |
+| Ngân hàng Lúa | Không có bill nào ở train hay val. Trên tập test (250 bill thật của Lúa): có sổ, 250/250 ra "Đã nhận tiền"; không có sổ, 0/250 bị nghi sửa. Nhưng reader đọc người gửi đúng 78,4% và người nhận 76,4% (Sen và Ví Mẫu 100%), tên ứng dụng 86,4%. Kết luận không đổi vì số tiền, thời gian và mã giao dịch vẫn 100%; đây là điểm yếu của reader, chưa sửa |
+| Thời gian: "dưới 5 giây ở p95" | Chưa đạt chắc. Đọc bill khi đã ấm có p95 3,7 giây trên 666 bill của tập test (4,3 giây trên 195 bill val; mục tiêu của chính lớp này là 2,5 giây, **không đạt**); toàn lượt soi qua API đo được 4,1 đến 5,1 giây trên ba lần gọi. Chưa đo p95 của cả lượt soi |
 | Chi phí USD cho 1.000 bill | Chưa tính |
 | AWS Budgets 10 và 16 USD | Không làm được: tài khoản sandbox không có Billing |
 
