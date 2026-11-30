@@ -6,7 +6,7 @@ The PaddlePaddle image (about 3 GB) ran out of disk when built in CloudShell. OC
 
 ## Revision 2026-11-27b: sandbox account constraints (overrides any conflicting text below)
 
-Confirmed by the organizers' FAQ and by `scripts/aws-role-probe.sh` on 2026-11-27 in account 376642292276, us-east-1:
+Confirmed by the organizers' FAQ and by `scripts/aws-role-probe.sh` on 2026-11-27 in account <ACCOUNT_ID>, us-east-1:
 - Only Amazon Nova models are usable (no Claude, no Marketplace). Reader: `us.amazon.nova-2-lite-v1:0`. Nova Lite `us.amazon.nova-lite-v1:0` was the first choice but on the AWS smoke test (2026-11-27) it "corrected" Vietnamese diacritics so the exact-match verifier rejected values, used about 3,250 input tokens and often timed out. Nova 2 Lite read 9/9 fields on all 3 demos, about 1,130 input tokens, 2.3 to 3 s per call. Explainer: `us.amazon.nova-micro-v1:0`. Both are called through the Bedrock Converse API, so request and response handling are unchanged.
 - No IAM role can be created. Every Lambda uses `hackathon-bedrock-lambda` (no permissions boundary; its inline policy `HackathonBedrockAccess` covers Bedrock and logs). The template grants S3, DynamoDB and Lambda invocation through resource-based policies (bucket policy, `ResourcePolicy` on each table, `AWS::Lambda::Permission`). The probe verified S3 put/get/presigned GET/delete, 404 on a missing key, DynamoDB put/get/update/query/delete, synchronous and asynchronous Lambda invocation, and Nova 2 Lite and Nova Micro calls. All `Condition: CreateRoles` roles are removed; `ExecutionRoleArn` is required.
 - Log groups use the default name `/aws/lambda/<function name>` with 7-day retention.

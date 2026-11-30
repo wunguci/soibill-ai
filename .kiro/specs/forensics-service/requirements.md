@@ -1,5 +1,7 @@
 # Requirements Document
 
+> **Status (29/11):** research only, not deployed. Only the result interface (tasks 1.1, 1.2) is implemented; every check returns `forensics_status` = `SKIPPED_NOT_DEPLOYED`. Scope and results: `docs/SCOPE.md`. Decisions: `docs/DECISIONS.md`.
+
 ## Introduction
 
 This spec covers layer 4 of SoiBill: per-field image forensics (Contribution 2). A seller pastes an image of a bank transfer bill. This layer takes the prepared image and the field bounding boxes read by layer 1 (bill-reader), runs a segmentation model exported to ONNX on CPU, and returns a pixel heatmap, a forensic score for each field, an image score, and a set of image metadata features for fusion.

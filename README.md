@@ -38,6 +38,8 @@ Xem `docs/SETUP.md`. Sao chép `.env.example` thành `.env` và điền giá tr�
 
 ## Giới hạn đã biết
 
+Phần nào đã triển khai, phần nào chỉ nghiên cứu và phần nào ngoài phạm vi: xem `docs/SCOPE.md`.
+
 - `seller_id` do client gửi lên và chưa gắn với tài khoản nào, nên ai cũng có thể đối chiếu với sổ của bất kỳ mã cửa hàng nào. Vì vậy bản demo chỉ dùng dữ liệu giả lập (sổ giả và thương hiệu giả lập).
 - Trọng số `RULES_LAYOUT_WEIGHT`, `RULES_VIOLATION_WEIGHT` và bảng ngưỡng của chế độ rules-only (`src/soibill/config.py`) chưa được hiệu chỉnh trên tập kiểm định. Mức rủi ro hiển thị chỉ là ước lượng.
 - Pháp y ảnh (lớp 4) chưa được triển khai: mọi kết quả có `forensics.status` = `SKIPPED_NOT_DEPLOYED`, và giao diện ghi "Chưa kiểm tra ảnh".
