@@ -79,7 +79,7 @@ Khi `--guided` hỏi tham số:
 
 Từ lần sau chỉ cần `sam build && sam deploy`. Nếu đã lưu `samconfig.toml` từ lần deploy trước khi có Orchestrator, chạy lại `sam deploy --guided` một lần để nhập các tham số mới.
 
-Stack có bốn hàm dùng chung một image (`aws/lambda/Dockerfile`, chọn handler bằng `ImageConfig.Command`): `<stack>-reader`, `<stack>-ledger`, `<stack>-consistency` và `<stack>-orchestrator`. Chỉ Orchestrator có route HTTP (HTTP API với `POST /uploads`, `POST /check`, `GET /check/{id}`, `DELETE /check/{id}`). Bảng `<stack>-checks` lưu lượt soi, bộ đếm lượt và đệm bill mẫu. Không có hàm forensics (phương án A) và không có CloudFront (task 12.2 hoãn).
+Stack có bốn hàm dùng chung một image (`aws/lambda/Dockerfile`, chọn handler bằng `ImageConfig.Command`): `<stack>-reader`, `<stack>-ledger`, `<stack>-consistency` và `<stack>-orchestrator`. Chỉ Orchestrator có route HTTP (HTTP API với `POST /uploads`, `POST /check`, `GET /check/{id}`, `DELETE /check/{id}`). Bảng `<stack>-checks` lưu lượt soi, bộ đếm lượt và đệm bill mẫu. Không có hàm forensics (phương án A). Giao diện không nằm trong stack này mà chạy trên Cloudflare Pages (mục 6e).
 
 Xem output của stack:
 
@@ -222,6 +222,53 @@ npm run dev                                              # mở http://localhost
 - Chạy trên origin khác thì thêm origin đó vào `AllowedOrigins` rồi `sam deploy`.
 - Build bản tĩnh: `npm run build` (đọc `VITE_API_URL` lúc build), kết quả ở `frontend/dist/`. Nơi host bản tĩnh chưa chọn.
 - Ba bill mẫu tự dùng mã cửa hàng mẫu `shop_cohanh`. Lần đầu mỗi bill mẫu chạy thật; các lần sau server trả kết quả đã lưu (`cached` = true), không gọi Bedrock và không tính lượt.
+
+## 6e. Giao diện trên Cloudflare Pages
+
+Giao diện người bán là trang tĩnh, đặt ngoài AWS tại `https://soibill-ai.pages.dev` (Cloudflare Pages, nối với nhánh `main` của kho mã; mỗi lần push vào `main` là Cloudflare build lại). Nó gọi thẳng API và bucket ảnh của stack, nên hai nơi này phải cho phép origin đó (CORS).
+
+Cấu hình dự án Pages (đã dùng ngày 30/11):
+
+| Ô | Giá trị |
+|---|---|
+| Production branch | `main` |
+| Framework preset | React (Vite) |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory | `frontend` |
+| Biến môi trường | `VITE_API_URL` = địa chỉ `ApiUrl` của stack; `NODE_VERSION` = `20` |
+
+`VITE_API_URL` phải đặt trong Cloudflare vì `frontend/.env.local` nằm ngoài git. Giá trị được ghi cứng vào bản build, nên đổi địa chỉ API (xóa rồi tạo lại stack) thì phải build lại.
+
+Cho phép origin ở phía AWS: thêm địa chỉ vào tham số `AllowedOrigins` (danh sách cách nhau bằng dấu phẩy, mỗi mục là `https://...` không có dấu `/` cuối, hoặc `http://localhost...`; không dùng `*`) rồi `sam deploy`:
+
+```bash
+cd ~/soibill-ai/aws && sam build 2>&1 | tail -2
+sam deploy --no-confirm-changeset --resolve-s3 --resolve-image-repos --parameter-overrides \
+  ExecutionRoleArn=arn:aws:iam::<ACCOUNT_ID>:role/hackathon-bedrock-lambda \
+  BedrockReaderModelId=us.amazon.nova-2-lite-v1:0 OcrTimeoutS=5 BedrockTimeoutS=4 \
+  LedgerTxnTimeToleranceS=300 LedgerFuzzyWindowS=1800 LayoutDistanceLimit=0.1039 \
+  AllowedOrigins="http://localhost:5173,https://soibill-ai.pages.dev"
+aws lambda get-function-configuration --function-name soibill-orchestrator --query "Environment.Variables.ALLOWED_ORIGIN"
+```
+
+`sam deploy` chỉ ghi đè các tham số được liệt kê, và giữ giá trị cũ của tham số còn lại, nên luôn truyền đủ các giá trị đã khóa (bài học ngày 30/11 với `LayoutDistanceLimit`).
+
+Kiểm tra CORS (cả API và bucket ảnh, vì trình duyệt cần cả hai):
+
+```bash
+O=https://soibill-ai.pages.dev
+curl -s -i -X OPTIONS "<ApiUrl>/check" -H "Origin: $O" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type,x-client-token" | grep -i "^HTTP\|access-control"
+curl -s -i -X OPTIONS "https://<UploadBucketName>.s3.amazonaws.com/" -H "Origin: $O" -H "Access-Control-Request-Method: POST" | grep -i "^HTTP\|access-control"
+```
+
+Cả hai phải có `access-control-allow-origin` đúng bằng `https://soibill-ai.pages.dev`. Một origin lạ không được có dòng này.
+
+Lưu ý:
+- Bản xem trước của các nhánh khác `main` có địa chỉ riêng (dạng `https://<mã>.soibill-ai.pages.dev`), khác origin nên bị CORS chặn. Tắt Preview deployments trong dự án Pages.
+- Sau mỗi lần `sam deploy` có image mới, lần gọi đầu có thể chậm: chạy `bash scripts/warm-up.sh` hai lần, từ thư mục gốc `~/soibill-ai` (không phải `aws/`).
+- Sổ giả lập hết hạn 7 ngày sau lúc nạp (mục 5). Nạp lại trước khi giám khảo thử.
+- Địa chỉ Cloudflare đặt theo tên dự án; không có tên miền riêng. `frontend/wrangler.jsonc` thuộc luồng Workers và Pages không dùng đến.
 
 ## 7. Tiết kiệm chi phí
 
