@@ -343,6 +343,10 @@ Implement layer 1 of SoiBill (Bill_Reader) in Python 3.12 under `src/soibill/bil
     - `run_report` wrote `bill_reader.val_runs` to `data/metrics/evaluation-results.json`: warm p95 of `timings_ms.total` 4259 ms against the 2500 ms target (`p95_total_warm_pass: false`, a negative result); Fabricated_Value_Rate 0 of 1751; exact `app_name` 48.2% and `status_text` 0.0% (OCR drops diacritics), folded 99.5% and 100.0%
     - `regression --record --from-run`: new reference for Regression_Set_20 (all 20 bills are val), prompt sha256 `2eeab0f86b56` (LF hash)
 
+- [x] 19. Warm-up and UI check (2026-11-30)
+  - [x] 19.1 `scripts/warm-up.sh`: wake reader, ledger, consistency and the Orchestrator before a demo without a Bedrock call (reader gets a missing image key; it waits for OCR before reading S3, so the container and OCR load). Not run on AWS yet
+  - [x] 19.2 Frontend checked on the dev machine (Node 25): `npm ci`, `npm test` 50 passed, `npm run build` (includes `tsc -b`) built. Not run against the real API yet
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP
