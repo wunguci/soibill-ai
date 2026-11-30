@@ -114,6 +114,7 @@ export interface DemoScenario {
   file: string | null;
   id?: string;
   txn_id?: string;
+  amount_on_image?: number | null;
   expected_verdict: Verdict;
 }
 

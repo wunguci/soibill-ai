@@ -2,21 +2,23 @@ import { useEffect, useRef } from "react";
 import type { CheckResult } from "../types/check";
 import { vi } from "../i18n/vi";
 import { amountInWords, formatVnd, parseAmount } from "../lib/amount";
-import { deriveStatus, forensicsText, reducedConfidenceNote, riskText } from "../lib/status";
-import { EvidenceTable } from "./EvidenceTable";
+import { meterSegments } from "../lib/evidence";
+import { deriveStatus, forensicsText, reducedConfidenceNote, riskText, type StatusKey } from "../lib/status";
+import { Evidence } from "./Evidence";
+import { FieldsTable, LayersDetails } from "./EvidenceTable";
+import { CheckIcon, ClockIcon, InfoIcon, QuestionIcon, RetakeIcon, StopIcon, WarnIcon } from "./Icons";
 
-const MARKS = {
-  matched: "✓",
-  ledger_mismatch: "≠",
-  not_in_ledger: "…",
-  not_reconciled: "?",
-  ambiguous: "≈",
-  match_incomplete: "≈",
-  unreadable: "↻",
-};
+function StatusIcon({ k }: { k: StatusKey }) {
+  if (k === "matched") return <CheckIcon size={24} />;
+  if (k === "ledger_mismatch") return <WarnIcon size={24} />;
+  if (k === "not_in_ledger") return <ClockIcon size={24} />;
+  if (k === "unreadable") return <RetakeIcon size={24} />;
+  return <QuestionIcon size={24} />;
+}
 
-/** First screen of the result: state, the system verdict label as returned, one reason, the
- * action, and the amount with its reading. Details are collapsed below. */
+/** The result screen. First screen: the state with its icon, the system label as returned, one
+ * reason, a risk level in words, and the stop point. Then the bill, the amount, the three evidence
+ * layers, and every field against the ledger. Layer timings stay collapsed. */
 export function ResultCard({ result, imageUrl }: { result: CheckResult; imageUrl: string | null }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), [result.check_id]);
@@ -26,6 +28,7 @@ export function ResultCard({ result, imageUrl }: { result: CheckResult; imageUrl
   const amountField = result.fields.find((f) => f.name === "amount_vnd");
   const billAmount = parseAmount(amountField?.value);
   const ledgerAmount = parseAmount(amountField?.ledger_value);
+  const segments = meterSegments(result.risk_level);
 
   return (
     <div className="stack">
@@ -35,13 +38,16 @@ export function ResultCard({ result, imageUrl }: { result: CheckResult; imageUrl
           <span className="small">{vi.result.cachedNote}</span>
         </p>
       ) : null}
+
       <section className={`status tone-${status.tone}`} aria-labelledby="status-title">
-        <h1 id="status-title" ref={heading} tabIndex={-1}>
-          <span className="mark" aria-hidden="true">
-            {MARKS[status.key]}
+        <div className="status-head">
+          <span className="status-icon" aria-hidden="true">
+            <StatusIcon k={status.key} />
           </span>
-          {status.title}
-        </h1>
+          <h1 id="status-title" ref={heading} tabIndex={-1}>
+            {status.title}
+          </h1>
+        </div>
         {status.showVerdictChip ? (
           <span className="chip">
             <span className="sr-only">{vi.result.verdict}: </span>
@@ -49,48 +55,70 @@ export function ResultCard({ result, imageUrl }: { result: CheckResult; imageUrl
           </span>
         ) : null}
         <p>{result.explanation_vi}</p>
-      </section>
-
-      <section className="card stack" aria-label={vi.result.action}>
-        <span className="label">{vi.result.action}</span>
-        <p>
-          <strong>{result.stop_point}</strong>
-        </p>
-      </section>
-
-      <section className="card stack" aria-label={vi.result.amountBill}>
-        <span className="label">{vi.result.amountBill}</span>
-        {billAmount === null ? (
-          <p>{vi.result.noAmount}</p>
-        ) : (
-          <>
-            <p className="amount">{formatVnd(billAmount)}</p>
-            <p className="small">{amountInWords(billAmount)}</p>
-          </>
-        )}
-        {ledgerAmount !== null && ledgerAmount !== billAmount ? (
-          <>
-            <span className="label">{vi.result.amountLedger}</span>
-            <p className="amount">{formatVnd(ledgerAmount)}</p>
-            <p className="small">{amountInWords(ledgerAmount)}</p>
-          </>
+        {segments > 0 ? (
+          <div className="meter">
+            <div className="meter-head">
+              <span>{vi.result.riskLabel}</span>
+              <span>{riskText(result.risk_level)}</span>
+            </div>
+            <div className="meter-bar" role="img" aria-label={`${vi.result.riskMeter}: ${riskText(result.risk_level)}`}>
+              {[1, 2, 3].map((i) => (
+                <span key={i} data-on={i <= segments} />
+              ))}
+            </div>
+          </div>
         ) : null}
       </section>
 
-      <section className="card facts">
+      <section className="stop" aria-label={vi.result.action}>
+        <StopIcon size={22} />
         <div>
-          <span className="label">{vi.result.riskLabel}</span>
-          <span>{riskText(result.risk_level)}</span>
+          <span className="label">{vi.result.action}</span>
+          <p>{result.stop_point}</p>
         </div>
-        <div>
-          <span className="label">{vi.result.image}</span>
-          <span>{forensicsText(result)}</span>
-        </div>
-        {reduced ? <p className="small" style={{ gridColumn: "1 / -1" }}>{reduced}</p> : null}
       </section>
 
-      {imageUrl ? <img className="thumb" src={imageUrl} alt="Ảnh bill đã soi" /> : null}
-      <EvidenceTable result={result} />
+      <section className="card stack" aria-label={vi.result.imageCard}>
+        <h2>{vi.result.imageCard}</h2>
+        {imageUrl ? <img className="thumb" src={imageUrl} alt="Ảnh bill đã soi" /> : null}
+        <div className="bill-caption">
+          <span className="pill">{forensicsText(result)}</span>
+        </div>
+        <div className="amount-row">
+          <span className="label">{vi.result.amountBill}</span>
+          {billAmount === null ? (
+            <p>{vi.result.noAmount}</p>
+          ) : (
+            <>
+              <p className="amount">{formatVnd(billAmount)}</p>
+              <p className="small">{amountInWords(billAmount)}</p>
+            </>
+          )}
+        </div>
+        {ledgerAmount !== null && ledgerAmount !== billAmount ? (
+          <div className="amount-row">
+            <span className="label">{vi.result.amountLedger}</span>
+            <p className="amount">{formatVnd(ledgerAmount)}</p>
+            <p className="small">{amountInWords(ledgerAmount)}</p>
+          </div>
+        ) : null}
+      </section>
+
+      <Evidence result={result} status={status} />
+      {reduced ? <p className="small">{reduced}</p> : null}
+      <FieldsTable result={result} />
+
+      {status.key === "not_in_ledger" ? (
+        <section className="why" aria-label={vi.why.title}>
+          <InfoIcon size={20} />
+          <div>
+            <strong>{vi.why.title}</strong>
+            <p>{vi.why.body}</p>
+          </div>
+        </section>
+      ) : null}
+
+      <LayersDetails result={result} />
     </div>
   );
 }

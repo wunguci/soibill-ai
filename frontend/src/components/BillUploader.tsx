@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { DemoManifest, DemoScenario } from "../types/check";
 import { vi } from "../i18n/vi";
+import { formatVnd } from "../lib/amount";
 import { checkFile } from "../lib/image";
 import { judgeCode, setJudgeCode } from "../state/clientToken";
 import { ActionBar } from "./ActionBar";
+import { CameraIcon, ClipboardIcon, LockIcon, UploadIcon } from "./Icons";
 
 export interface StartRequest {
   file: Blob;
@@ -14,15 +16,18 @@ export interface StartRequest {
 
 interface Props {
   onStart: (req: StartRequest) => void;
-  initialSeller: string;
+  /** null: not chosen yet, so the demo store is used once the demo list has loaded. */
+  initialSeller: string | null;
 }
 
-/** Home and upload screen: choose, drop or paste a bill image, or try one of the demo bills. */
+/** Home and upload screen: a card to choose, drop or paste a bill image, then the demo bills. */
 export function BillUploader({ onStart, initialSeller }: Props) {
   const [file, setFile] = useState<{ blob: Blob; name: string; url: string } | null>(null);
   const [error, setError] = useState("");
+  const [hint, setHint] = useState("");
   const [over, setOver] = useState(false);
-  const [seller, setSeller] = useState(initialSeller);
+  const [seller, setSeller] = useState(initialSeller ?? "");
+  const [sellerTouched, setSellerTouched] = useState(initialSeller !== null);
   const [showJudge, setShowJudge] = useState(judgeCode() !== "");
   const [code, setCode] = useState(judgeCode());
   const [demo, setDemo] = useState<DemoManifest | null>(null);
@@ -35,6 +40,11 @@ export function BillUploader({ onStart, initialSeller }: Props) {
       .catch(() => setDemo(null));
   }, []);
 
+  // Link the demo store by default, until the person types something else.
+  useEffect(() => {
+    if (demo && !sellerTouched) setSeller(demo.seller_id);
+  }, [demo, sellerTouched]);
+
   useEffect(() => () => {
     if (file) URL.revokeObjectURL(file.url);
   }, [file]);
@@ -46,6 +56,7 @@ export function BillUploader({ onStart, initialSeller }: Props) {
       return;
     }
     setError("");
+    setHint("");
     setFile({ blob, name, url: URL.createObjectURL(blob) });
   }
 
@@ -58,7 +69,25 @@ export function BillUploader({ onStart, initialSeller }: Props) {
     return () => window.removeEventListener("paste", onPaste);
   }, []);
 
+  async function pasteFromButton() {
+    try {
+      const items = await navigator.clipboard.read();
+      for (const it of items) {
+        const type = it.types.find((t) => t === "image/png" || t === "image/jpeg");
+        if (type) {
+          const blob = await it.getType(type);
+          await accept(blob, "ảnh dán");
+          return;
+        }
+      }
+      setHint(vi.upload.pasteHint);
+    } catch {
+      setHint(vi.upload.pasteHint);
+    }
+  }
+
   const sellerOk = seller === "" || (seller.length <= 64 && seller.trim() === seller);
+  const linked = seller !== "" && sellerOk;
 
   function start(blob: Blob, name: string, sellerId: string) {
     setJudgeCode(showJudge ? code.trim() : "");
@@ -77,25 +106,28 @@ export function BillUploader({ onStart, initialSeller }: Props) {
   }
 
   const scenarios = (demo?.scenarios ?? []).filter((s) => s.file).slice(0, 3);
+  const ledgerText = !linked
+    ? vi.ledgerBar.unlinked
+    : demo && seller === demo.seller_id
+      ? vi.ledgerBar.linkedDemo
+      : vi.ledgerBar.custom(seller);
 
   return (
     <>
       <div className="stack">
-        <h1>{vi.upload.title}</h1>
-        <p className="small">{vi.upload.hint}</p>
+        <p className="ledger-bar" data-linked={linked} role="status">
+          <span className="dot-state" aria-hidden="true" />
+          <span>{ledgerText}</span>
+        </p>
+
+        <div>
+          <h1>{vi.upload.title}</h1>
+          <p className="small" style={{ marginTop: 6 }}>{vi.upload.hint}</p>
+        </div>
+
         <div
           className="drop"
           data-over={over}
-          role="button"
-          tabIndex={0}
-          aria-label={vi.upload.choose}
-          onClick={() => input.current?.click()}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              input.current?.click();
-            }
-          }}
           onDragOver={(e) => {
             e.preventDefault();
             setOver(true);
@@ -108,74 +140,70 @@ export function BillUploader({ onStart, initialSeller }: Props) {
             if (f) void accept(f, f.name);
           }}
         >
-          {file ? <img src={file.url} alt="Ảnh bill đã chọn" /> : null}
-          <strong>{file ? vi.upload.chosen(file.name) : vi.upload.choose}</strong>
-          <span className="small">{vi.upload.drop}</span>
+          {file ? (
+            <img src={file.url} alt="Ảnh bill đã chọn" />
+          ) : (
+            <span className="drop-icon" aria-hidden="true">
+              <UploadIcon size={24} />
+            </span>
+          )}
+          <div>
+            <p className="drop-title">{file ? vi.upload.chosen(file.name) : vi.upload.dropTitle}</p>
+            <p className="small">{file ? vi.upload.change : vi.upload.dropSub}</p>
+          </div>
+          <div className="drop-actions">
+            <button type="button" className="pick" onClick={() => input.current?.click()}>
+              <CameraIcon size={18} />
+              {vi.upload.pick}
+            </button>
+            <button type="button" className="icon-btn" aria-label={vi.upload.pasteLabel} onClick={() => void pasteFromButton()}>
+              <ClipboardIcon size={20} />
+            </button>
+          </div>
           <input
             ref={input}
             type="file"
             accept="image/png,image/jpeg"
             className="sr-only"
             tabIndex={-1}
+            aria-label={vi.upload.choose}
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) void accept(f, f.name);
               e.target.value = "";
             }}
           />
+          <p className="privacy">
+            <LockIcon size={14} />
+            <span>{vi.upload.privacy}</span>
+          </p>
         </div>
+        {hint ? <p className="small" role="status">{hint}</p> : null}
         {error ? (
           <p className="inline-error" role="alert">
             {error}
           </p>
         ) : null}
 
-        <div className="field">
-          <label htmlFor="seller">{vi.upload.seller}</label>
-          <input
-            id="seller"
-            value={seller}
-            maxLength={64}
-            autoComplete="off"
-            aria-describedby="seller-help"
-            aria-invalid={!sellerOk}
-            onChange={(e) => setSeller(e.target.value)}
-          />
-          <span id="seller-help" className="small">
-            {sellerOk ? vi.upload.sellerHelp : vi.upload.badSeller}
-          </span>
-        </div>
-
-        {showJudge ? (
-          <div className="field">
-            <label htmlFor="judge">{vi.upload.judgeCode}</label>
-            <input
-              id="judge"
-              type="password"
-              value={code}
-              autoComplete="off"
-              aria-describedby="judge-help"
-              onChange={(e) => setCode(e.target.value)}
-            />
-            <span id="judge-help" className="small">
-              {vi.upload.judgeHelp}
-            </span>
-          </div>
-        ) : (
-          <button type="button" className="linklike" onClick={() => setShowJudge(true)}>
-            {vi.upload.judge}
-          </button>
-        )}
-
         {scenarios.length > 0 ? (
-          <section className="card stack" aria-labelledby="demo-title">
-            <h2 id="demo-title">{vi.upload.demoTitle}</h2>
+          <section className="stack" aria-labelledby="demo-title">
+            <div className="list-title">
+              <h2 id="demo-title">{vi.upload.demoTitle}</h2>
+            </div>
             <ul className="demo-list">
               {scenarios.map((s, i) => (
                 <li key={s.file}>
                   <button type="button" onClick={() => void tryDemo(s)}>
-                    <img src={`/demo/${encodeURIComponent(s.file ?? "")}`} alt="" />
-                    <span>{vi.upload.demoItem(i + 1, s.txn_id ?? "")}</span>
+                    <span className="thumbbox">
+                      <img src={`/demo/${encodeURIComponent(s.file ?? "")}`} alt="" />
+                      <span>
+                        <span className="demo-amount">
+                          {typeof s.amount_on_image === "number" ? formatVnd(s.amount_on_image) : vi.upload.demoItem(i + 1, "")}
+                        </span>
+                        <span className="demo-sub">{vi.upload.demoItem(i + 1, s.txn_id ?? "")}</span>
+                      </span>
+                    </span>
+                    <span className="demo-go">{vi.upload.demoOpen}</span>
                   </button>
                 </li>
               ))}
@@ -185,6 +213,51 @@ export function BillUploader({ onStart, initialSeller }: Props) {
             </p>
           </section>
         ) : null}
+
+        <details className="advanced">
+          <summary>{vi.upload.advanced}</summary>
+          <div className="stack">
+            <div className="field">
+              <label htmlFor="seller">{vi.upload.seller}</label>
+              <input
+                id="seller"
+                value={seller}
+                maxLength={64}
+                autoComplete="off"
+                aria-describedby="seller-help"
+                aria-invalid={!sellerOk}
+                onChange={(e) => {
+                  setSellerTouched(true);
+                  setSeller(e.target.value);
+                }}
+              />
+              <span id="seller-help" className="small">
+                {sellerOk ? vi.upload.sellerHelp : vi.upload.badSeller}
+              </span>
+            </div>
+
+            {showJudge ? (
+              <div className="field">
+                <label htmlFor="judge">{vi.upload.judgeCode}</label>
+                <input
+                  id="judge"
+                  type="password"
+                  value={code}
+                  autoComplete="off"
+                  aria-describedby="judge-help"
+                  onChange={(e) => setCode(e.target.value)}
+                />
+                <span id="judge-help" className="small">
+                  {vi.upload.judgeHelp}
+                </span>
+              </div>
+            ) : (
+              <button type="button" className="linklike" onClick={() => setShowJudge(true)}>
+                {vi.upload.judge}
+              </button>
+            )}
+          </div>
+        </details>
       </div>
       <ActionBar>
         <button

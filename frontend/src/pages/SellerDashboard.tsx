@@ -30,7 +30,7 @@ export function SellerDashboard() {
   const [screen, setScreen] = useState<Screen>({ kind: "home" });
   const [announce, setAnnounce] = useState("");
   const [deleteState, setDeleteState] = useState<"idle" | "busy" | "done" | "failed">("idle");
-  const [lastSeller, setLastSeller] = useState("");
+  const [lastSeller, setLastSeller] = useState<string | null>(null);
 
   useEffect(() => () => {
     if (screen.kind === "result" && screen.imageUrl) URL.revokeObjectURL(screen.imageUrl);
