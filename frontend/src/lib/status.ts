@@ -3,7 +3,14 @@
 import type { CheckResult, RiskLevel } from "../types/check";
 import { vi } from "../i18n/vi";
 
-export type StatusKey = "matched" | "ledger_mismatch" | "not_in_ledger" | "not_reconciled" | "unreadable";
+export type StatusKey =
+  | "matched"
+  | "ledger_mismatch"
+  | "not_in_ledger"
+  | "not_reconciled"
+  | "ambiguous"
+  | "match_incomplete"
+  | "unreadable";
 export type Tone = "ok" | "warn" | "danger" | "neutral" | "info";
 
 export interface DisplayStatus {
@@ -14,13 +21,19 @@ export interface DisplayStatus {
   showVerdictChip: boolean;
 }
 
-/** Order: unreadable bill, ledger mismatch, ledger match, not reconciled, not in ledger. */
+/** Order: unreadable bill, ledger mismatch, ledger match, not reconciled (no ledger, ledger
+ * unavailable or not consulted), several similar rows, a near match that is not enough, not in
+ * ledger. */
 export function deriveStatus(r: CheckResult): DisplayStatus {
   let key: StatusKey;
+  const s = r.ledger.status;
   if (r.flags.includes("RETAKE_PHOTO") || r.pipeline.reader.reader_status !== "OK") key = "unreadable";
-  else if (r.ledger.status === "mismatch") key = "ledger_mismatch";
+  else if (s === "mismatch") key = "ledger_mismatch";
   else if (r.verdict === "RECEIVED") key = "matched";
-  else if (r.ledger.status === "no_ledger" || r.ledger.status === "unavailable") key = "not_reconciled";
+  else if (s === "no_ledger" || s === "unavailable" || (s === "not_found" && r.ledger.reason === "INVALID_INPUT"))
+    key = "not_reconciled";
+  else if (s === "ambiguous") key = "ambiguous";
+  else if (s === "match") key = "match_incomplete";
   else key = "not_in_ledger";
 
   let title: string = vi.status[key];

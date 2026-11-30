@@ -128,8 +128,27 @@ def test_no_ledger_never_received_and_high_risk_keeps_tampered_label():
 
 def test_verdict_label_rule():
     assert verdict_label("NOT_FOUND", "no_ledger") == "Chưa đối chiếu được"
+    assert verdict_label("NOT_FOUND", "unavailable", "LEDGER_ERROR") == "Chưa đối chiếu được"
+    assert verdict_label("NOT_FOUND", "not_found", "INVALID_INPUT") == "Chưa đối chiếu được"
     assert verdict_label("NOT_FOUND", "not_found") == "Chưa thấy tiền, đừng giao hàng"
+    assert verdict_label("NOT_FOUND", "not_found", "TXN_ID_ABSENT_FROM_LEDGER") == "Chưa thấy tiền, đừng giao hàng"
+    assert verdict_label("NOT_FOUND", "ambiguous", "MULTIPLE_CANDIDATES") == "Chưa thấy tiền, đừng giao hàng"
     assert verdict_label("TAMPERED_SUSPECTED", "no_ledger") == "Ảnh có dấu hiệu sửa"
+    assert verdict_label("TAMPERED_SUSPECTED", "unavailable", "LEDGER_ERROR") == "Ảnh có dấu hiệu sửa"
+
+
+def test_unavailable_and_not_consulted_ledgers_show_not_reconciled():
+    for status, reason in (("unavailable", "LEDGER_ERROR"), ("not_found", "INVALID_INPUT")):
+        r = _run(h.evidence(ledger_=h.ledger(status, matched_on=(), reason=reason), layer_status=NOT_DEPLOYED))
+        assert r["verdict"] == "NOT_FOUND" and r["verdict_vi"] == "Chưa đối chiếu được"
+        validate_check_result(r)
+
+
+def test_safe_default_uses_the_not_reconciled_label():
+    from soibill.fusion.result import build_safe_default_check_result
+
+    r = build_safe_default_check_result(check_id="c", created_at="a", expires_at="b", demo=False)
+    assert r["verdict"] == "NOT_FOUND" and r["verdict_vi"] == "Chưa đối chiếu được"
 
 
 def test_validator_rejects_money_not_seen_label_in_no_ledger_mode():

@@ -5,7 +5,15 @@ import { amountInWords, formatVnd, parseAmount } from "../lib/amount";
 import { deriveStatus, forensicsText, reducedConfidenceNote, riskText } from "../lib/status";
 import { EvidenceTable } from "./EvidenceTable";
 
-const MARKS = { matched: "✓", ledger_mismatch: "≠", not_in_ledger: "…", not_reconciled: "?", unreadable: "↻" };
+const MARKS = {
+  matched: "✓",
+  ledger_mismatch: "≠",
+  not_in_ledger: "…",
+  not_reconciled: "?",
+  ambiguous: "≈",
+  match_incomplete: "≈",
+  unreadable: "↻",
+};
 
 /** First screen of the result: state, the system verdict label as returned, one reason, the
  * action, and the amount with its reading. Details are collapsed below. */

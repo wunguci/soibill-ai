@@ -49,6 +49,36 @@ describe("deriveStatus: five states from verdict, ledger.status and flags", () =
     expect(deriveStatus(r).key).toBe("not_reconciled");
   });
 
+  it("ledger not consulted (not_found + INVALID_INPUT) is not reconciled", () => {
+    const r = makeResult({ verdict: "NOT_FOUND", verdict_vi: "Chưa đối chiếu được",
+      ledger: { ...ledger("not_found"), reason: "INVALID_INPUT" } });
+    const s = deriveStatus(r);
+    expect(s.key).toBe("not_reconciled");
+    expect(s.showVerdictChip).toBe(false);
+  });
+
+  it("several similar ledger rows have their own state, not 'Chưa thấy trong sổ'", () => {
+    const r = makeResult({ verdict: "NOT_FOUND", verdict_vi: "Chưa thấy tiền, đừng giao hàng", ledger: ledger("ambiguous") });
+    const s = deriveStatus(r);
+    expect(s.key).toBe("ambiguous");
+    expect(s.title).toBe("Có nhiều giao dịch giống nhau trong sổ");
+    expect(s.title).not.toBe("Chưa thấy trong sổ");
+    expect(s.tone).toBe("warn");
+  });
+
+  it("a near match that is not a Confirmed_Match has its own state", () => {
+    const r = makeResult({ verdict: "NOT_FOUND", verdict_vi: "Chưa thấy tiền, đừng giao hàng", ledger: ledger("match") });
+    const s = deriveStatus(r);
+    expect(s.key).toBe("match_incomplete");
+    expect(s.title).toBe("Sổ có dòng gần giống nhưng chưa đủ để xác nhận");
+    expect(s.showVerdictChip).toBe(true);
+  });
+
+  it("a high-risk ambiguous result keeps the danger colour of its verdict", () => {
+    const r = makeResult({ verdict: "TAMPERED_SUSPECTED", verdict_vi: "Ảnh có dấu hiệu sửa", ledger: ledger("ambiguous") });
+    expect(deriveStatus(r).tone).toBe("danger");
+  });
+
   it("unreadable bill wins over every ledger status", () => {
     const r = makeResult({ verdict: "NOT_FOUND", verdict_vi: "Chưa thấy tiền, đừng giao hàng", flags: ["RETAKE_PHOTO"], ledger: ledger("mismatch", ["amount_vnd"]) });
     expect(deriveStatus(r).key).toBe("unreadable");

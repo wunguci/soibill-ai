@@ -41,9 +41,19 @@ VERDICTS = tuple(VERDICT_SEVERITY)
 VERDICT_VI_NO_LEDGER = {"NOT_FOUND": "Chưa đối chiếu được"}
 
 
-def verdict_label(verdict: str, ledger_status: str | None) -> str:
-    """Fixed Vietnamese label for a verdict, given the ledger status of the check."""
-    if ledger_status == "no_ledger" and verdict in VERDICT_VI_NO_LEDGER:
+def ledger_not_reconciled(ledger_status: str | None, reason: str | None = None) -> bool:
+    """The ledger could not be compared with the bill: no ledger linked, ledger unavailable, or
+    the ledger not consulted (`not_found` with reason INVALID_INPUT, flag LEDGER_NOT_CONSULTED)."""
+    return ledger_status in ("no_ledger", "unavailable") or (
+        ledger_status == "not_found" and reason == "INVALID_INPUT"
+    )
+
+
+def verdict_label(verdict: str, ledger_status: str | None, reason: str | None = None) -> str:
+    """Fixed Vietnamese label for a verdict, given the ledger status and reason of the check.
+    NOT_FOUND reads "Chưa đối chiếu được" whenever the ledger could not be compared (review
+    30/11); the verdict and its Severity are unchanged."""
+    if verdict in VERDICT_VI_NO_LEDGER and ledger_not_reconciled(ledger_status, reason):
         return VERDICT_VI_NO_LEDGER[verdict]
     return VERDICT_VI[verdict]
 

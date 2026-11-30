@@ -37,6 +37,8 @@ export const vi = {
     ledger_mismatch_other: "Thông tin trên bill không khớp sổ",
     not_in_ledger: "Chưa thấy trong sổ",
     not_reconciled: "Chưa đối chiếu được",
+    ambiguous: "Có nhiều giao dịch giống nhau trong sổ",
+    match_incomplete: "Sổ có dòng gần giống nhưng chưa đủ để xác nhận",
     unreadable: "Chưa đọc được bill",
   },
   result: {
