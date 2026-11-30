@@ -52,7 +52,8 @@ def test_orchestrator_function():
     for name in ("UPLOAD_BUCKET", "CHECKS_TABLE", "LEDGER_TABLE", "ALLOWED_ORIGIN", "READER_FUNCTION",
                  "LEDGER_FUNCTION", "CONSISTENCY_FUNCTION", "PUBLIC_SESSION_DAILY", "PUBLIC_GLOBAL_DAILY",
                  "JUDGE_SESSION_DAILY", "JUDGE_GLOBAL_DAILY", "LIFETIME_CAP_PUBLIC", "LIFETIME_CAP_JUDGE",
-                 "JUDGE_CODE_SHA256", "READER_DEADLINE_MS", "PARALLEL_DEADLINE_MS"):
+                 "JUDGE_CODE_SHA256", "READER_DEADLINE_MS", "PARALLEL_DEADLINE_MS",
+                 "UPLOADS_PUBLIC_DAILY", "UPLOADS_JUDGE_DAILY"):
         assert name in env, name
     assert "AWS_REGION" not in env  # reserved, set by Lambda
     routes = {(e["Properties"]["Method"], e["Properties"]["Path"]) for e in props["Events"].values()}
@@ -75,6 +76,7 @@ def test_http_api_cors_and_throttling():
     assert set(cors["AllowHeaders"]) == {"Content-Type", "X-Client-Token", "Authorization"}
     assert props["DefaultRouteSettings"] == {"ThrottlingBurstLimit": 20, "ThrottlingRateLimit": 10}
     assert props["RouteSettings"]["POST /check"] == {"ThrottlingBurstLimit": 5, "ThrottlingRateLimit": 2}
+    assert props["RouteSettings"]["POST /uploads"] == {"ThrottlingBurstLimit": 5, "ThrottlingRateLimit": 2}
     assert "*" not in TEMPLATE["Parameters"]["AllowedOrigins"]["Default"]
 
 
@@ -119,3 +121,22 @@ def test_dockerfile_keeps_one_copy_and_one_run_layer_and_ships_the_new_handlers(
     assert "/tmp/ctx/aws/lambda/orchestrator.py" in text and "/tmp/ctx/aws/lambda/handler_fusion.py" in text
     ignore = (ROOT / ".dockerignore").read_text(encoding="utf-8")
     assert "!aws/lambda/orchestrator.py" in ignore and "!aws/lambda/handler_fusion.py" in ignore
+
+
+def test_cap_parameter_defaults_match_the_code():
+    from soibill import config
+
+    params = TEMPLATE["Parameters"]
+    pairs = {"PublicSessionDaily": "PUBLIC_SESSION_DAILY", "PublicGlobalDaily": "PUBLIC_GLOBAL_DAILY",
+             "JudgeSessionDaily": "JUDGE_SESSION_DAILY", "JudgeGlobalDaily": "JUDGE_GLOBAL_DAILY",
+             "LifetimeCapPublic": "LIFETIME_CAP_PUBLIC", "LifetimeCapJudge": "LIFETIME_CAP_JUDGE",
+             "UploadsPublicDaily": "UPLOADS_PUBLIC_DAILY", "UploadsJudgeDaily": "UPLOADS_JUDGE_DAILY"}
+    for param, name in pairs.items():
+        assert params[param]["Default"] == config.LIMIT_DEFAULTS[name], param
+
+
+def test_orchestrator_timeout_covers_the_budget():
+    from soibill import config
+
+    timeout_ms = RES["OrchestratorFunction"]["Properties"]["Timeout"] * 1000
+    assert config.TOTAL_BUDGET_MS < timeout_ms <= 29_000

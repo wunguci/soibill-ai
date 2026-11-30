@@ -33,6 +33,7 @@ from soibill.fusion.types import (
     ERROR_SERVICE_UNAVAILABLE,
     ERROR_UNAUTHORIZED,
     ERROR_UNSUPPORTED_FORMAT,
+    ERROR_UPLOAD_CAPACITY,
 )
 from soibill.ledger import result as ledger_result
 from soibill.ledger.matcher import COMPARED_FIELDS, normalize_txn_id
@@ -117,16 +118,26 @@ def parse_check_body(body: Any) -> CheckRequest | None:
     return CheckRequest(body["image_key"], seller, domain, judge)
 
 
-def parse_upload_body(body: Any) -> str | None | bool:
-    """`POST /uploads`: returns the content type, None when absent, False when invalid."""
-    if body is None or body == {}:
+@dataclass(frozen=True)
+class UploadRequest:
+    content_type: str | None
+    judge_code: str | None
+
+
+def parse_upload_body(body: Any) -> UploadRequest | None:
+    """`POST /uploads`: optional `content_type` (PNG or JPEG) and optional `judge_code` (8 to 128
+    characters, selects the pool of the upload cap). None when the body is invalid."""
+    if body is None:
+        body = {}
+    if not isinstance(body, dict) or set(body) - {"content_type", "judge_code"}:
         return None
-    if not isinstance(body, dict) or set(body) - {"content_type"}:
-        return False
     ct = body.get("content_type")
-    if ct is None:
+    if ct is not None and ct not in ("image/png", "image/jpeg"):
         return None
-    return ct if ct in ("image/png", "image/jpeg") else False
+    judge = body.get("judge_code")
+    if judge is not None and not (isinstance(judge, str) and 8 <= len(judge) <= 128):
+        return None
+    return UploadRequest(ct, judge)
 
 
 # --- quota and counters -----------------------------------------------------------------------
@@ -173,6 +184,12 @@ class Counter:
     cap: int
     error: str
     expires: bool
+
+
+def upload_counter(now: datetime, pool: str) -> Counter:
+    """Pool-wide daily cap of presigned uploads (POST /uploads): 300 public, 600 judge by default."""
+    name = "UPLOADS_JUDGE_DAILY" if pool == QUOTA_JUDGE else "UPLOADS_PUBLIC_DAILY"
+    return Counter(f"uploads#{pool}#{vn_day(now):%Y%m%d}", config.limit(name), ERROR_UPLOAD_CAPACITY, True)
 
 
 def quota_counters(now: datetime, owner_hash: str, pool: str) -> tuple[Counter, ...]:
@@ -369,6 +386,7 @@ ERROR_MESSAGES_VI = {
     ERROR_RATE_LIMITED: "Bạn đã dùng hết lượt soi bill hôm nay. Mời bạn quay lại sau 0 giờ.",
     ERROR_DAILY_CAPACITY: "Hôm nay hệ thống đã nhận đủ lượt soi bill. Mời bạn quay lại sau 0 giờ.",
     ERROR_LIFETIME_CAPACITY: "Bản dùng thử đã hết lượt soi bill. Cảm ơn bạn đã dùng thử SoiBill.",
+    ERROR_UPLOAD_CAPACITY: "Hôm nay hệ thống đã nhận đủ lượt tải ảnh lên. Mời bạn quay lại sau 0 giờ.",
     ERROR_CHECK_NOT_FOUND: "Không tìm thấy lượt soi này. Có thể lượt soi đã hết hạn hoặc đã bị xóa.",
     ERROR_SERVICE_UNAVAILABLE: "Hệ thống đang tạm dừng. Hãy thử lại sau ít phút.",
     ERROR_INTERNAL_ERROR: "Có lỗi khi xử lý. Hãy thử lại sau ít phút.",
@@ -401,6 +419,7 @@ STATUS_BY_ERROR = {
     ERROR_RATE_LIMITED: 429,
     ERROR_DAILY_CAPACITY: 429,
     ERROR_LIFETIME_CAPACITY: 429,
+    ERROR_UPLOAD_CAPACITY: 429,
     ERROR_CHECK_NOT_FOUND: 404,
     ERROR_SERVICE_UNAVAILABLE: 503,
     ERROR_INTERNAL_ERROR: 500,

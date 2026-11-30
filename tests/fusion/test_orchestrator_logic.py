@@ -43,11 +43,23 @@ def test_parse_check_body():
 
 
 def test_parse_upload_body():
-    assert ol.parse_upload_body(None) is None and ol.parse_upload_body({}) is None
-    assert ol.parse_upload_body({"content_type": "image/png"}) == "image/png"
-    assert ol.parse_upload_body({"content_type": "image/gif"}) is False
-    assert ol.parse_upload_body({"other": 1}) is False
-    assert ol.parse_upload_body([1]) is False
+    assert ol.parse_upload_body(None) == ol.UploadRequest(None, None)
+    assert ol.parse_upload_body({}) == ol.UploadRequest(None, None)
+    assert ol.parse_upload_body({"content_type": "image/png"}).content_type == "image/png"
+    assert ol.parse_upload_body({"judge_code": "abcdefgh"}).judge_code == "abcdefgh"
+    for bad in ({"content_type": "image/gif"}, {"other": 1}, [1], {"judge_code": "short"}):
+        assert ol.parse_upload_body(bad) is None
+
+
+def test_upload_counter_per_pool(monkeypatch):
+    for name in ("UPLOADS_PUBLIC_DAILY", "UPLOADS_JUDGE_DAILY"):
+        monkeypatch.delenv(name, raising=False)
+    t = datetime(2026, 11, 28, 17, 30, tzinfo=timezone.utc)
+    public, judge = ol.upload_counter(t, "public"), ol.upload_counter(t, "judge")
+    assert (public.key, public.cap, public.error, public.expires) == (
+        "uploads#public#20261129", 300, "UPLOAD_CAPACITY", True)
+    assert (judge.key, judge.cap) == ("uploads#judge#20261129", 600)
+    assert ol.message_ok(ol.error_body("UPLOAD_CAPACITY")["message"])
 
 
 def test_judge_detection_uses_hashes_only():
@@ -74,7 +86,8 @@ def test_judge_config(monkeypatch):
 
 def test_cap_defaults_and_parsing(monkeypatch):
     expected = {"PUBLIC_SESSION_DAILY": 10, "PUBLIC_GLOBAL_DAILY": 40, "JUDGE_SESSION_DAILY": 60,
-                "JUDGE_GLOBAL_DAILY": 100, "LIFETIME_CAP_PUBLIC": 500, "LIFETIME_CAP_JUDGE": 1000}
+                "JUDGE_GLOBAL_DAILY": 200, "LIFETIME_CAP_PUBLIC": 500, "LIFETIME_CAP_JUDGE": 1500,
+                "UPLOADS_PUBLIC_DAILY": 300, "UPLOADS_JUDGE_DAILY": 600}
     for name, value in expected.items():
         monkeypatch.delenv(name, raising=False)
         assert config.limit(name) == value
@@ -92,7 +105,7 @@ def test_quota_counters_are_separate_per_pool(monkeypatch):
     public = ol.quota_counters(t, "h1", "public")
     judge = ol.quota_counters(t, "h1", "judge")
     assert [c.key for c in public] == ["quota#public#20261129#h1", "global#public#20261129", "lifetime#public"]
-    assert [c.cap for c in public] == [10, 40, 500] and [c.cap for c in judge] == [60, 100, 1000]
+    assert [c.cap for c in public] == [10, 40, 500] and [c.cap for c in judge] == [60, 200, 1500]
     assert [c.error for c in public] == ["RATE_LIMITED", "DAILY_CAPACITY", "LIFETIME_CAPACITY"]
     assert [c.expires for c in public] == [True, True, False]
     assert not {c.key for c in public} & {c.key for c in judge}
@@ -102,12 +115,14 @@ def test_quota_counters_are_separate_per_pool(monkeypatch):
 
 def test_deadlines_keep_the_request_under_25_seconds():
     total, reserve = config.TOTAL_BUDGET_MS, config.RESERVE_MS
-    assert config.READER_DEADLINE_MS_DEFAULT + config.PARALLEL_DEADLINE_MS_DEFAULT + reserve <= total < 25_000
-    assert ol.reader_wait_ms(0, reader_ms=15000, parallel_ms=4000) == 15000
-    assert ol.reader_wait_ms(2500, reader_ms=15000, parallel_ms=4000) == 12500
+    assert (total, reserve) == (24_000, 6_000) and total < 25_000
+    # The reserve covers one write of 2 attempts x 3 s (connect 1 s + read 2 s).
+    assert reserve >= 2 * 3_000
+    assert ol.reader_wait_ms(0, reader_ms=15000, parallel_ms=4000) == 14000
+    assert ol.reader_wait_ms(2500, reader_ms=15000, parallel_ms=4000) == 11500
     assert ol.reader_wait_ms(20000, reader_ms=15000, parallel_ms=4000) == 0
-    assert ol.parallel_wait_ms(17000, parallel_ms=4000) == 2000
-    assert ol.parallel_wait_ms(19500, parallel_ms=4000) == 0
+    assert ol.parallel_wait_ms(16000, parallel_ms=4000) == 2000
+    assert ol.parallel_wait_ms(18500, parallel_ms=4000) == 0
     for elapsed in range(0, 25000, 250):
         r = ol.reader_wait_ms(elapsed, reader_ms=15000, parallel_ms=4000)
         p = ol.parallel_wait_ms(elapsed + r, parallel_ms=4000)

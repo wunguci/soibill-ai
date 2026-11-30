@@ -109,6 +109,40 @@ def test_uploads_issues_a_presigned_post():
     assert no_body["image_key"] != body["image_key"]
 
 
+def test_uploads_daily_cap_per_pool_signs_nothing_when_full(monkeypatch):
+    code = "giam-khao-ma-2026"
+    monkeypatch.setenv("JUDGE_CODE_SHA256", ol.sha256_hex(code))
+    monkeypatch.setenv("UPLOADS_PUBLIC_DAILY", "2")
+    monkeypatch.setenv("UPLOADS_JUDGE_DAILY", "3")
+    w = World()
+    for _ in range(2):
+        assert orch.handler(_event("POST /uploads", {"content_type": "image/png"}))["statusCode"] == 200
+    w.s3.last_post = None
+    resp = orch.handler(_event("POST /uploads", {"content_type": "image/png"}, token=OTHER))
+    body = _body(resp)
+    assert resp["statusCode"] == 429 and body["error_code"] == "UPLOAD_CAPACITY"
+    assert "0 giờ" in body["message"] and ol.message_ok(body["message"])
+    assert "Retry-After" in resp["headers"]
+    assert w.s3.last_post is None  # no presigned POST was created
+    judge = {"content_type": "image/png", "judge_code": code}
+    for _ in range(3):
+        assert orch.handler(_event("POST /uploads", judge))["statusCode"] == 200
+    assert _body(orch.handler(_event("POST /uploads", judge)))["error_code"] == "UPLOAD_CAPACITY"
+    wrong = {"content_type": "image/png", "judge_code": "khong-dung-ma"}
+    assert _body(orch.handler(_event("POST /uploads", wrong)))["error_code"] == "UPLOAD_CAPACITY"
+
+
+def test_uploads_default_caps(monkeypatch):
+    for name in ("UPLOADS_PUBLIC_DAILY", "UPLOADS_JUDGE_DAILY"):
+        monkeypatch.delenv(name, raising=False)
+    w = World()
+    orch.handler(_event("POST /uploads"))
+    item = w.db.items[ol.upload_counter(orch._now(), "public").key]
+    assert item["n"]["N"] == "1"
+    assert ol.upload_counter(orch._now(), "public").cap == 300
+    assert ol.upload_counter(orch._now(), "judge").cap == 600
+
+
 def test_uploads_errors():
     World()
     assert orch.handler(_event("POST /uploads", token=None))["statusCode"] == 401
@@ -357,7 +391,7 @@ def test_second_check_of_the_same_transaction_is_flagged():
 def test_store_failure_adds_not_stored_and_get_is_not_found():
     w = World()
     w.upload()
-    w.db.fail_put = 2  # the write and its one retry
+    w.db.fail_put = 1  # the client makes the one retry (total_max_attempts=2); the fake has none
     r = _body(_check(w))
     assert "NOT_STORED" in r["flags"]
     assert orch.handler(_event("GET /check/{id}", check_id=r["check_id"]))["statusCode"] == 404

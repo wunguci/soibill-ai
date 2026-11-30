@@ -230,11 +230,12 @@ def followup_function() -> str:
 # --- Orchestrator limits and deadlines (milestone 2, docs/DECISIONS.md) ------------------------
 # The 5-second target is not promised. The Orchestrator keeps one request under 25 s in total:
 # it never waits past TOTAL_BUDGET_MS for the layers and keeps RESERVE_MS for fusion and the
-# write (see orchestrator_logic.compute_deadlines).
+# write (see orchestrator_logic.compute_deadlines). S3 and DynamoDB calls make at most 2 attempts
+# of at most 3 s each (review 29/11), so the reserve is 6 s and the layers end by 18 s.
 READER_DEADLINE_MS_DEFAULT = 15_000
 PARALLEL_DEADLINE_MS_DEFAULT = 4_000
-TOTAL_BUDGET_MS = 22_000
-RESERVE_MS = 3_000
+TOTAL_BUDGET_MS = 24_000
+RESERVE_MS = 6_000
 CHECK_ID_MAX = 9999
 
 # Caps (decided 28/11). Two separate pools, public and judge; each has a per-session daily cap,
@@ -244,9 +245,12 @@ LIMIT_DEFAULTS = {
     "PUBLIC_SESSION_DAILY": 10,
     "PUBLIC_GLOBAL_DAILY": 40,
     "JUDGE_SESSION_DAILY": 60,
-    "JUDGE_GLOBAL_DAILY": 100,
+    "JUDGE_GLOBAL_DAILY": 200,
     "LIFETIME_CAP_PUBLIC": 500,
-    "LIFETIME_CAP_JUDGE": 1000,
+    "LIFETIME_CAP_JUDGE": 1500,
+    # Presigned POSTs issued per day by POST /uploads (review 29/11), per pool.
+    "UPLOADS_PUBLIC_DAILY": 300,
+    "UPLOADS_JUDGE_DAILY": 600,
 }
 
 

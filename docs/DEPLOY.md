@@ -34,6 +34,22 @@ Mỗi lần sửa code trên máy: `git push`, rồi trong CloudShell chạy `gi
 mkdir -p ~/soibill-ai/models/forensics && mv ~/model.onnx ~/soibill-ai/models/forensics/
 ```
 
+## 3b. Probe trước khi deploy mốc 4
+
+Trước lần deploy đầu có Orchestrator, chạy probe để biết sandbox có cho phép những gì template cần không:
+
+```bash
+cd ~/soibill-ai && bash scripts/aws-probe-api.sh 2>&1 | tee ~/probe-api.txt
+```
+
+Script tạo ba stack tạm `soibill-probe-api-*` và luôn xóa chúng khi kết thúc, kể cả khi lỗi hay bấm Ctrl+C. Nó không tạo IAM và không gọi Bedrock. Cuối output là bảng `[PASS]`/`[FAIL]` cho từng mục:
+- bảng DynamoDB có ResourcePolicy ghi cả `.../index/*`, và role đọc, ghi được bảng đó (gồm `UpdateItem` có điều kiện và Query trên GSI);
+- presigned POST do role ký, tải lên từ CloudShell, rồi role đọc lại được;
+- tạo và gọi được HTTP API, CORS preflight, và lỗi 429 khi bị giới hạn tốc độ có mang header CORS không;
+- tạo và gọi được Lambda Function URL.
+
+Mục nào `[FAIL]` thì gửi output cho Kiro. Phương án dự phòng tương ứng nằm trong `docs/DECISIONS.md`, mục "Phương án dự phòng".
+
 ## 4. Build và deploy
 
 ```bash
@@ -48,11 +64,12 @@ Khi `--guided` hỏi tham số:
 
 | Tham số | Giá trị |
 |---|---|
-| `ExecutionRoleArn` | `arn:aws:iam::376642292276:role/hackathon-bedrock-lambda` |
+| `ExecutionRoleArn` | `arn:aws:iam::<ACCOUNT_ID>:role/hackathon-bedrock-lambda` (thay `<ACCOUNT_ID>` bằng số tài khoản của đội: `aws sts get-caller-identity --query Account --output text`) |
 | `BedrockReaderModelId` | giữ `us.amazon.nova-2-lite-v1:0` |
 | `AllowedOrigins` | giữ `http://localhost:5173` (chạy giao diện trên máy). Thêm origin khác, cách nhau bằng dấu phẩy, khi đã chọn nơi host giao diện. Không dùng `*`. |
 | `JudgeCodeSha256` | digest của mã giám khảo (mục 6b), hoặc để trống. Giá trị này bị ẩn (NoEcho). |
-| `PublicSessionDaily` … `LifetimeCapJudge` | giữ mặc định 10, 40, 60, 100, 500, 1000 (mục 6b) |
+| `PublicSessionDaily` … `LifetimeCapJudge` | giữ mặc định 10, 40, 60, 200, 500, 1500 (mục 6b) |
+| `UploadsPublicDaily`, `UploadsJudgeDaily` | giữ 300 và 600 (số URL tải lên mỗi ngày) |
 | `ReaderDeadlineMs`, `ParallelDeadlineMs` | giữ 15000 và 4000 (một lượt soi dưới 25 giây) |
 | `DemoMode` | giữ `true` |
 | Các tham số còn lại | giữ mặc định (đã khóa trên tập val) |
@@ -86,7 +103,22 @@ cd ~/soibill-ai
     -m soibill.ledger.loader --file data/soibill-vn/ledger-mock/ledger.json )
 ```
 
-Kết quả mong đợi: `total=1152 valid=1152 rejected=0`. Các mục trong sổ tự hết hạn sau 7 ngày, nên phải nạp lại trước buổi demo nếu đã quá hạn.
+Kết quả mong đợi: `total=1152 valid=1152 rejected=0`.
+
+### Hạn của sổ giả
+
+Loader đặt `expires_at` = lúc nạp + 7 ngày (spec ledger-reconcile, `TTL_SECONDS` trong `src/soibill/ledger/loader.py`). Sau hạn đó, DynamoDB xóa mục và Ledger_Client coi mục là vắng: bill mẫu 1 sẽ ra `NOT_FOUND` thay vì `RECEIVED`. Đệm bill mẫu cũng giữ 7 ngày, nên kết quả cũ không che lỗi này lâu hơn sổ. Nếu nạp ngày 29/11, sổ hết hạn ngày 06/12. Hạn cuối nộp là 03/12, nhưng buổi demo có thể muộn hơn, và tài khoản bị xóa ngày 15/12.
+
+Xem ngày hết hạn sớm nhất của sổ:
+
+```bash
+aws dynamodb scan --table-name soibill-ledger --projection-expression expires_at --output json \
+  | python3 -c "import json,sys,datetime as d; v=[int(i['expires_at']['N']) for i in json.load(sys.stdin)['Items']]; print(len(v), 'mục, hết hạn sớm nhất', d.datetime.fromtimestamp(min(v)).isoformat() if v else '-')"
+```
+
+Đề xuất (chọn một, chưa làm):
+1. **Nạp lại trước mỗi buổi demo, không đổi mã (khuyên dùng).** Chạy lại đúng lệnh nạp ở trên trong vòng 7 ngày trước buổi demo. Loader ghi đè từng mục bằng `PutItem` nên chạy lại an toàn; mỗi lần khoảng 1.152 lượt ghi, chi phí không đáng kể. Sau khi nạp lại, xóa đệm bill mẫu để lần soi đầu chạy với sổ mới: `aws dynamodb scan --table-name soibill-checks --filter-expression "begins_with(check_id, :d)" --expression-attribute-values '{":d":{"S":"demo#"}}' --projection-expression check_id --output json`, rồi `delete-item` từng khóa in ra.
+2. **Thêm tùy chọn `--ttl-days` cho loader** (mặc định 7, tối đa 15) để sổ giả sống tới hết đời tài khoản. Cách này đổi mã của spec ledger-reconcile (yêu cầu 7 ngày), nên cần trưởng nhóm duyệt trước. Ước lượng khoảng 0,1 ngày kèm test.
 
 ## 6. Kiểm tra nhanh
 
@@ -143,9 +175,11 @@ Orchestrator có hai pool lượt soi tách riêng: công khai và giám khảo.
 | `PUBLIC_SESSION_DAILY` | 10 |
 | `PUBLIC_GLOBAL_DAILY` | 40 |
 | `JUDGE_SESSION_DAILY` | 60 |
-| `JUDGE_GLOBAL_DAILY` | 100 |
+| `JUDGE_GLOBAL_DAILY` | 200 |
 | `LIFETIME_CAP_PUBLIC` | 500 |
-| `LIFETIME_CAP_JUDGE` | 1000 |
+| `LIFETIME_CAP_JUDGE` | 1500 |
+| `UPLOADS_PUBLIC_DAILY` | 300 (URL tải lên mỗi ngày, `POST /uploads`) |
+| `UPLOADS_JUDGE_DAILY` | 600 (khi có mã giám khảo hợp lệ) |
 
 Sinh mã giám khảo ngẫu nhiên (ít nhất 20 ký tự) và digest SHA-256 của nó, ngay trong CloudShell:
 

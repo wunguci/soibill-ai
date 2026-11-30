@@ -1,7 +1,8 @@
 // Thin fetch wrapper for the seller routes. Requests go only to the API origin and to the
 // presigned upload URL it returns.
-import type { ApiErrorBody, CheckResult, UploadTicket } from "../types/check";
+import type { CheckResult, UploadTicket } from "../types/check";
 import { clientToken } from "../state/clientToken";
+import { normalizeError } from "../lib/errors";
 
 export class ApiError extends Error {
   constructor(
@@ -50,20 +51,17 @@ async function call<T>(method: string, path: string, body?: unknown): Promise<T>
     data = null;
   }
   if (!res.ok) {
-    const err = (data ?? {}) as Partial<ApiErrorBody>;
-    const retry = Number(res.headers.get("Retry-After"));
-    throw new ApiError(
-      res.status,
-      typeof err.error_code === "string" ? err.error_code : "INTERNAL_ERROR",
-      typeof err.message === "string" ? err.message : "",
-      Number.isFinite(retry) && retry > 0 ? retry : null,
-    );
+    const err = normalizeError(res.status, data, res.headers.get("Retry-After"));
+    throw new ApiError(res.status, err.code, err.message, err.retryAfterS);
   }
   return data as T;
 }
 
-export function requestUpload(contentType: string): Promise<UploadTicket> {
-  return call<UploadTicket>("POST", "/uploads", { content_type: contentType });
+export function requestUpload(contentType: string, judgeCode = ""): Promise<UploadTicket> {
+  return call<UploadTicket>("POST", "/uploads", {
+    content_type: contentType,
+    ...(judgeCode ? { judge_code: judgeCode } : {}),
+  });
 }
 
 export async function uploadImage(ticket: UploadTicket, file: Blob): Promise<void> {

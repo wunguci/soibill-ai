@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { vi } from "../i18n/vi";
+import { retryText } from "../lib/errors";
 
 export interface ShownError {
   code: string;
@@ -14,11 +15,7 @@ export function ErrorPanel({ error }: { error: ShownError }) {
   useEffect(() => heading.current?.focus(), [error]);
   const title = vi.errors.titles[error.code] ?? vi.errors.generic;
   const message = error.message || vi.errors.unknown;
-  let retry = "";
-  if (error.retryAfterS !== null) {
-    const minutes = Math.ceil(error.retryAfterS / 60);
-    retry = vi.errors.retryIn(Math.floor(minutes / 60), minutes % 60);
-  }
+  const retry = retryText(error.retryAfterS);
   return (
     <section className="status tone-neutral" aria-labelledby="error-title">
       <h1 id="error-title" ref={heading} tabIndex={-1}>

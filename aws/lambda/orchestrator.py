@@ -56,6 +56,7 @@ from soibill.fusion.types import (  # noqa: E402
     ERROR_RATE_LIMITED,
     ERROR_SERVICE_UNAVAILABLE,
     ERROR_UNAUTHORIZED,
+    ERROR_UPLOAD_CAPACITY,
     FLAG_NOT_STORED,
     LAYER_ERROR,
     LAYER_OK,
@@ -72,7 +73,7 @@ from soibill.utils.logger import get_logger  # noqa: E402
 log = get_logger("soibill.orchestrator")
 _STARTUP_MS = int((time.perf_counter() - _T_IMPORT) * 1000)
 _COLD = True
-_EXECUTOR = ThreadPoolExecutor(max_workers=4)
+_EXECUTOR = ThreadPoolExecutor(max_workers=8)
 _CLIENTS: dict[str, Any] = {}
 REQUIRED_CHECK_ENV = ("READER_FUNCTION", "LEDGER_FUNCTION", "CONSISTENCY_FUNCTION")
 COUNTER_TTL_S = 8 * 86_400
@@ -96,8 +97,8 @@ def _client(name: str) -> Any:
         if name == "lambda_":
             read_s = config.reader_deadline_ms() / 1000 + 2
             cfg = Config(connect_timeout=1, read_timeout=read_s, retries={"total_max_attempts": 1})
-        else:  # S3 and DynamoDB: at most 3 s per call, so the request stays under 25 s
-            cfg = Config(connect_timeout=1, read_timeout=2, retries={"total_max_attempts": 1})
+        else:  # S3 and DynamoDB: 2 attempts of at most 3 s each (config.RESERVE_MS covers them)
+            cfg = Config(connect_timeout=1, read_timeout=2, retries={"total_max_attempts": 2})
         service = "lambda" if name == "lambda_" else name
         _CLIENTS[name] = boto3.client(service, region_name=config.aws_region(), config=cfg)
     return _CLIENTS[name]
@@ -217,9 +218,18 @@ def post_uploads(event: dict) -> dict:
     if len(raw) > ol.MAX_BODY_BYTES:
         return _error(ERROR_INVALID_REQUEST, status=413)
     ok, body = _json_body(raw)
-    content_type = ol.parse_upload_body(body) if ok else False
-    if content_type is False:
+    upload = ol.parse_upload_body(body) if ok else None
+    if upload is None:
         return _error(ERROR_INVALID_REQUEST)
+    # Pool-wide daily cap of presigned POSTs, taken before any URL is signed (review 29/11).
+    now = _now()
+    pool = ol.quota_class(upload.judge_code, config.judge_code_hashes())
+    _, full = _take_all((ol.upload_counter(now, pool),), int(now.timestamp()) + COUNTER_TTL_S)
+    if full is not None:
+        _log("info", "upload_cap_reached", pool=pool, error_code=full)
+        headers = _retry_after(now) if full == ERROR_UPLOAD_CAPACITY else None
+        return _error(full, headers=headers)
+    content_type = upload.content_type
     key = ol.UPLOAD_PREFIX + secrets.token_urlsafe(16)  # 128 bits, no file name
     fields: dict[str, str] = {}
     conditions: list[Any] = [["content-length-range", 1, ol.MAX_IMAGE_BYTES]]
@@ -577,20 +587,16 @@ def _run_check(req, check_id, created_at, expires_at, now, prepared, t0, *, demo
     return result
 
 
-RETRY_STORE_BEFORE_MS = 21_500  # a retry (<= 3 s) still ends before 25 s
-
-
 def _put_with_retry(item: dict, t0: float) -> bool:
+    """One PutItem; the client makes the one retry of requirement 12.5 (total_max_attempts=2), so
+    the write fits in config.RESERVE_MS."""
     av = {k: _av(v) for k, v in item.items() if v is not None}
-    for attempt in range(2):  # one retry (12.5)
-        if attempt and _ms(t0) >= RETRY_STORE_BEFORE_MS:
-            break
-        try:
-            _client("dynamodb").put_item(TableName=config.checks_table(), Item=av)
-            return True
-        except Exception as exc:  # noqa: BLE001
-            _log("warning", "store_failed", error_type=type(exc).__name__)
-    return False
+    try:
+        _client("dynamodb").put_item(TableName=config.checks_table(), Item=av)
+        return True
+    except Exception as exc:  # noqa: BLE001
+        _log("warning", "store_failed", error_type=type(exc).__name__, elapsed_ms=_ms(t0))
+        return False
 
 
 def _presigned_get(key: str | None) -> str | None:

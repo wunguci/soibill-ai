@@ -50,7 +50,7 @@ describe("wording", () => {
   });
 
   it("has a clear message for every cap error", () => {
-    for (const code of ["RATE_LIMITED", "DAILY_CAPACITY", "LIFETIME_CAPACITY"]) {
+    for (const code of ["RATE_LIMITED", "DAILY_CAPACITY", "LIFETIME_CAPACITY", "UPLOAD_CAPACITY"]) {
       expect(vi.errors.titles[code]).toBeTruthy();
     }
   });

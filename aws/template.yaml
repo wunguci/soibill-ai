@@ -99,7 +99,7 @@ Parameters:
     Description: JUDGE_SESSION_DAILY, lượt soi mỗi phiên mỗi ngày của pool giám khảo.
   JudgeGlobalDaily:
     Type: Number
-    Default: 100
+    Default: 200
     MinValue: 1
     MaxValue: 100000
     Description: JUDGE_GLOBAL_DAILY, lượt soi mỗi ngày của cả pool giám khảo.
@@ -111,10 +111,22 @@ Parameters:
     Description: LIFETIME_CAP_PUBLIC, trần trọn đời của pool công khai (không reset).
   LifetimeCapJudge:
     Type: Number
-    Default: 1000
+    Default: 1500
     MinValue: 1
     MaxValue: 100000
     Description: LIFETIME_CAP_JUDGE, trần trọn đời của pool giám khảo (không reset).
+  UploadsPublicDaily:
+    Type: Number
+    Default: 300
+    MinValue: 1
+    MaxValue: 100000
+    Description: UPLOADS_PUBLIC_DAILY, số URL tải lên (POST /uploads) mỗi ngày của pool công khai.
+  UploadsJudgeDaily:
+    Type: Number
+    Default: 600
+    MinValue: 1
+    MaxValue: 100000
+    Description: UPLOADS_JUDGE_DAILY, số URL tải lên mỗi ngày khi có mã giám khảo hợp lệ.
   JudgeCodeSha256:
     Type: String
     Default: ""
@@ -442,6 +454,8 @@ Resources:
           JUDGE_GLOBAL_DAILY: !Ref JudgeGlobalDaily
           LIFETIME_CAP_PUBLIC: !Ref LifetimeCapPublic
           LIFETIME_CAP_JUDGE: !Ref LifetimeCapJudge
+          UPLOADS_PUBLIC_DAILY: !Ref UploadsPublicDaily
+          UPLOADS_JUDGE_DAILY: !Ref UploadsJudgeDaily
           JUDGE_CODE_SHA256: !Ref JudgeCodeSha256
           READER_DEADLINE_MS: !Ref ReaderDeadlineMs
           PARALLEL_DEADLINE_MS: !Ref ParallelDeadlineMs
@@ -477,7 +491,8 @@ Resources:
 
   # ---- HTTP API (fusion-and-ui 15.1, 15.2, 15.4) ----
   # Bốn route của người bán. CORS chỉ cho AllowedOrigins, không có *. Giới hạn tốc độ: mặc định 10 rps
-  # (burst 20), riêng POST /check 2 rps (burst 5). SAM tự tạo AWS::Lambda::Permission cho API gọi hàm.
+  # (burst 20), riêng POST /check và POST /uploads 2 rps (burst 5). SAM tự tạo AWS::Lambda::Permission
+  # cho API gọi hàm.
   SoiBillApi:
     Type: AWS::Serverless::HttpApi
     Properties:
@@ -492,6 +507,9 @@ Resources:
         ThrottlingRateLimit: 10
       RouteSettings:
         "POST /check":
+          ThrottlingBurstLimit: 5
+          ThrottlingRateLimit: 2
+        "POST /uploads":
           ThrottlingBurstLimit: 5
           ThrottlingRateLimit: 2
 

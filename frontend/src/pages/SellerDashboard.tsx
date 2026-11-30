@@ -47,7 +47,7 @@ export function SellerDashboard() {
           check.reason === "format" ? vi.upload.badFormat : vi.upload.badSize);
       }
       setScreen({ kind: "wait", step: 0 });
-      const ticket = await requestUpload(check.kind);
+      const ticket = await requestUpload(check.kind, req.judgeCode);
       setScreen({ kind: "wait", step: 1 });
       await uploadImage(ticket, req.file);
       setScreen({ kind: "wait", step: 2 });
@@ -120,7 +120,7 @@ export function SellerDashboard() {
             <button type="button" className="btn btn-primary" onClick={() => setScreen({ kind: "home" })}>
               {vi.errors.back}
             </button>
-            {screen.request && !["RATE_LIMITED", "DAILY_CAPACITY", "LIFETIME_CAPACITY"].includes(screen.error.code) ? (
+            {screen.request && !["RATE_LIMITED", "DAILY_CAPACITY", "LIFETIME_CAPACITY", "UPLOAD_CAPACITY"].includes(screen.error.code) ? (
               <button type="button" className="btn btn-secondary" onClick={() => screen.request && void run(screen.request)}>
                 {vi.errors.retry}
               </button>
