@@ -12,7 +12,7 @@ Trạng thái được ghi theo hai mức:
 
 | Khả năng | Người dùng thấy gì | Trạng thái |
 |---|---|---|
-| Đọc bill có kiểm chứng | OCR (PP-OCRv5 qua RapidOCR) cộng Amazon Nova 2 Lite đọc 9 trường của bill. Từng giá trị Nova trả về được đối chiếu lại với chữ OCR thật trên ảnh; trường nào không khớp thì ghi "chưa đọc được", không bịa. Chữ trong ảnh được coi là dữ liệu, và kết luận không phụ thuộc vào văn bản mô hình trả về (luật cứng 3). | **Chạy trên AWS.** Smoke test lần đầu ngày 27/11 cho thấy lỗi lấy tên cửa hàng làm người gửi; bản sửa đã có trong mã (Nova 2 Lite, kiểm tra vai người gửi và người nhận theo dòng nhãn), nhưng repo chưa ghi kết quả smoke test lại. |
+| Đọc bill có kiểm chứng | OCR (PP-OCRv5 qua RapidOCR) cộng Amazon Nova 2 Lite đọc 9 trường của bill. Từng giá trị Nova trả về được đối chiếu lại với chữ OCR thật trên ảnh; trường nào không khớp thì ghi "chưa đọc được", không bịa. Lời lẽ hay lệnh viết trong ảnh không ảnh hưởng tới kết luận: kết luận chỉ dựa trên giá trị các trường đã được đối chiếu lại với chữ OCR (luật cứng 3). | **Chạy trên AWS.** Smoke test lần đầu ngày 27/11 cho thấy lỗi lấy tên cửa hàng làm người gửi; bản sửa đã có trong mã (Nova 2 Lite, kiểm tra vai người gửi và người nhận theo dòng nhãn), nhưng repo chưa ghi kết quả smoke test lại. |
 | Đối soát sổ giao dịch | Tra mã giao dịch trong sổ của người bán; nếu không đọc được mã thì tìm theo số tiền, thời gian và người gửi. So từng trường: khớp, lệch, hay chưa so. | **Chạy trên AWS** (sổ giả lập nạp vào DynamoDB). Kết quả smoke test giống dòng trên. |
 | Kiểm tra nhất quán mẫu bill | 11 luật theo mẫu của từng thương hiệu giả lập: định dạng mã giao dịch, ngày trong mã khớp ngày trên bill, chữ trạng thái, định dạng số tiền, khoảng cách bố cục so với mẫu, dòng lạ ở chân bill… | **Chạy trên AWS.** Smoke test lần đầu báo nhầm hai luật vì OCR làm mất dấu tiếng Việt; bản sửa đã có trong mã, chưa có kết quả smoke test lại. |
 | Bảng quyết định và luật cứng | Kết luận do mã Python quyết định, không do mô hình ngôn ngữ. Ba luật cứng chạy sau cùng: (1) có sổ mà không có giao dịch khớp thì không bao giờ ra "Đã nhận tiền"; (2) mã giao dịch khớp nhưng số tiền lệch thì ít nhất là "Ảnh có dấu hiệu sửa"; (3) mô hình ngôn ngữ chỉ trích xuất. "Đã nhận tiền" cần khớp sổ chặt: khớp cả mã giao dịch và số tiền, hoặc (khi bill không có mã) khớp số tiền, thời gian, người gửi với đúng một giao dịch. Mỗi kết luận có một câu giải thích và một câu "việc nên làm" cố định, trung tính. | Đã viết và kiểm thử, chưa chạy trên AWS. Luật cứng có property test 10.000 mẫu. Điểm rủi ro ở chế độ hiện tại (rules-only) chưa được hiệu chỉnh trên tập kiểm định, nên chỉ hiện dạng Cao, Vừa, Thấp kèm chữ "ước lượng". |
@@ -35,10 +35,12 @@ Mô hình pháp y ảnh được huấn luyện và đo trên Kaggle (notebook 0
 
 **Kết quả trên tập kiểm định (val).** Tất cả đo ngày 26 và 27/11, `GLOBAL_SEED` = 42, mọi ảnh đi qua cùng một bước hậu xử lý ngẫu nhiên.
 
-| Tập | Ảnh sửa / ảnh thật | AUC mô hình (KTC 95%) | AUC TruFor, cùng ảnh (KTC 95%) |
+| Tập | Ảnh sửa / ảnh không sửa điểm ảnh | AUC mô hình (KTC 95%) | AUC TruFor, cùng ảnh (KTC 95%) |
 |---|---|---|---|
 | AIForge-Doc val | 253 / 252 | 0,908 (0,882 đến 0,933) | 0,539 (0,488 đến 0,591) |
 | SoiBill-VN val | 50 / 145 | 0,829 (0,748 đến 0,906) | 0,556 (0,464 đến 0,643) |
+
+Ở bảng AUC, nhóm "không sửa điểm ảnh" của SoiBill-VN gồm 145 ảnh: 112 bill thật và 33 bill F3 dựng lại từ mẫu (16 F3 có lỗi mẫu, 17 F3 không lỗi), đều mang nhãn 0 trong `data/metrics/forensics-val-scores-v2-all.csv`. Lý do: F3 là bill giả nhưng không có vùng nào bị sửa điểm ảnh, nên với bài toán pháp y điểm ảnh chúng được tính như ảnh không sửa. Bảng ngưỡng bên dưới chỉ tính 112 bill thật ở mẫu số báo nhầm. 50 ảnh sửa gồm 33 F1 và 17 F4.
 
 Ở ngưỡng đang dùng (điểm fp32 trên CPU, `data/metrics/forensics-lock-v2-cpu.json`, khóa `val_report`; cỡ mẫu lấy từ `data/metrics/forensics-lock-v2.json`, cùng các ảnh val):
 
@@ -64,6 +66,10 @@ Vì vậy thiết kế dùng điểm cả ảnh (trung bình 0,5% điểm ảnh 
 - Bill SoiBill-VN, trung vị khoảng 10 tile: p50 13,6 giây, p95 14,6 giây với 4 luồng; p50 16,0 giây, p95 16,2 giây với 2 luồng (gần với Lambda 2 vCPU).
 - Ảnh tài liệu AIForge-Doc lớn hơn: p95 26,3 giây với 4 luồng, 32,1 giây với 2 luồng.
 - CPU của Lambda có thể khác CPU Kaggle, và chưa có lần đo nào trên Lambda. Mức 10 đến 25 giây cho mỗi bill trên Lambda 3.008 MB (`docs/HANDOFF.md`, mục 7) chỉ là ước tính. Vì không vừa thời gian chờ của một lượt soi, pháp y được thiết kế để chạy sau (bất đồng bộ), và phần đó cũng chưa triển khai.
+
+## Rủi ro hiện tại
+
+- **Bill thật có thể ra "Ảnh có dấu hiệu sửa" khi không có sổ hoặc sổ không có dòng.** Khi không thể khớp sổ, kết luận dựa vào điểm rủi ro rules-only, trong đó trọng số bố cục (`RULES_LAYOUT_WEIGHT`) chưa được hiệu chỉnh trên tập kiểm định. Với trọng số hiện tại, bill có `layout_distance` từ 0,1 trở lên chạm ngưỡng rủi ro cao. Trên bill thật, 1,8% (2 trên 112, tập val) đến 3,2% (17 trên 525, tập train) bill có `layout_distance` từ 0,1 trở lên, và chính các bill này ra "Ảnh có dấu hiệu sửa" ở cả hai chế độ không có sổ và có sổ nhưng không có dòng. Con số đo bằng `scripts/measure-layout-distance.py` trên khung đã gán nhãn của `labels.csv`, không phải trên OCR thật. Khi sổ khớp, kết luận vẫn là "Đã nhận tiền" cho mọi bill thật đã đo.
 
 ## 3. Ngoài phạm vi và hướng phát triển
 
