@@ -71,13 +71,14 @@ class FakeDynamo:
         if self.fail_update:
             raise FakeClientError("ProvisionedThroughputExceededException")
         key = Key["check_id"]["S"]
-        if UpdateExpression == "SET officer_decision = :d, officer_at = :t":  # officer decision
+        if UpdateExpression == "SET officer_decision = :d, officer_at = :t, officer_by = :u":  # officer decision
             assert ConditionExpression == "attribute_exists(check_id)"
             item = self.items.get(key)
             if not item:
                 raise FakeClientError("ConditionalCheckFailedException")
             item["officer_decision"] = ExpressionAttributeValues[":d"]
             item["officer_at"] = ExpressionAttributeValues[":t"]
+            item["officer_by"] = ExpressionAttributeValues[":u"]
             return {}
         if UpdateExpression == "SET result_json = :r":  # forensics result stored back (owner only)
             assert ConditionExpression == "owner_hash = :o"

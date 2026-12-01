@@ -5,10 +5,10 @@ Routes (API Gateway HTTP API, payload format 2.0):
     POST /check          layer 1, then layers 2 and 3 in parallel, then fusion; returns CheckResult
     GET /check/{id}      the stored CheckResult of the same browser, fresh image URL
     DELETE /check/{id}   delete the image and the stored check
-    POST /officer/login          officer code -> signed token (OFFICER_CODE_SHA256; off when not set)
+    POST /officer/login          username and password -> signed token (OFFICER_ACCOUNTS; off when not set)
     GET /officer/queue           the flagged checks (queue index), newest first, as short summaries
     GET /officer/checks/{id}     one stored check with image and heat map URLs
-    POST /officer/checks/{id}/decision   record the officer decision (confirmed | rejected)
+    POST /officer/checks/{id}/decision   record the officer decision (confirmed | rejected) with who and when
     POST /check/{id}/forensics   image forensics on request (01/12): fans the tiles of the stored image out
                          over several forensics Lambda invocations, merges them, stores the score and, above
                          the locked threshold, a heat map. The verdict is NOT changed.
@@ -823,40 +823,39 @@ def delete_check(event: dict, check_id: Any) -> dict:
 
 # --- officer console --------------------------------------------------------------------------
 OFFICER_QUEUE_LIMIT = 50
-OFFICER_FAIL_DELAY_S = 0.6  # a wrong code costs the caller this much time (the route is also throttled)
+OFFICER_FAIL_DELAY_S = 0.6  # a wrong sign-in costs the caller this much time (the route is also throttled)
 
 
-def _officer_secret() -> str:
-    hashes = config.officer_code_hashes()
-    return hashes[0] if hashes else ""
-
-
-def _officer_denied(event: dict) -> dict | None:
-    """None when the request carries a valid officer token, otherwise the error response."""
-    if not config.officer_code_hashes():
-        return _error(ERROR_SERVICE_UNAVAILABLE)
-    token = officer.bearer(_headers(event))
-    if not officer.verify_token(_officer_secret(), token, int(_now().timestamp())):
-        return _error(ERROR_OFFICER_UNAUTHORIZED)
-    return None
+def _officer_user(event: dict) -> tuple[str | None, dict | None]:
+    """(username, None) for a valid officer token, otherwise (None, error response)."""
+    raw = config.officer_accounts_raw()
+    accounts = officer.parse_accounts(raw)
+    if not accounts:
+        return None, _error(ERROR_SERVICE_UNAVAILABLE)
+    user = officer.verify_token(officer.signing_key(raw), officer.bearer(_headers(event)), int(_now().timestamp()))
+    if user is None or user not in accounts:
+        return None, _error(ERROR_OFFICER_UNAUTHORIZED)
+    return user, None
 
 
 def officer_login(event: dict) -> dict:
-    hashes = config.officer_code_hashes()
-    if not hashes:
+    raw = config.officer_accounts_raw()
+    accounts = officer.parse_accounts(raw)
+    if not accounts:
         return _error(ERROR_SERVICE_UNAVAILABLE)
-    raw = _raw_body(event)
-    if len(raw) > 1024:
+    body_raw = _raw_body(event)
+    if len(body_raw) > 1024:
         return _error(ERROR_INVALID_REQUEST, status=413)
-    ok, body = _json_body(raw)
-    code = body.get("code") if ok and isinstance(body, dict) else None
-    if not officer.code_ok(code, hashes):
+    ok, body = _json_body(body_raw)
+    body = body if ok and isinstance(body, dict) else {}
+    user = officer.check_login(body.get("username"), body.get("password"), accounts)
+    if user is None:
         time.sleep(OFFICER_FAIL_DELAY_S)
         _log("info", "officer_login_failed")
         return _error(ERROR_OFFICER_UNAUTHORIZED)
-    now_s = int(_now().timestamp())
     _log("info", "officer_login")
-    return _response(200, {"token": officer.make_token(hashes[0], now_s), "expires_in": officer.TOKEN_TTL_S},
+    token = officer.make_token(officer.signing_key(raw), user, int(_now().timestamp()))
+    return _response(200, {"token": token, "username": user, "expires_in": officer.TOKEN_TTL_S},
                      {"Cache-Control": "no-store"})
 
 
@@ -871,7 +870,7 @@ def _item(check_id: str) -> dict | None:
 
 
 def officer_queue(event: dict) -> dict:
-    denied = _officer_denied(event)
+    _user, denied = _officer_user(event)
     if denied:
         return denied
     resp = _client("dynamodb").query(
@@ -887,7 +886,7 @@ def officer_queue(event: dict) -> dict:
 
 
 def officer_check(event: dict, check_id: Any) -> dict:
-    denied = _officer_denied(event)
+    _user, denied = _officer_user(event)
     if denied:
         return denied
     if ol.parse_check_id(check_id) is None:
@@ -899,11 +898,14 @@ def officer_check(event: dict, check_id: Any) -> dict:
     result["forensics"]["image_url"] = _presigned_get(item.get("image_key", {}).get("S"))
     result["forensics"]["heatmap_url"] = _presigned_get(result["forensics"].get("heatmap_key"))
     result["officer_decision"] = item.get("officer_decision", {}).get("S")
+    result["officer_by"] = item.get("officer_by", {}).get("S")
+    at = item.get("officer_at", {}).get("N")
+    result["officer_at"] = ol.iso_vn(int(at)) if at else None
     return _response(200, result, {"Cache-Control": "no-store"})
 
 
 def officer_decision(event: dict, check_id: Any) -> dict:
-    denied = _officer_denied(event)
+    user, denied = _officer_user(event)
     if denied:
         return denied
     if ol.parse_check_id(check_id) is None:
@@ -912,15 +914,17 @@ def officer_decision(event: dict, check_id: Any) -> dict:
     decision = officer.valid_decision(body) if ok else None
     if decision is None:
         return _error(ERROR_INVALID_REQUEST)
+    now_s = int(_now().timestamp())
     try:
         _client("dynamodb").update_item(
             TableName=config.checks_table(), Key={"check_id": {"S": check_id}},
-            UpdateExpression="SET officer_decision = :d, officer_at = :t",
+            UpdateExpression="SET officer_decision = :d, officer_at = :t, officer_by = :u",
             ConditionExpression="attribute_exists(check_id)",
-            ExpressionAttributeValues={":d": {"S": decision}, ":t": {"N": str(int(_now().timestamp()))}})
+            ExpressionAttributeValues={":d": {"S": decision}, ":t": {"N": str(now_s)}, ":u": {"S": user}})
     except Exception as exc:  # noqa: BLE001
         if _aws_code(exc) == "ConditionalCheckFailedException":
             return _error(ERROR_CHECK_NOT_FOUND)
         _log("warning", "officer_decision_failed", error_type=type(exc).__name__)
         return _error(ERROR_INTERNAL_ERROR)
-    return _response(200, {"check_id": check_id, "decision": decision}, {"Cache-Control": "no-store"})
+    return _response(200, {"check_id": check_id, "decision": decision, "officer_by": user, "officer_at": ol.iso_vn(now_s)},
+                     {"Cache-Control": "no-store"})
