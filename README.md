@@ -107,7 +107,7 @@ Dữ liệu SoiBill-VN (bill giả lập, sổ giả lập) sinh bằng [`notebo
 |---|---|
 | Giao diện | React 18, TypeScript, Vite, Vitest, react-icons (bộ Lucide), phông Be Vietnam Pro; host trên Cloudflare Pages |
 | Backend | Python 3.12 trên AWS Lambda (container image), API Gateway HTTP API |
-| Mô hình ngôn ngữ | Amazon Bedrock: Amazon Nova 2 Lite (đọc bill), Amazon Nova Micro (viết giải thích) |
+| Mô hình ngôn ngữ | Amazon Bedrock: Amazon Nova 2 Lite (đọc bill). Câu giải thích dùng mẫu câu cố định, không gọi mô hình |
 | OCR | PP-OCRv5 chạy bằng RapidOCR trên ONNX Runtime |
 | Pháp y ảnh | SegFormer-B2 tinh chỉnh, thêm ba kênh nhiễu SRM, xuất ONNX và chạy bằng ONNX Runtime trên CPU (5 lần gọi Lambda song song) |
 | Lưu trữ | DynamoDB (sổ giao dịch giả lập, kết quả lượt soi, giữ 7 ngày), S3 (ảnh tải lên, tự xóa) |
@@ -148,7 +148,7 @@ Những thứ đội **không tự viết** mà dùng sẵn:
 |---|---|
 | `nvidia/mit-b2` (SegFormer, Hugging Face) | Trọng số khởi đầu của mô hình pháp y, được đội tinh chỉnh thêm trên dữ liệu ở trên và thêm ba kênh nhiễu SRM |
 | PP-OCRv5 (PaddleOCR; mô hình phát hiện chữ và nhận dạng chữ Latinh, bản mobile, chuyển sang ONNX) | OCR |
-| Amazon Nova 2 Lite, Nova Micro (Bedrock) | Đọc bill và viết câu giải thích |
+| Amazon Nova 2 Lite (Bedrock) | Đọc bill (trích chín trường) |
 | Amazon Nova Canvas (Bedrock) | Sinh ảnh bill sửa kiểu F2 cho bộ dữ liệu, chạy một lần khi dựng dữ liệu, không dùng lúc chạy thật |
 | TruFor | Chỉ dùng làm mốc so sánh (tái lập AUC 0,755, công bố 0,751); không nằm trong sản phẩm |
 
@@ -171,7 +171,7 @@ Danh sách phiên bản đầy đủ: [`pyproject.toml`](pyproject.toml), [`aws/
 
 ## Công cụ AI đã dùng
 
-**Trong sản phẩm (lúc chạy):** Amazon Nova 2 Lite đọc bill và Amazon Nova Micro viết câu giải thích, qua Amazon Bedrock. Mô hình chỉ trích xuất chữ và diễn đạt; mọi quyết định kết luận nằm trong mã Python.
+**Trong sản phẩm (lúc chạy):** Amazon Nova 2 Lite đọc bill qua Amazon Bedrock. Mô hình chỉ trích xuất chữ; câu giải thích là mẫu câu cố định và mọi quyết định kết luận nằm trong mã Python.
 
 **Khi phát triển:**
 

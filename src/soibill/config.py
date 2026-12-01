@@ -172,8 +172,7 @@ REQUIRED_FORENSICS_ENV = (
 
 
 # --- Fusion and Orchestrator (fusion-and-ui 16.3, 7.2) ---------------------------------------
-# BEDROCK_EXPLAIN_MODEL_ID is not read: the Nova Explainer is out of scope, explanations are
-# fixed templates. The key stays in `.env.example`.
+# No explain-model key: the Nova Explainer is out of scope, explanations are fixed templates.
 
 
 def fusion_model_path() -> str:
