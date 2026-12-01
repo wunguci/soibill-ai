@@ -52,8 +52,7 @@ def main():
     
     # 4. Download Kaggle datasets (optional)
     print("\n4. Kaggle datasets (optional - run if needed):")
-    print("   PowerShell: .\\scripts\\prepare-kaggle.ps1")
-    print("   Bash: bash scripts/prepare-kaggle.sh")
+    print("   Tải tay từ Kaggle theo nguồn ghi trong data/raw/<bộ dữ liệu>/README.md")
     
     # 5. Summary
     print("\n" + "=" * 60)
