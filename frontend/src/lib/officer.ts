@@ -95,3 +95,25 @@ export function pageOf<T>(rows: readonly T[], page: number, size: number = PAGE_
   const at = Math.min(Math.max(1, Math.floor(page) || 1), pages);
   return { items: rows.slice((at - 1) * size, at * size), page: at, pages };
 }
+
+export type SortKey = "time" | "amount";
+export interface Sort {
+  key: SortKey;
+  dir: "asc" | "desc";
+}
+export const DEFAULT_SORT: Sort = { key: "time", dir: "desc" };
+
+/** A sorted copy. A row with no amount goes last either way; ties keep the newest first. */
+export function sortRows(rows: readonly QueueRow[], sort: Sort): QueueRow[] {
+  const sign = sort.dir === "asc" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    if (sort.key === "amount") {
+      if (a.amount_vnd === null && b.amount_vnd === null) return b.created_at.localeCompare(a.created_at);
+      if (a.amount_vnd === null) return 1;
+      if (b.amount_vnd === null) return -1;
+      const by = (a.amount_vnd - b.amount_vnd) * sign;
+      return by !== 0 ? by : b.created_at.localeCompare(a.created_at);
+    }
+    return a.created_at.localeCompare(b.created_at) * sign;
+  });
+}

@@ -4,7 +4,7 @@ Mọi con số lấy từ `docs/SCOPE.md` (mục "Kết quả trên tập test" 
 
 ## Slide (khoảng 10 trang)
 
-**1. Tên và câu hỏi.** SoiBill: "Tiền trong bill chuyển khoản này đã vào sổ của tôi chưa?" Người bán nhận ảnh bill từ khách; ảnh trông đầy đủ chưa chứng minh tiền đã về.
+**1. Tên và câu hỏi.** SoiBill. Khẩu hiệu: "Tiền vào sổ mới là tiền thật." Câu hành động: "Soi bill trước, giao hàng sau." Câu hỏi: "Tiền trong bill chuyển khoản này đã vào sổ của tôi chưa?" Người bán nhận ảnh bill từ khách; ảnh trông đầy đủ chưa chứng minh tiền đã về.
 
 **2. Vấn đề.** Bill chuyển khoản gửi qua tin nhắn là ảnh chụp màn hình, dễ sửa hoặc dựng lại. Chỉ nhìn ảnh thì không đáng tin; điều cần biết là sổ có giao dịch đó không.
 

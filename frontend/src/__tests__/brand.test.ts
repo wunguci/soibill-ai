@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DESCRIPTION, TITLE_OFFICER, TITLE_SELLER } from "../lib/brand";
+import { CALL_TO_ACTION, DESCRIPTION, SLOGAN, TITLE_OFFICER, TITLE_SELLER } from "../lib/brand";
+import { vi } from "../i18n/vi";
 
 const ROOT = join(__dirname, "..", "..");
 const html = readFileSync(join(ROOT, "index.html"), "utf-8");
@@ -11,6 +12,11 @@ describe("brand", () => {
     expect(html).toContain(`<title>${TITLE_SELLER}</title>`);
     expect(html).toContain(DESCRIPTION);
     expect(TITLE_OFFICER).toContain("SoiBill");
+  });
+
+  it("shows the slogan in the header and the call to action over the upload", () => {
+    expect(vi.tagline).toBe(SLOGAN);
+    expect(vi.upload.hint.startsWith(CALL_TO_ACTION)).toBe(true);
   });
 
   it("links the icons and every icon file exists", () => {

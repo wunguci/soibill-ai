@@ -17,8 +17,8 @@ import { vi } from "../i18n/vi";
 import { formatVnd } from "../lib/amount";
 import { shortTime } from "../lib/history";
 import {
-  DECISION_LABEL, FILTER_LABEL, FILTER_ORDER, consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, pageOf, PAGE_SIZE, toCsv,
-  visibleRows, type Filter,
+  DECISION_LABEL, FILTER_LABEL, FILTER_ORDER, consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, pageOf, PAGE_SIZE, sortRows, toCsv,
+  visibleRows, DEFAULT_SORT, type Filter, type Sort, type SortKey,
 } from "../lib/officer";
 import { riskText } from "../lib/status";
 import { officerSession, setOfficerSession, type OfficerSession } from "../state/officerSession";
@@ -264,6 +264,17 @@ function Detail({
   );
 }
 
+function nextSort(cur: Sort, key: SortKey): Sort {
+  if (cur.key !== key) return { key, dir: "desc" };
+  return { key, dir: cur.dir === "desc" ? "asc" : "desc" };
+}
+function sortMark(cur: Sort, key: SortKey): string {
+  return cur.key === key ? (cur.dir === "desc" ? " ↓" : " ↑") : "";
+}
+function ariaSort(cur: Sort, key: SortKey): "ascending" | "descending" | "none" {
+  return cur.key === key ? (cur.dir === "desc" ? "descending" : "ascending") : "none";
+}
+
 function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
   const [rows, setRows] = useState<QueueRow[] | null>(null);
   const [error, setError] = useState("");
@@ -271,6 +282,13 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
+  const [toast, setToast] = useState("");
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(""), 3500);
+    return () => window.clearTimeout(t);
+  }, [toast]);
 
   const load = useCallback(() => {
     setError("");
@@ -284,12 +302,13 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
   useEffect(load, [load]);
 
   const counts = useMemo(() => countByFilter(rows ?? []), [rows]);
-  const shown = useMemo(() => visibleRows(rows ?? [], filter, query), [rows, filter, query]);
+  const shown = useMemo(() => sortRows(visibleRows(rows ?? [], filter, query), sort), [rows, filter, query, sort]);
   const paged = pageOf(shown, page);
   useEffect(() => setPage(1), [filter, query]);
 
   function decided(id: string, d: Decision, by: string) {
     setRows((cur) => (cur ? cur.map((r) => (r.check_id === id ? { ...r, decision: d, decided_by: by } : r)) : cur));
+    setToast(d === "confirmed" ? "Đã ghi quyết định: có sửa." : "Đã ghi quyết định: không phải sửa.");
   }
 
   return (
@@ -325,9 +344,13 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
             <table className="of-table">
               <thead>
                 <tr>
-                  <th scope="col">Thời gian</th>
+                  <th scope="col" aria-sort={ariaSort(sort, "time")}>
+                    <button type="button" className="of-sort" onClick={() => setSort(nextSort(sort, "time"))}>Thời gian{sortMark(sort, "time")}</button>
+                  </th>
                   <th scope="col">Mã lượt soi</th>
-                  <th scope="col" className="num">Số tiền</th>
+                  <th scope="col" className="num" aria-sort={ariaSort(sort, "amount")}>
+                    <button type="button" className="of-sort" onClick={() => setSort(nextSort(sort, "amount"))}>Số tiền{sortMark(sort, "amount")}</button>
+                  </th>
                   <th scope="col">Đối soát</th>
                   <th scope="col">Kiểm tra</th>
                   <th scope="col">Kết luận</th>
@@ -356,9 +379,20 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                 ))}
                 {rows !== null && shown.length === 0 ? (
                   <tr><td colSpan={6} className="of-empty">
-                    {rows.length === 0
-                      ? "Chưa có lượt soi nào bị đánh dấu. Lượt soi bill do người dùng tự tải lên sẽ hiện ở đây."
-                      : "Không có lượt soi nào khớp bộ lọc."}
+                    {rows.length === 0 ? (
+                      <>
+                        <InboxIcon size={28} />
+                        <strong>Chưa có lượt soi nào bị đánh dấu</strong>
+                        <span>Soi một bill ở trang người bán. Lượt nào chưa thấy tiền, nghi sửa hoặc lệch mẫu sẽ hiện ở đây để chuyên viên xét.</span>
+                      </>
+                    ) : (
+                      <>
+                        <FindIcon size={28} />
+                        <strong>Không có lượt soi nào khớp</strong>
+                        <span>Thử bỏ từ khóa tìm kiếm hoặc chọn bộ lọc "Tất cả".</span>
+                        <button type="button" className="of-btn" onClick={() => { setFilter("all"); setQuery(""); }}>Xóa bộ lọc</button>
+                      </>
+                    )}
                   </td></tr>
                 ) : null}
                 {rows === null && !error ? <tr><td colSpan={6} className="of-empty">Đang tải…</td></tr> : null}
@@ -384,6 +418,7 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
           <aside className="of-detail"><p className="of-soft">Chọn một lượt soi để xem chi tiết.</p></aside>
         )}
       </div>
+      {toast ? <div className="of-toast" role="status"><CheckIcon size={16} />{toast}</div> : null}
     </>
   );
 }

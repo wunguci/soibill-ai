@@ -2,7 +2,7 @@
 // "lừa đảo", "gian lận", and nothing that says an image is unedited or verified.
 export const vi = {
   appName: "SoiBill",
-  tagline: "Soi bill chuyển khoản: tiền đã vào sổ chưa.",
+  tagline: "Tiền vào sổ mới là tiền thật.",
   simulated: "Dữ liệu giả lập",
   store: { demoName: "Cửa hàng vải Cô Hạnh" },
   ledgerBar: {
@@ -12,7 +12,7 @@ export const vi = {
   },
   upload: {
     title: "Soi bill chuyển khoản",
-    hint: "Chọn ảnh chụp màn hình bill (PNG hoặc JPG, tối đa 10 MB).",
+    hint: "Soi bill trước, giao hàng sau. Chọn ảnh chụp màn hình bill (PNG hoặc JPG, tối đa 10 MB).",
     choose: "Chọn ảnh bill",
     drop: "Hoặc kéo thả ảnh vào đây",
     seller: "Mã cửa hàng (để đối chiếu sổ)",

@@ -75,3 +75,23 @@ describe("pageOf", () => {
     expect(pageOf([], 5)).toEqual({ items: [], page: 1, pages: 1 });
   });
 });
+
+import { sortRows } from "../lib/officer";
+
+describe("sortRows", () => {
+  const mk = (id: string, at: string, amount: number | null) => ({ ...ROWS[0], check_id: id, created_at: at, amount_vnd: amount });
+  const rows = [mk("a", "2026-12-01T10:00:00Z", 50000), mk("b", "2026-12-01T12:00:00Z", null), mk("c", "2026-12-01T11:00:00Z", 90000)];
+  it("sorts by time, newest first by default direction", () => {
+    expect(sortRows(rows, { key: "time", dir: "desc" }).map((r) => r.check_id)).toEqual(["b", "c", "a"]);
+    expect(sortRows(rows, { key: "time", dir: "asc" }).map((r) => r.check_id)).toEqual(["a", "c", "b"]);
+  });
+  it("sorts by amount and puts a missing amount last in both directions", () => {
+    expect(sortRows(rows, { key: "amount", dir: "desc" }).map((r) => r.check_id)).toEqual(["c", "a", "b"]);
+    expect(sortRows(rows, { key: "amount", dir: "asc" }).map((r) => r.check_id)).toEqual(["a", "c", "b"]);
+  });
+  it("does not change the list it is given", () => {
+    const before = rows.map((r) => r.check_id);
+    sortRows(rows, { key: "amount", dir: "asc" });
+    expect(rows.map((r) => r.check_id)).toEqual(before);
+  });
+});
