@@ -135,6 +135,15 @@ Parameters:
     Description: >-
       JUDGE_CODE_SHA256, digest SHA-256 (hex chữ thường) của mã giám khảo, cách nhau bằng dấu phẩy. Chỉ đặt
       digest, không đặt mã. Để trống thì không có pool giám khảo. Cách sinh mã ở docs/DEPLOY.md.
+  OfficerCodeSha256:
+    Type: String
+    Default: ""
+    NoEcho: true
+    AllowedPattern: '^$|^[0-9a-f]{64}(,[0-9a-f]{64})*$'
+    Description: >-
+      OFFICER_CODE_SHA256, digest SHA-256 (hex chữ thường) của mã chuyên viên, cách nhau bằng dấu phẩy. Chỉ đặt
+      digest, không đặt mã. Để trống thì bảng chuyên viên tắt (các route /officer trả 503). Digest đầu tiên
+      cũng là khóa ký phiên đăng nhập. Cách sinh mã ở docs/DEPLOY.md.
   ReaderDeadlineMs:
     Type: Number
     Default: 15000
@@ -496,6 +505,7 @@ Resources:
           UPLOADS_PUBLIC_DAILY: !Ref UploadsPublicDaily
           UPLOADS_JUDGE_DAILY: !Ref UploadsJudgeDaily
           JUDGE_CODE_SHA256: !Ref JudgeCodeSha256
+          OFFICER_CODE_SHA256: !Ref OfficerCodeSha256
           READER_DEADLINE_MS: !Ref ReaderDeadlineMs
           PARALLEL_DEADLINE_MS: !Ref ParallelDeadlineMs
       Events:
@@ -529,6 +539,30 @@ Resources:
             ApiId: !Ref SoiBillApi
             Path: /check/{id}/forensics
             Method: POST
+        OfficerLogin:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SoiBillApi
+            Path: /officer/login
+            Method: POST
+        OfficerQueue:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SoiBillApi
+            Path: /officer/queue
+            Method: GET
+        OfficerCheck:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SoiBillApi
+            Path: /officer/checks/{id}
+            Method: GET
+        OfficerDecision:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SoiBillApi
+            Path: /officer/checks/{id}/decision
+            Method: POST
     Metadata:
       Dockerfile: aws/lambda/Dockerfile
       DockerContext: ..
@@ -559,6 +593,9 @@ Resources:
           ThrottlingRateLimit: 2
         "POST /check/{id}/forensics":
           ThrottlingBurstLimit: 2
+          ThrottlingRateLimit: 1
+        "POST /officer/login":
+          ThrottlingBurstLimit: 3
           ThrottlingRateLimit: 1
 
 Outputs:

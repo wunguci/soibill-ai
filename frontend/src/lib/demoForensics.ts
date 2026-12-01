@@ -5,6 +5,8 @@ import type { CheckResult } from "../types/check";
 
 export interface DemoForensicsEntry {
   image_above_threshold: boolean;
+  /** File name of the precomputed heat map (in /demo/), present only when above the locked threshold. */
+  heatmap?: string;
 }
 
 export interface DemoForensicsFile {
@@ -27,7 +29,12 @@ export function applyPrecomputed(result: CheckResult, entry: DemoForensicsEntry 
   return {
     ...result,
     forensics_state: "DONE",
-    forensics: { ...result.forensics, status: "OK", image_above_threshold: entry.image_above_threshold },
+    forensics: {
+      ...result.forensics,
+      status: "OK",
+      image_above_threshold: entry.image_above_threshold,
+      heatmap_url: entry.heatmap ? `/demo/${entry.heatmap}` : null,
+    },
     pipeline: { ...result.pipeline, forensics: { ...result.pipeline.forensics, forensics_status: "OK" } },
   };
 }

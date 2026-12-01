@@ -5,6 +5,10 @@ Routes (API Gateway HTTP API, payload format 2.0):
     POST /check          layer 1, then layers 2 and 3 in parallel, then fusion; returns CheckResult
     GET /check/{id}      the stored CheckResult of the same browser, fresh image URL
     DELETE /check/{id}   delete the image and the stored check
+    POST /officer/login          officer code -> signed token (OFFICER_CODE_SHA256; off when not set)
+    GET /officer/queue           the flagged checks (queue index), newest first, as short summaries
+    GET /officer/checks/{id}     one stored check with image and heat map URLs
+    POST /officer/checks/{id}/decision   record the officer decision (confirmed | rejected)
     POST /check/{id}/forensics   image forensics on request (01/12): fans the tiles of the stored image out
                          over several forensics Lambda invocations, merges them, stores the score and, above
                          the locked threshold, a heat map. The verdict is NOT changed.
@@ -47,6 +51,7 @@ if str(_HERE) not in sys.path:  # sibling Lambda modules (handler_fusion)
 import handler_fusion  # noqa: E402
 from soibill import config  # noqa: E402
 from soibill.forensics import result as forensics_result  # noqa: E402
+from soibill.fusion import officer  # noqa: E402
 from soibill.fusion import orchestrator_logic as ol  # noqa: E402
 from soibill.fusion.result import build_safe_default_check_result, build_timings, validate_check_result  # noqa: E402
 from soibill.fusion.rules import bill_has_txn_id, confirmed_match  # noqa: E402
@@ -56,6 +61,7 @@ from soibill.fusion.types import (  # noqa: E402
     ERROR_IMAGE_TOO_LARGE,
     ERROR_INTERNAL_ERROR,
     ERROR_INVALID_REQUEST,
+    ERROR_OFFICER_UNAUTHORIZED,
     ERROR_RATE_LIMITED,
     ERROR_SERVICE_UNAVAILABLE,
     ERROR_UNAUTHORIZED,
@@ -214,6 +220,14 @@ def handler(event: Any, context: Any = None) -> dict:
             return delete_check(event, check_id)
         if route == "POST /check/{id}/forensics":
             return post_forensics(event, check_id)
+        if route == "POST /officer/login":
+            return officer_login(event)
+        if route == "GET /officer/queue":
+            return officer_queue(event)
+        if route == "GET /officer/checks/{id}":
+            return officer_check(event, check_id)
+        if route == "POST /officer/checks/{id}/decision":
+            return officer_decision(event, check_id)
         return _error(ERROR_INVALID_REQUEST)
     except Exception as exc:  # noqa: BLE001 - never raise out of the handler (2.10, 15.7)
         _log("error", "handler_failure", error_type=type(exc).__name__)
@@ -805,3 +819,108 @@ def delete_check(event: dict, check_id: Any) -> dict:
         _log("warning", "delete_item_failed", error_type=type(exc).__name__)
         return _error(ERROR_INTERNAL_ERROR)
     return {"statusCode": 204, "headers": {"Cache-Control": "no-store"}}
+
+
+# --- officer console --------------------------------------------------------------------------
+OFFICER_QUEUE_LIMIT = 50
+OFFICER_FAIL_DELAY_S = 0.6  # a wrong code costs the caller this much time (the route is also throttled)
+
+
+def _officer_secret() -> str:
+    hashes = config.officer_code_hashes()
+    return hashes[0] if hashes else ""
+
+
+def _officer_denied(event: dict) -> dict | None:
+    """None when the request carries a valid officer token, otherwise the error response."""
+    if not config.officer_code_hashes():
+        return _error(ERROR_SERVICE_UNAVAILABLE)
+    token = officer.bearer(_headers(event))
+    if not officer.verify_token(_officer_secret(), token, int(_now().timestamp())):
+        return _error(ERROR_OFFICER_UNAUTHORIZED)
+    return None
+
+
+def officer_login(event: dict) -> dict:
+    hashes = config.officer_code_hashes()
+    if not hashes:
+        return _error(ERROR_SERVICE_UNAVAILABLE)
+    raw = _raw_body(event)
+    if len(raw) > 1024:
+        return _error(ERROR_INVALID_REQUEST, status=413)
+    ok, body = _json_body(raw)
+    code = body.get("code") if ok and isinstance(body, dict) else None
+    if not officer.code_ok(code, hashes):
+        time.sleep(OFFICER_FAIL_DELAY_S)
+        _log("info", "officer_login_failed")
+        return _error(ERROR_OFFICER_UNAUTHORIZED)
+    now_s = int(_now().timestamp())
+    _log("info", "officer_login")
+    return _response(200, {"token": officer.make_token(hashes[0], now_s), "expires_in": officer.TOKEN_TTL_S},
+                     {"Cache-Control": "no-store"})
+
+
+def _item(check_id: str) -> dict | None:
+    resp = _client("dynamodb").get_item(TableName=config.checks_table(), Key={"check_id": {"S": check_id}})
+    item = resp.get("Item")
+    if not item or "result_json" not in item:
+        return None
+    if ol.is_expired(int(item.get("expires_at", {}).get("N", "0")), int(_now().timestamp())):
+        return None
+    return item
+
+
+def officer_queue(event: dict) -> dict:
+    denied = _officer_denied(event)
+    if denied:
+        return denied
+    resp = _client("dynamodb").query(
+        TableName=config.checks_table(), IndexName="queue_bucket-queue_time",
+        KeyConditionExpression="queue_bucket = :q", ExpressionAttributeValues={":q": {"S": "Q"}},
+        ScanIndexForward=False, Limit=OFFICER_QUEUE_LIMIT)
+    ids = [row["check_id"]["S"] for row in resp.get("Items", []) if "check_id" in row]
+    rows = []
+    for item in list(_EXECUTOR.map(_item, ids)):
+        if item is not None:
+            rows.append(officer.summary(json.loads(item["result_json"]["S"]), item))
+    return _response(200, {"items": rows}, {"Cache-Control": "no-store"})
+
+
+def officer_check(event: dict, check_id: Any) -> dict:
+    denied = _officer_denied(event)
+    if denied:
+        return denied
+    if ol.parse_check_id(check_id) is None:
+        return _error(ERROR_INVALID_REQUEST)
+    item = _item(check_id)
+    if item is None:
+        return _error(ERROR_CHECK_NOT_FOUND)
+    result = json.loads(item["result_json"]["S"])
+    result["forensics"]["image_url"] = _presigned_get(item.get("image_key", {}).get("S"))
+    result["forensics"]["heatmap_url"] = _presigned_get(result["forensics"].get("heatmap_key"))
+    result["officer_decision"] = item.get("officer_decision", {}).get("S")
+    return _response(200, result, {"Cache-Control": "no-store"})
+
+
+def officer_decision(event: dict, check_id: Any) -> dict:
+    denied = _officer_denied(event)
+    if denied:
+        return denied
+    if ol.parse_check_id(check_id) is None:
+        return _error(ERROR_INVALID_REQUEST)
+    ok, body = _json_body(_raw_body(event))
+    decision = officer.valid_decision(body) if ok else None
+    if decision is None:
+        return _error(ERROR_INVALID_REQUEST)
+    try:
+        _client("dynamodb").update_item(
+            TableName=config.checks_table(), Key={"check_id": {"S": check_id}},
+            UpdateExpression="SET officer_decision = :d, officer_at = :t",
+            ConditionExpression="attribute_exists(check_id)",
+            ExpressionAttributeValues={":d": {"S": decision}, ":t": {"N": str(int(_now().timestamp()))}})
+    except Exception as exc:  # noqa: BLE001
+        if _aws_code(exc) == "ConditionalCheckFailedException":
+            return _error(ERROR_CHECK_NOT_FOUND)
+        _log("warning", "officer_decision_failed", error_type=type(exc).__name__)
+        return _error(ERROR_INTERNAL_ERROR)
+    return _response(200, {"check_id": check_id, "decision": decision}, {"Cache-Control": "no-store"})

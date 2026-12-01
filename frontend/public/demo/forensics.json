@@ -2,7 +2,7 @@
   "model": "soibill-forensics-v2",
   "image_threshold": 0.9873,
   "computed_on": "2026-12-01",
-  "note": "Tính sẵn bằng cùng mô hình và ngưỡng đã khóa; chỉ lưu có hay không vượt ngưỡng.",
+  "note": "Tính sẵn bằng cùng mô hình và ngưỡng đã khóa; chỉ lưu có hay không vượt ngưỡng, và bản đồ nhiệt khi vượt.",
   "scenarios": {
     "scenario1_received.png": {
       "image_above_threshold": false
@@ -14,6 +14,16 @@
       "image_above_threshold": false
     },
     "scenario4_injection.png": {
+      "image_above_threshold": false
+    },
+    "scenario6_txn_format.jpg": {
+      "image_above_threshold": false
+    },
+    "scenario7_sen_amount_mismatch.jpg": {
+      "image_above_threshold": true,
+      "heatmap": "heat_scenario7_sen_amount_mismatch.png"
+    },
+    "scenario8_sen_received.jpg": {
       "image_above_threshold": false
     }
   }

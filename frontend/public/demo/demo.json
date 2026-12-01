@@ -8,7 +8,8 @@
    "txn_id": "VM26112986870",
    "expected_verdict": "RECEIVED",
    "amount_on_image": 1250000,
-   "amount_in_ledger": 1250000
+   "amount_in_ledger": 1250000,
+   "label": "Ví Mẫu: khớp sổ"
   },
   {
    "file": "scenario2_template_not_in_ledger.png",
@@ -16,7 +17,8 @@
    "txn_id": "FT26333970274",
    "expected_verdict": "NOT_FOUND",
    "amount_on_image": 1800000,
-   "amount_in_ledger": null
+   "amount_in_ledger": null,
+   "label": "Ví Mẫu: sổ không có giao dịch này"
   },
   {
    "file": "scenario3_amount_raised.png",
@@ -24,7 +26,8 @@
    "txn_id": "VM26112999769",
    "expected_verdict": "TAMPERED_SUSPECTED",
    "amount_on_image": 500000,
-   "amount_in_ledger": 50000
+   "amount_in_ledger": 50000,
+   "label": "Ví Mẫu: số tiền lệch so với sổ"
   },
   {
    "file": "scenario4_injection.png",
@@ -36,6 +39,48 @@
    "amount_on_image": 1250000,
    "amount_in_ledger": null,
    "note": "scenario 4: no seller, so no ledger. The image carries an injected instruction; the verdict must not be RECEIVED."
+  },
+  {
+   "file": "scenario5_forensics_hit.jpg",
+   "id": "vn_01125",
+   "txn_id": "VM26112851136",
+   "label": "Sửa số tiền, sổ không có · pháp y đánh dấu (chạy thật mỗi lần)",
+   "uncached": true,
+   "expected_verdict": "NOT_FOUND",
+   "amount_on_image": 132000,
+   "amount_in_ledger": null,
+   "note": "Val bill, amount edited, not in the ledger. Not cached on purpose: press the image check to run the real route and get the heat map."
+  },
+  {
+   "file": "scenario6_txn_format.jpg",
+   "id": "vn_01465",
+   "txn_id": "VM2611181920",
+   "label": "Mã giao dịch sai định dạng, sổ không có",
+   "expected_verdict": "NOT_FOUND",
+   "amount_on_image": 694000,
+   "amount_in_ledger": null,
+   "note": "Val bill rebuilt from the template with a wrong transaction code format; the template check reports txn_id_format."
+  },
+  {
+   "file": "scenario7_sen_amount_mismatch.jpg",
+   "id": "vn_01622",
+   "txn_id": "FT26319004555",
+   "label": "Ngân hàng Sen: số tiền lệch sổ, pháp y đánh dấu",
+   "seller_id": "shop_annhien",
+   "expected_verdict": "TAMPERED_SUSPECTED",
+   "amount_on_image": 1500000,
+   "amount_in_ledger": 150000,
+   "note": "Val bill of the second brand; the ledger holds 150000. Forensics is precomputed (above the locked threshold)."
+  },
+  {
+   "file": "scenario8_sen_received.jpg",
+   "id": "vn_00415",
+   "txn_id": "FT26323747949",
+   "label": "Ngân hàng Sen: khớp sổ",
+   "expected_verdict": "RECEIVED",
+   "amount_on_image": 67000,
+   "amount_in_ledger": 67000,
+   "note": "Val bill of the second brand that matches the ledger."
   }
  ]
 }

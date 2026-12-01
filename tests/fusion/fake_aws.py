@@ -71,6 +71,14 @@ class FakeDynamo:
         if self.fail_update:
             raise FakeClientError("ProvisionedThroughputExceededException")
         key = Key["check_id"]["S"]
+        if UpdateExpression == "SET officer_decision = :d, officer_at = :t":  # officer decision
+            assert ConditionExpression == "attribute_exists(check_id)"
+            item = self.items.get(key)
+            if not item:
+                raise FakeClientError("ConditionalCheckFailedException")
+            item["officer_decision"] = ExpressionAttributeValues[":d"]
+            item["officer_at"] = ExpressionAttributeValues[":t"]
+            return {}
         if UpdateExpression == "SET result_json = :r":  # forensics result stored back (owner only)
             assert ConditionExpression == "owner_hash = :o"
             item = self.items.get(key)
@@ -114,6 +122,14 @@ class FakeDynamo:
             raise FakeClientError("InternalServerError")
         self.items[key] = json.loads(json.dumps(Item))
         return {}
+
+    def query(self, TableName, IndexName, KeyConditionExpression, ExpressionAttributeValues,
+              ScanIndexForward=True, Limit=None):
+        assert IndexName == "queue_bucket-queue_time" and KeyConditionExpression == "queue_bucket = :q"
+        rows = [i for i in self.items.values() if i.get("queue_bucket") == ExpressionAttributeValues[":q"]]
+        rows.sort(key=lambda i: int(i["queue_time"]["N"]), reverse=not ScanIndexForward)
+        out = [{k: i[k] for k in ("check_id", "queue_bucket", "queue_time")} for i in rows]
+        return {"Items": json.loads(json.dumps(out[:Limit] if Limit else out))}
 
     def get_item(self, TableName, Key, ConsistentRead=False):
         item = self.items.get(Key["check_id"]["S"])

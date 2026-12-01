@@ -1,38 +1,63 @@
 import { describe, expect, it } from "vitest";
-import { SAMPLE_CLUSTERS, SAMPLE_QUEUE, countByFilter, toCsv, visibleItems } from "../lib/officer";
+import type { QueueRow } from "../api/officerApi";
+import {
+  consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, toCsv, visibleRows,
+} from "../lib/officer";
 
-describe("officer sample queue", () => {
-  it("counts per filter", () => {
-    expect(countByFilter(SAMPLE_QUEUE)).toEqual({ all: 6, edited: 2, not_found: 4, no_ledger: 1 });
+function row(over: Partial<QueueRow> = {}): QueueRow {
+  return {
+    check_id: "chk_20261201_0001", created_at: "2026-12-01T14:02:11+07:00", amount_vnd: 500000,
+    verdict: "TAMPERED_SUSPECTED", verdict_vi: "Ảnh có dấu hiệu sửa", ledger_status: "mismatch",
+    ledger_mismatched: ["amount_vnd"], consistency_passed: 11, consistency_applicable: 11,
+    forensics_state: "SKIPPED", forensics_above: null, seller_ref: "a1b2c3", decision: null, ...over,
+  };
+}
+
+const ROWS: QueueRow[] = [
+  row(),
+  row({ check_id: "chk_20261201_0002", verdict: "NOT_FOUND", verdict_vi: "Chưa thấy tiền", ledger_status: "not_found", ledger_mismatched: [], decision: "rejected", seller_ref: "ffeedd" }),
+  row({ check_id: "chk_20261201_0003", verdict: "NOT_FOUND", verdict_vi: "Chưa đối chiếu được", ledger_status: "no_ledger", ledger_mismatched: [], seller_ref: null, consistency_passed: 9, consistency_applicable: 11 }),
+];
+
+describe("officer rows", () => {
+  it("counts per filter, including the ones still open", () => {
+    expect(countByFilter(ROWS)).toEqual({ all: 3, open: 2, edited: 1, not_found: 2, no_ledger: 1 });
   });
 
-  it("filters by verdict and by missing ledger", () => {
-    expect(visibleItems(SAMPLE_QUEUE, "edited", "")).toHaveLength(2);
-    expect(visibleItems(SAMPLE_QUEUE, "no_ledger", "").map((i) => i.shop)).toEqual(["Bánh mì Ba Lan"]);
+  it("filters and searches by check id or seller reference, ignoring case", () => {
+    expect(visibleRows(ROWS, "open", "")).toHaveLength(2);
+    expect(visibleRows(ROWS, "all", "0002").map((r) => r.check_id)).toEqual(["chk_20261201_0002"]);
+    expect(visibleRows(ROWS, "all", "FFEE").map((r) => r.check_id)).toEqual(["chk_20261201_0002"]);
+    expect(visibleRows(ROWS, "edited", "0002")).toEqual([]);
+    expect(visibleRows([], "all", "")).toEqual([]);
   });
 
-  it("searches shop or check id, ignoring accents and case", () => {
-    expect(visibleItems(SAMPLE_QUEUE, "all", "vai co hanh")).toHaveLength(2);
-    expect(visibleItems(SAMPLE_QUEUE, "all", "0004").map((i) => i.shop)).toEqual(["Bánh mì Ba Lan"]);
-    expect(visibleItems(SAMPLE_QUEUE, "edited", "minh phat")).toEqual([]);
+  it("names the ledger state in words", () => {
+    expect(ledgerLabel("mismatch", ["amount_vnd"])).toBe("Lệch số tiền");
+    expect(ledgerLabel("not_found")).toBe("Không có trong sổ");
+    expect(ledgerLabel("no_ledger")).toBe("Không có sổ");
+    expect(ledgerLabel(null)).toBe("—");
   });
 
-  it("exports the visible rows only, header first, with quoting", () => {
-    const csv = toCsv(visibleItems(SAMPLE_QUEUE, "edited", ""));
+  it("says what the image check did, without a number", () => {
+    expect(forensicsLabel(row())).toBe("Chưa chạy");
+    expect(forensicsLabel(row({ forensics_state: "DONE", forensics_above: true }))).toBe("Vượt ngưỡng");
+    expect(forensicsLabel(row({ forensics_state: "DONE", forensics_above: false }))).toBe("Chưa vượt ngưỡng");
+    expect(forensicsLabel(row({ forensics_state: "FAILED" }))).toBe("Chưa kiểm tra được");
+  });
+
+  it("shows the template rules that did not pass", () => {
+    expect(consistencyLabel(ROWS[0])).toBe("Đạt 11/11");
+    expect(consistencyLabel(ROWS[2])).toBe("Lệch 2/11 luật");
+    expect(consistencyLabel(row({ consistency_applicable: 0 }))).toBe("—");
+  });
+
+  it("exports the rows given, header first, with no personal data", () => {
+    const csv = toCsv(visibleRows(ROWS, "open", ""));
     const lines = csv.trim().split("\n");
-    expect(lines[0]).toBe("Mã kiểm tra,Thời gian,Cửa hàng,Số tiền,Đối soát,Nhất quán mẫu,Kết luận");
+    expect(lines[0]).toBe("Mã lượt soi,Thời gian,Cửa hàng (mã rút gọn),Số tiền,Đối soát,Nhất quán mẫu,Pháp y,Kết luận,Xử lý");
     expect(lines).toHaveLength(3);
     expect(lines[1]).toContain("500.000 đ");
-  });
-
-  it("says the forensics layer did not run in every row, and shows no score", () => {
-    for (const it of SAMPLE_QUEUE) {
-      expect(it.layers.some((l) => l.text === "Chưa chạy trong sản phẩm")).toBe(true);
-      expect(JSON.stringify(it)).not.toMatch(/\b0[,.]\d\d\b/);
-    }
-  });
-
-  it("has three sample clusters", () => {
-    expect(SAMPLE_CLUSTERS).toHaveLength(3);
+    expect(lines[1]).toContain("14:02 · 01/12");
   });
 });

@@ -53,6 +53,12 @@ describe("precomputed demo forensics", () => {
     expect(r.forensics_state).toBe("SKIPPED");
   });
 
+  it("shows the precomputed heat map only when the entry has one", () => {
+    const r = makeResult({ cached: true });
+    expect(applyPrecomputed(r, { image_above_threshold: true, heatmap: "heat_x.png" }).forensics.heatmap_url).toBe("/demo/heat_x.png");
+    expect(applyPrecomputed(r, { image_above_threshold: false }).forensics.heatmap_url).toBeNull();
+  });
+
   it("does nothing for a result that is not cached, has no entry, or is done", () => {
     const r = makeResult({ cached: false });
     expect(applyPrecomputed(r, { image_above_threshold: true })).toBe(r);

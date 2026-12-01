@@ -107,13 +107,13 @@ export function BillUploader({ onStart, initialSeller, recent, onOpenRecent }: P
       const res = await fetch(`/demo/${encodeURIComponent(s.file)}`);
       if (!res.ok) throw new Error(String(res.status));
       // A demo bill that says so is sent with no seller: the ledger is not consulted.
-      start(await res.blob(), s.file, s.no_ledger ? "" : demo.seller_id, s.file);
+      start(await res.blob(), s.file, s.no_ledger ? "" : (s.seller_id ?? demo.seller_id), s.file);
     } catch {
       setError(vi.errors.network);
     }
   }
 
-  const scenarios = (demo?.scenarios ?? []).filter((s) => s.file).slice(0, 4);
+  const scenarios = (demo?.scenarios ?? []).filter((s) => s.file);
 
   function openRecent(e: HistoryEntry) {
     const s = e.demoFile ? scenarios.find((x) => x.file === e.demoFile) : undefined;

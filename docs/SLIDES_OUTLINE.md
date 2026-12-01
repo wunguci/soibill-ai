@@ -12,7 +12,7 @@ Mọi con số lấy từ `docs/SCOPE.md` (mục "Kết quả trên tập test" 
 
 **4. Cách hoạt động.** Đọc bill (OCR + Nova 2 Lite, mỗi giá trị phải khớp một dòng OCR) → đối soát sổ (DynamoDB) → kiểm tra mẫu (11 luật theo thương hiệu) → hợp nhất bằng luật → kết luận. Mô hình ngôn ngữ chỉ trích xuất chữ; mọi quyết định nằm trong mã. Pháp y ảnh chạy theo yêu cầu, không đổi kết luận.
 
-**5. Demo.** Bốn bill mẫu (xem kịch bản bên dưới).
+**5. Demo.** Tám bill mẫu, mỗi bill một trường hợp (xem `docs/DEMO_SCRIPT.md`); video dùng bốn đến năm bill tiêu biểu.
 
 **6. Kết quả đo trên tập test, 668 bill, chạy một lần, ngưỡng khóa trước trên tập kiểm định.**
 
@@ -32,7 +32,7 @@ Mọi con số lấy từ `docs/SCOPE.md` (mục "Kết quả trên tập test" 
 - Không có sổ thì không bắt được bill sửa số tiền (F4: 0/54); chỉ 1/363 bill thật bị nghi sửa.
 - Đọc bill: p95 3,7 giây khi ấm, mục tiêu 2,5 giây chưa đạt.
 - Ngân hàng Lúa: đọc người gửi 78,4%, người nhận 76,4% (kết luận không đổi vì số tiền, thời gian, mã giao dịch vẫn 100%).
-- Chưa đo trên bill thật của thành viên; chưa tính chi phí USD cho 1.000 bill; bảng chuyên viên là minh họa.
+- Chưa đo trên bill thật của thành viên; chưa tính chi phí USD cho 1.000 bill; bảng chuyên viên chỉ có một mã dùng chung, chưa có tài khoản riêng.
 
 **10. Hạ tầng, riêng tư, bước tiếp.** AWS Lambda (image dùng chung), Nova 2 Lite, DynamoDB, S3, Cloudflare Pages. Ảnh tự xóa sau 7 ngày; có hạn mức lượt soi. Tiếp theo: hợp nhất có hiệu chỉnh với pháp y, đo trên bill thật, bảng chuyên viên thật.
 

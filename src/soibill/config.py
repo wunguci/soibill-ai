@@ -285,6 +285,17 @@ def judge_code_hashes() -> tuple[str, ...]:
     return tuple(out)
 
 
+def officer_code_hashes() -> tuple[str, ...]:
+    """SHA-256 hex digests of officer codes from `OFFICER_CODE_SHA256` (comma separated). Empty: the officer
+    console is off. The first digest is also the key that signs officer tokens."""
+    out = []
+    for part in _env("OFFICER_CODE_SHA256").split(","):
+        part = part.strip().lower()
+        if len(part) == 64 and all(c in "0123456789abcdef" for c in part):
+            out.append(part)
+    return tuple(out)
+
+
 def limit(name: str) -> int:
     """One cap of LIMIT_DEFAULTS from the environment: an integer from 1 to 100,000, otherwise the
     default."""
