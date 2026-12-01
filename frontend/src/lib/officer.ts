@@ -117,3 +117,31 @@ export function sortRows(rows: readonly QueueRow[], sort: Sort): QueueRow[] {
     return a.created_at.localeCompare(b.created_at) * sign;
   });
 }
+
+export interface Progress {
+  total: number;
+  done: number;
+  open: number;
+  percent: number;
+}
+
+/** How much of the queue has a decision. An empty queue is 0 percent, not a division by zero. */
+export function progress(rows: readonly QueueRow[]): Progress {
+  const done = rows.filter((r) => r.decision !== null).length;
+  return { total: rows.length, done, open: rows.length - done, percent: rows.length === 0 ? 0 : Math.round((done / rows.length) * 100) };
+}
+
+/** The next row without a decision after `id` in the list as shown; if none follows, the first one before it. */
+export function nextOpenId(shown: readonly QueueRow[], id: string): string | null {
+  const at = shown.findIndex((r) => r.check_id === id);
+  const after = shown.slice(at + 1).find((r) => r.decision === null && r.check_id !== id);
+  if (after) return after.check_id;
+  const before = shown.slice(0, Math.max(at, 0)).find((r) => r.decision === null && r.check_id !== id);
+  return before ? before.check_id : null;
+}
+
+/** Kind of forensics label for the badge: only the three states the screen tells apart. */
+export function forensicsKind(row: Pick<QueueRow, "forensics_state" | "forensics_above">): "above" | "below" | "none" {
+  if (row.forensics_state === "DONE") return row.forensics_above ? "above" : "below";
+  return "none";
+}

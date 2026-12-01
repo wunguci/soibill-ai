@@ -95,3 +95,26 @@ describe("sortRows", () => {
     expect(rows.map((r) => r.check_id)).toEqual(before);
   });
 });
+
+import { forensicsKind, nextOpenId, progress } from "../lib/officer";
+
+describe("progress, next open row, forensics kind", () => {
+  const mk = (id: string, decision: "confirmed" | "rejected" | null) => ({ ...ROWS[0], check_id: id, decision });
+  const rows = [mk("a", "confirmed"), mk("b", null), mk("c", null), mk("d", "rejected")];
+  it("counts the rows with a decision", () => {
+    expect(progress(rows)).toEqual({ total: 4, done: 2, open: 2, percent: 50 });
+    expect(progress([])).toEqual({ total: 0, done: 0, open: 0, percent: 0 });
+  });
+  it("finds the next open row after this one, then wraps to the one before", () => {
+    expect(nextOpenId(rows, "a")).toBe("b");
+    expect(nextOpenId(rows, "b")).toBe("c");
+    expect(nextOpenId(rows, "d")).toBe("b");
+    expect(nextOpenId([mk("a", "confirmed")], "a")).toBeNull();
+    expect(nextOpenId(rows, "missing")).toBe("b");
+  });
+  it("tells forensics apart as above, below or none", () => {
+    expect(forensicsKind({ forensics_state: "DONE", forensics_above: true })).toBe("above");
+    expect(forensicsKind({ forensics_state: "DONE", forensics_above: false })).toBe("below");
+    expect(forensicsKind({ forensics_state: "SKIPPED", forensics_above: null })).toBe("none");
+  });
+});

@@ -17,7 +17,7 @@ import { vi } from "../i18n/vi";
 import { formatVnd } from "../lib/amount";
 import { shortTime } from "../lib/history";
 import {
-  DECISION_LABEL, FILTER_LABEL, FILTER_ORDER, consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, pageOf, PAGE_SIZE, sortRows, toCsv,
+  DECISION_LABEL, FILTER_LABEL, FILTER_ORDER, consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, forensicsKind, nextOpenId, pageOf, PAGE_SIZE, progress, sortRows, toCsv,
   visibleRows, DEFAULT_SORT, type Filter, type Sort, type SortKey,
 } from "../lib/officer";
 import { riskText } from "../lib/status";
@@ -286,6 +286,7 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
   const [toast, setToast] = useState("");
+  const [auto, setAuto] = useState(true);
   useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(""), 3500);
@@ -306,9 +307,19 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
   const counts = useMemo(() => countByFilter(rows ?? []), [rows]);
   const shown = useMemo(() => sortRows(visibleRows(rows ?? [], filter, query), sort), [rows, filter, query, sort]);
   const paged = pageOf(shown, page);
+  const prog = useMemo(() => progress(rows ?? []), [rows]);
   useEffect(() => setPage(1), [filter, query]);
 
   function decided(id: string, d: Decision, by: string) {
+    const wasOpen = rows?.find((r) => r.check_id === id)?.decision === null;
+    if (auto && wasOpen) {
+      const next = nextOpenId(shown, id);
+      if (next) {
+        setSelected(next);
+        const at = shown.findIndex((r) => r.check_id === next);
+        if (at >= 0) setPage(Math.floor(at / PAGE_SIZE) + 1);
+      }
+    }
     setRows((cur) => (cur ? cur.map((r) => (r.check_id === id ? { ...r, decision: d, decided_by: by } : r)) : cur));
     setToast(d === "confirmed" ? "Đã ghi quyết định: có sửa." : "Đã ghi quyết định: không phải sửa.");
   }
@@ -319,6 +330,20 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
         <h1>Hàng chờ xét duyệt</h1>
         <p>Các lượt soi bị đánh dấu (chưa thấy tiền, nghi sửa, hoặc lệch mẫu). Hệ thống không tự khóa tài khoản; chuyên viên quyết định.</p>
       </header>
+
+      {rows && rows.length > 0 ? (
+        <div className="of-progress" role="group" aria-label="Tiến độ xử lý">
+          <span><strong>{prog.total}</strong> lượt · <strong>{prog.done}</strong> đã xử lý · <strong>{prog.open}</strong> chưa xử lý</span>
+          <span className="of-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={prog.percent} aria-label="Đã xử lý">
+            <span style={{ width: `${prog.percent}%` }} />
+          </span>
+          <span className="of-soft">{prog.percent}%</span>
+          <label className="of-auto">
+            <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
+            Tự chuyển sang lượt chưa xử lý kế tiếp
+          </label>
+        </div>
+      ) : null}
 
       <div className="of-tabs" role="group" aria-label="Lọc hàng chờ">
         {FILTER_ORDER.map((f) => (
@@ -354,7 +379,8 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                     <button type="button" className="of-sort" onClick={() => setSort(nextSort(sort, "amount"))}>Số tiền{sortMark(sort, "amount")}</button>
                   </th>
                   <th scope="col">Đối soát</th>
-                  <th scope="col">Kiểm tra</th>
+                  <th scope="col">Mẫu</th>
+                  <th scope="col">Pháp y</th>
                   <th scope="col">Kết luận</th>
                   <th scope="col">Xử lý</th>
                 </tr>
@@ -370,10 +396,8 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                     <td className="of-mono">{r.check_id}</td>
                     <td className="num">{r.amount_vnd === null ? "—" : formatVnd(r.amount_vnd)}</td>
                     <td><span className={`of-state of-state-${r.ledger_status}`}>{ledgerLabel(r.ledger_status, r.ledger_mismatched)}</span></td>
-                    <td className="of-wrap">
-                      <div>Mẫu: {consistencyLabel(r)}</div>
-                      <div className="of-soft">Pháp y: {forensicsLabel(r)}</div>
-                    </td>
+                    <td className="of-wrap">{consistencyLabel(r)}</td>
+                    <td><span className={`of-forensics of-forensics-${forensicsKind(r)}`}>{forensicsLabel(r)}</span></td>
                     <td className="of-wrap">
                       <span className={`of-verdict of-verdict-${r.verdict}`}>{r.verdict_vi}</span>
                     </td>
@@ -384,7 +408,7 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                   </tr>
                 ))}
                 {rows !== null && shown.length === 0 ? (
-                  <tr><td colSpan={7} className="of-empty">
+                  <tr><td colSpan={8} className="of-empty">
                     {rows.length === 0 ? (
                       <>
                         <InboxIcon size={28} />
@@ -401,7 +425,7 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                     )}
                   </td></tr>
                 ) : null}
-                {rows === null && !error ? <tr><td colSpan={7} className="of-empty">Đang tải…</td></tr> : null}
+                {rows === null && !error ? <tr><td colSpan={8} className="of-empty">Đang tải…</td></tr> : null}
               </tbody>
             </table>
           </div>
