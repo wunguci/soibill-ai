@@ -24,9 +24,10 @@ RUN pip install --no-cache-dir -r /tmp/ctx/aws/lambda/requirements-reader.txt \
     && mkdir -p ${LAMBDA_TASK_ROOT}/aws/bedrock \
     && cp -r /tmp/ctx/src/soibill ${LAMBDA_TASK_ROOT}/soibill \
     && cp /tmp/ctx/aws/bedrock/prompts.yaml ${LAMBDA_TASK_ROOT}/aws/bedrock/prompts.yaml \
-    && cp /tmp/ctx/aws/lambda/handler_reader.py /tmp/ctx/aws/lambda/handler_ledger.py /tmp/ctx/aws/lambda/handler_consistency.py /tmp/ctx/aws/lambda/handler_fusion.py /tmp/ctx/aws/lambda/orchestrator.py ${LAMBDA_TASK_ROOT}/ \
+    && cp /tmp/ctx/aws/lambda/handler_reader.py /tmp/ctx/aws/lambda/handler_ledger.py /tmp/ctx/aws/lambda/handler_consistency.py /tmp/ctx/aws/lambda/handler_fusion.py /tmp/ctx/aws/lambda/handler_forensics.py /tmp/ctx/aws/lambda/orchestrator.py ${LAMBDA_TASK_ROOT}/ \
+    && mkdir -p ${LAMBDA_TASK_ROOT}/models/forensics && cp /tmp/ctx/models/forensics/model.onnx ${LAMBDA_TASK_ROOT}/models/forensics/model.onnx \
     && rm -rf /tmp/ctx /root/.cache \
     && cd ${LAMBDA_TASK_ROOT} \
-    && python -c "from soibill.bill_reader import ocr; texts = ocr.warm_up(); missing = ocr.model_files_present(); assert texts and not missing, (texts, missing); import handler_ledger, handler_consistency, handler_fusion, orchestrator; print('image ok', texts)"
+    && python -c "from soibill.bill_reader import ocr; texts = ocr.warm_up(); missing = ocr.model_files_present(); assert texts and not missing, (texts, missing); import os; os.environ['FORENSICS_NO_PRELOAD']='1'; import handler_ledger, handler_consistency, handler_fusion, handler_forensics, orchestrator; assert handler_forensics.model_path().is_file(), 'forensics model missing'; print('image ok', texts)"
 
 # Không chứa khóa hay bí mật: cấu hình đến từ biến môi trường do template.yaml đặt.

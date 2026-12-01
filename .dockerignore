@@ -13,6 +13,10 @@
 !aws/lambda/handler_ledger.py
 !aws/lambda/handler_consistency.py
 !aws/lambda/handler_fusion.py
+!aws/lambda/handler_forensics.py
 !aws/lambda/orchestrator.py
+!models/
+!models/forensics/
+!models/forensics/model.onnx
 **/__pycache__
 **/*.pyc

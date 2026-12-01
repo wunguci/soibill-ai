@@ -356,6 +356,44 @@ Resources:
       Action: lambda:InvokeFunction
       Principal: !Ref ExecutionRoleArn
 
+  # ---- Forensics (pháp y ảnh theo yêu cầu, 01/12) ----
+  # Hàm làm việc: chấm một nhóm tile của một ảnh đã tải lên. Orchestrator chia khoảng 10 tile cho nhiều lần
+  # gọi chạy song song rồi gộp. Cùng image (model.onnx nằm trong image). 3.008 MB là mức tối đa của sandbox.
+  ForensicsLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}-forensics
+      RetentionInDays: 7
+
+  ForensicsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub ${AWS::StackName}-forensics
+      PackageType: Image
+      ImageConfig:
+        Command: ["handler_forensics.handler"]
+      MemorySize: 3008
+      Timeout: 25
+      Role: !Ref ExecutionRoleArn
+      LoggingConfig:
+        LogGroup: !Ref ForensicsLogGroup
+      Environment:
+        Variables:
+          UPLOAD_BUCKET: !Ref UploadBucket
+          FORENSICS_THREADS: "2"
+          GLOBAL_SEED: !Ref GlobalSeed
+    Metadata:
+      Dockerfile: aws/lambda/Dockerfile
+      DockerContext: ..
+      DockerTag: soibill
+
+  ForensicsInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ForensicsFunction
+      Action: lambda:InvokeFunction
+      Principal: !Ref ExecutionRoleArn
+
   # ---- Checks_Table (fusion-and-ui 12.1 to 12.3) ----
   # Lượt soi (`chk_...`), các bộ đếm (`quota#`, `global#`, `lifetime#`, `counter#`), dấu mã giao dịch
   # (`txn#`) và đệm bill mẫu (`demo#`) dùng chung khóa check_id. TTL trên expires_at; bộ đếm trọn đời
@@ -532,6 +570,10 @@ Outputs:
   UploadBucketName:
     Description: Upload_Bucket
     Value: !Ref UploadBucket
+  ForensicsFunctionName:
+    Description: Tên hàm pháp y ảnh (đặt vào FORENSICS_FUNCTION cho Orchestrator)
+    Value: !Ref ForensicsFunction
+
   ReaderFunctionName:
     Description: Tên hàm đọc bill (đặt vào READER_FUNCTION cho Orchestrator)
     Value: !Ref ReaderFunction
