@@ -50,7 +50,7 @@ def test_orchestrator_function():
     assert 22 <= props["Timeout"] <= 29  # 22 s budget, under the 30 s HTTP API limit
     env = props["Environment"]["Variables"]
     for name in ("UPLOAD_BUCKET", "CHECKS_TABLE", "LEDGER_TABLE", "ALLOWED_ORIGIN", "READER_FUNCTION",
-                 "LEDGER_FUNCTION", "CONSISTENCY_FUNCTION", "FORENSICS_FUNCTION", "PUBLIC_SESSION_DAILY", "PUBLIC_GLOBAL_DAILY",
+                 "LEDGER_FUNCTION", "CONSISTENCY_FUNCTION", "FORENSICS_FUNCTION", "OFFICER_CODE_SHA256", "PUBLIC_SESSION_DAILY", "PUBLIC_GLOBAL_DAILY",
                  "JUDGE_SESSION_DAILY", "JUDGE_GLOBAL_DAILY", "LIFETIME_CAP_PUBLIC", "LIFETIME_CAP_JUDGE",
                  "JUDGE_CODE_SHA256", "READER_DEADLINE_MS", "PARALLEL_DEADLINE_MS",
                  "UPLOADS_PUBLIC_DAILY", "UPLOADS_JUDGE_DAILY"):
@@ -58,7 +58,8 @@ def test_orchestrator_function():
     assert "AWS_REGION" not in env  # reserved, set by Lambda
     routes = {(e["Properties"]["Method"], e["Properties"]["Path"]) for e in props["Events"].values()}
     assert routes == {("POST", "/uploads"), ("POST", "/check"), ("GET", "/check/{id}"), ("DELETE", "/check/{id}"),
-                      ("POST", "/check/{id}/forensics")}
+                      ("POST", "/check/{id}/forensics"), ("POST", "/officer/login"), ("GET", "/officer/queue"),
+                      ("GET", "/officer/checks/{id}"), ("POST", "/officer/checks/{id}/decision")}
 
 
 def test_invoke_permissions_for_the_layers():
@@ -79,6 +80,7 @@ def test_http_api_cors_and_throttling():
     assert props["RouteSettings"]["POST /check"] == {"ThrottlingBurstLimit": 5, "ThrottlingRateLimit": 2}
     assert props["RouteSettings"]["POST /uploads"] == {"ThrottlingBurstLimit": 5, "ThrottlingRateLimit": 2}
     assert props["RouteSettings"]["POST /check/{id}/forensics"] == {"ThrottlingBurstLimit": 2, "ThrottlingRateLimit": 1}
+    assert props["RouteSettings"]["POST /officer/login"] == {"ThrottlingBurstLimit": 3, "ThrottlingRateLimit": 1}
     assert "*" not in TEMPLATE["Parameters"]["AllowedOrigins"]["Default"]
 
 
@@ -153,3 +155,11 @@ def test_forensics_function_is_a_3008_mb_worker_with_the_model_in_the_image():
     assert "models/forensics/model.onnx" in dockerfile and "handler_forensics.py" in dockerfile
     ignore = (ROOT / ".dockerignore").read_text(encoding="utf-8")
     assert "!models/forensics/model.onnx" in ignore and "!aws/lambda/handler_forensics.py" in ignore
+
+
+def test_officer_code_digest_parameter_is_hidden_and_validated():
+    param = TEMPLATE["Parameters"]["OfficerCodeSha256"]
+    assert param["NoEcho"] is True and param["Default"] == ""
+    pattern = re.compile(param["AllowedPattern"])
+    assert pattern.match("a" * 64) and pattern.match("")
+    assert not pattern.match("ma-chuyen-vien")

@@ -31,6 +31,7 @@ from soibill.fusion.types import (
     ERROR_LIFETIME_CAPACITY,
     ERROR_RATE_LIMITED,
     ERROR_SERVICE_UNAVAILABLE,
+    ERROR_OFFICER_UNAUTHORIZED,
     ERROR_UNAUTHORIZED,
     ERROR_UNSUPPORTED_FORMAT,
     ERROR_UPLOAD_CAPACITY,
@@ -379,6 +380,7 @@ def valid_consistency_output(out: Any) -> bool:
 # --- error bodies (requirement 1.8, Vietnamese text per DECISIONS.md) ------------------------
 ERROR_MESSAGES_VI = {
     ERROR_UNAUTHORIZED: "Phiên làm việc không hợp lệ. Hãy tải lại trang rồi thử lại.",
+    ERROR_OFFICER_UNAUTHORIZED: "Mã chuyên viên không đúng hoặc phiên đã hết hạn. Hãy đăng nhập lại.",
     ERROR_INVALID_REQUEST: "Yêu cầu chưa đúng. Hãy chọn lại ảnh bill rồi thử lại.",
     ERROR_UNSUPPORTED_FORMAT: "Chỉ nhận ảnh PNG hoặc JPG. Hãy chọn ảnh khác.",
     ERROR_IMAGE_TOO_LARGE: "Ảnh lớn hơn 10 MB. Hãy chọn ảnh nhỏ hơn.",
@@ -413,6 +415,7 @@ def error_body(code: str) -> dict:
 
 STATUS_BY_ERROR = {
     ERROR_UNAUTHORIZED: 401,
+    ERROR_OFFICER_UNAUTHORIZED: 401,
     ERROR_UNSUPPORTED_FORMAT: 415,
     ERROR_IMAGE_TOO_LARGE: 413,
     ERROR_IMAGE_UNREADABLE: 422,
