@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { DemoManifest, DemoScenario } from "../types/check";
 import { vi } from "../i18n/vi";
 import { formatVnd } from "../lib/amount";
+import { shortTime, type HistoryEntry } from "../lib/history";
 import { checkFile } from "../lib/image";
 import { judgeCode, setJudgeCode } from "../state/clientToken";
 import { ActionBar } from "./ActionBar";
@@ -12,16 +13,22 @@ export interface StartRequest {
   name: string;
   sellerId: string;
   judgeCode: string;
+  /** File name of the demo bill this check came from, if any. */
+  demoFile?: string;
 }
 
 interface Props {
   onStart: (req: StartRequest) => void;
   /** null: not chosen yet, so the demo store is used once the demo list has loaded. */
   initialSeller: string | null;
+  /** Last checks kept on this device. */
+  recent: HistoryEntry[];
+  /** Open an earlier result that is not a demo bill (the demo ones run again from the cache). */
+  onOpenRecent: (entry: HistoryEntry) => void;
 }
 
 /** Home and upload screen: a card to choose, drop or paste a bill image, then the demo bills. */
-export function BillUploader({ onStart, initialSeller }: Props) {
+export function BillUploader({ onStart, initialSeller, recent, onOpenRecent }: Props) {
   const [file, setFile] = useState<{ blob: Blob; name: string; url: string } | null>(null);
   const [error, setError] = useState("");
   const [hint, setHint] = useState("");
@@ -89,9 +96,9 @@ export function BillUploader({ onStart, initialSeller }: Props) {
   const sellerOk = seller === "" || (seller.length <= 64 && seller.trim() === seller);
   const linked = seller !== "" && sellerOk;
 
-  function start(blob: Blob, name: string, sellerId: string) {
+  function start(blob: Blob, name: string, sellerId: string, demoFile?: string) {
     setJudgeCode(showJudge ? code.trim() : "");
-    onStart({ file: blob, name, sellerId, judgeCode: showJudge ? code.trim() : "" });
+    onStart({ file: blob, name, sellerId, judgeCode: showJudge ? code.trim() : "", demoFile });
   }
 
   async function tryDemo(s: DemoScenario) {
@@ -99,13 +106,20 @@ export function BillUploader({ onStart, initialSeller }: Props) {
     try {
       const res = await fetch(`/demo/${encodeURIComponent(s.file)}`);
       if (!res.ok) throw new Error(String(res.status));
-      start(await res.blob(), s.file, demo.seller_id);
+      // A demo bill that says so is sent with no seller: the ledger is not consulted.
+      start(await res.blob(), s.file, s.no_ledger ? "" : demo.seller_id, s.file);
     } catch {
       setError(vi.errors.network);
     }
   }
 
-  const scenarios = (demo?.scenarios ?? []).filter((s) => s.file).slice(0, 3);
+  const scenarios = (demo?.scenarios ?? []).filter((s) => s.file).slice(0, 4);
+
+  function openRecent(e: HistoryEntry) {
+    const s = e.demoFile ? scenarios.find((x) => x.file === e.demoFile) : undefined;
+    if (s) void tryDemo(s);
+    else onOpenRecent(e);
+  }
   const ledgerText = !linked
     ? vi.ledgerBar.unlinked
     : demo && seller === demo.seller_id
@@ -185,6 +199,28 @@ export function BillUploader({ onStart, initialSeller }: Props) {
           </p>
         ) : null}
 
+        {recent.length > 0 ? (
+          <section className="stack" aria-labelledby="recent-title">
+            <div className="list-title">
+              <h2 id="recent-title">{vi.upload.recentTitle}</h2>
+            </div>
+            <ul className="demo-list">
+              {recent.map((e) => (
+                <li key={e.checkId}>
+                  <button type="button" onClick={() => openRecent(e)} aria-label={`${vi.upload.recentOpen}: ${e.title}`}>
+                    <span>
+                      <span className="demo-amount">{e.amount === null ? "—" : formatVnd(e.amount)}</span>
+                      <span className="demo-sub">{shortTime(e.at)}</span>
+                    </span>
+                    <span className={`recent-chip tone-${e.tone}`}>{e.title}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="small">{vi.upload.recentNote}</p>
+          </section>
+        ) : null}
+
         {scenarios.length > 0 ? (
           <section className="stack" aria-labelledby="demo-title">
             <div className="list-title">
@@ -200,7 +236,7 @@ export function BillUploader({ onStart, initialSeller }: Props) {
                         <span className="demo-amount">
                           {typeof s.amount_on_image === "number" ? formatVnd(s.amount_on_image) : vi.upload.demoItem(i + 1, "")}
                         </span>
-                        <span className="demo-sub">{vi.upload.demoItem(i + 1, s.txn_id ?? "")}</span>
+                        <span className="demo-sub">{s.label ?? vi.upload.demoItem(i + 1, s.txn_id ?? "")}</span>
                       </span>
                     </span>
                     <span className="demo-go">{vi.upload.demoOpen}</span>

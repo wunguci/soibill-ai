@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { CheckResult } from "../types/check";
 import { vi } from "../i18n/vi";
-import { ApiError, NetworkError, deleteCheck, postCheck, requestUpload, uploadImage } from "../api/soibillApi";
+import { ApiError, NetworkError, deleteCheck, getCheck, postCheck, requestUpload, uploadImage } from "../api/soibillApi";
+import { addHistory, entryFromResult, loadHistory, removeHistory, type HistoryEntry } from "../lib/history";
 import { checkFile } from "../lib/image";
 import { deriveStatus } from "../lib/status";
 import { ActionBar } from "../components/ActionBar";
@@ -31,6 +32,7 @@ export function SellerDashboard() {
   const [announce, setAnnounce] = useState("");
   const [deleteState, setDeleteState] = useState<"idle" | "busy" | "done" | "failed">("idle");
   const [lastSeller, setLastSeller] = useState<string | null>(null);
+  const [recent, setRecent] = useState<HistoryEntry[]>(() => loadHistory());
 
   useEffect(() => () => {
     if (screen.kind === "result" && screen.imageUrl) URL.revokeObjectURL(screen.imageUrl);
@@ -58,6 +60,7 @@ export function SellerDashboard() {
       });
       const status = deriveStatus(result);
       setAnnounce(`${result.cached ? vi.result.cached + ". " : ""}${status.title}. ${result.stop_point}`);
+      setRecent(addHistory(entryFromResult(result, req.demoFile ?? null)));
       setScreen({ kind: "result", result, imageUrl: URL.createObjectURL(req.file) });
     } catch (e) {
       const error = toShownError(e);
@@ -66,11 +69,25 @@ export function SellerDashboard() {
     }
   }
 
+  async function openRecent(entry: HistoryEntry) {
+    setScreen({ kind: "wait", step: 2 });
+    try {
+      const result = await getCheck(entry.checkId);
+      setAnnounce(`${deriveStatus(result).title}. ${result.stop_point}`);
+      setScreen({ kind: "result", result, imageUrl: null });
+    } catch (e) {
+      setRecent(removeHistory(entry.checkId));
+      const error = toShownError(e);
+      setScreen({ kind: "error", error: { ...error, message: vi.upload.recentFailed }, request: null });
+    }
+  }
+
   async function remove(result: CheckResult) {
     if (!window.confirm(vi.result.confirmDelete)) return;
     setDeleteState("busy");
     try {
       await deleteCheck(result.check_id);
+      setRecent(removeHistory(result.check_id));
       setDeleteState("done");
       setAnnounce(vi.result.deleted);
       setScreen({ kind: "home" });
@@ -88,7 +105,12 @@ export function SellerDashboard() {
       {screen.kind === "home" ? (
         <>
           {deleteState === "done" ? <p className="small" role="status">{vi.result.deleted}</p> : null}
-          <BillUploader onStart={(req) => void run(req)} initialSeller={lastSeller} />
+          <BillUploader
+            onStart={(req) => void run(req)}
+            initialSeller={lastSeller}
+            recent={recent}
+            onOpenRecent={(e) => void openRecent(e)}
+          />
         </>
       ) : null}
       {screen.kind === "wait" ? <WaitScreen step={screen.step} /> : null}

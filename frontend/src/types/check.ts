@@ -115,6 +115,10 @@ export interface DemoScenario {
   id?: string;
   txn_id?: string;
   amount_on_image?: number | null;
+  /** Shown instead of the transaction code when present. */
+  label?: string;
+  /** True: run this bill with no seller, so the ledger is not consulted. */
+  no_ledger?: boolean;
   expected_verdict: Verdict;
 }
 

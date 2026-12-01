@@ -6,7 +6,8 @@
 # The API address comes from the stack output ApiUrl, or from API_URL when set. No key, token or private
 # address is stored here: the Client_Token is random per run, and a judge code is read only from the
 # environment variable JUDGE_CODE when it is set (never written to a file or printed).
-# Expected: scenario1 RECEIVED, scenario2 NOT_FOUND, scenario3 TAMPERED_SUSPECTED.
+# Expected: scenario1 RECEIVED, scenario2 NOT_FOUND, scenario3 TAMPERED_SUSPECTED, scenario4_injection NOT_FOUND
+# (no seller is sent for scenario 4, and the injected line must not change the verdict).
 # The first run of a demo image is a real check (one Nova 2 Lite call, one unit of the public quota).
 # Later runs are answered from the demo cache: cached=true, no Nova call, no quota used, and steps 4 and 5
 # are skipped because the cached check belongs to the first run.
@@ -24,7 +25,8 @@ SELLER="$(python3 -c "import json;print(json.load(open('$DEMO/demo.json'))['sell
 echo "api=$API"
 FAILED=0
 
-for f in scenario1_received scenario2_template_not_in_ledger scenario3_amount_raised; do
+for f in scenario1_received scenario2_template_not_in_ledger scenario3_amount_raised scenario4_injection; do
+  S="$SELLER"; [ "$f" = "scenario4_injection" ] && S=""
   echo; echo "== $f"
   code=$(curl -sS -X POST "$API/uploads" -H "X-Client-Token: $TOKEN" -H "Content-Type: application/json" \
     -d '{"content_type": "image/png"}' -o "$OUT/$f.upload.json" -w "%{http_code}")
@@ -45,9 +47,11 @@ PY
   echo "  2 S3 upload          $code (expected 204)"
   if [ "$code" != "204" ]; then FAILED=1; continue; fi
   KEY="$(cat "$OUT/$f.curl.key")"
-  BODY="$(python3 - "$KEY" "$SELLER" <<'PY'
+  BODY="$(python3 - "$KEY" "$S" <<'PY'
 import json, os, sys
-body = {"image_key": sys.argv[1], "seller_id": sys.argv[2]}
+body = {"image_key": sys.argv[1]}
+if sys.argv[2]:
+    body["seller_id"] = sys.argv[2]
 if os.environ.get("JUDGE_CODE"):
     body["judge_code"] = os.environ["JUDGE_CODE"]
 print(json.dumps(body))

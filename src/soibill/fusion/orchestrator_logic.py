@@ -427,12 +427,13 @@ STATUS_BY_ERROR = {
 
 
 # --- demo bills (docs/DECISIONS.md, 28/11) ----------------------------------------------------
-# SHA-256 of the three demo images in frontend/public/demo/ (a test recomputes them from the files).
+# SHA-256 of the four demo images in frontend/public/demo/ (a test recomputes them from the files).
 # The server decides from the uploaded bytes; no client flag is trusted.
 DEMO_IMAGE_SHA256 = frozenset({
     "70642f6bc1d93d5fa4cdd7a2d0753c5e37e69a623575fb7f6864f2dc58002731",  # scenario1_received.png
     "f145cd2e389044838372e460cd5982cc5070d0fb3bac8f89bf49e4801749dd4e",  # scenario2_template_not_in_ledger.png
     "acada8a74b6b681c7990472af7d50133b2dde3d07f423cc4221932afa1c83b6e",  # scenario3_amount_raised.png
+    "850cef6ad16baaa9a5bde17c5f3a92038960c600c0e18ce7f6d06056ee26f9e8",  # scenario4_injection.png (scripts/make-demo-injection.py)
 })
 
 
