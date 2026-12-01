@@ -22,14 +22,14 @@
                                                        Pháp y ảnh: chạy theo yêu cầu, hiện bằng chứng, không đổi kết luận
 ```
 
-1. **Đọc bill** (`src/soibill/bill_reader`): OCR PP-OCRv5 qua RapidOCR, cộng Amazon Nova 2 Lite trích chín trường. Mỗi giá trị Nova trả về được đối chiếu lại với chữ OCR thật trên ảnh; trường nào không khớp thì ghi "chưa đọc được", không bịa.
-2. **Đối soát sổ** (`src/soibill/ledger`): tra mã giao dịch trong sổ của người bán; không có mã thì tìm theo số tiền, thời gian và người gửi.
-3. **Kiểm tra mẫu** (`src/soibill/consistency`): 11 luật theo mẫu của từng thương hiệu giả lập (định dạng mã, ngày, chữ trạng thái, bố cục, dòng lạ ở chân bill…).
-4. **Hợp nhất và kết luận** (`src/soibill/fusion`): luật cứng do mã Python quyết định, mô hình ngôn ngữ chỉ trích xuất chữ. Có sổ mà không có giao dịch khớp thì không bao giờ ra "Đã nhận tiền"; mã khớp mà số tiền lệch thì ít nhất là "Ảnh có dấu hiệu sửa".
-5. **Pháp y ảnh** (`src/soibill/forensics`): mô hình SegFormer-B2 cộng nhiễu SRM chạy theo yêu cầu (nút "Kiểm tra ảnh sâu"), vẽ bản đồ nhiệt các vùng nghi bị chỉnh. Đây là bằng chứng bổ sung, **không tham gia kết luận**.
-6. **Bảng chuyên viên rủi ro** (`frontend/src/pages/RiskOfficer.tsx`, `src/soibill/fusion/officer.py`): hàng chờ các lượt bị đánh dấu, xem chi tiết, quyết định "có sửa" hoặc "không phải sửa". Mỗi quyết định ghi kèm tên người xử lý và giờ.
+1. **Đọc bill** ([`src/soibill/bill_reader`](src/soibill/bill_reader/)): OCR PP-OCRv5 qua RapidOCR, cộng Amazon Nova 2 Lite trích chín trường. Mỗi giá trị Nova trả về được đối chiếu lại với chữ OCR thật trên ảnh; trường nào không khớp thì ghi "chưa đọc được", không bịa.
+2. **Đối soát sổ** ([`src/soibill/ledger`](src/soibill/ledger/)): tra mã giao dịch trong sổ của người bán; không có mã thì tìm theo số tiền, thời gian và người gửi.
+3. **Kiểm tra mẫu** ([`src/soibill/consistency`](src/soibill/consistency/)): 11 luật theo mẫu của từng thương hiệu giả lập (định dạng mã, ngày, chữ trạng thái, bố cục, dòng lạ ở chân bill…).
+4. **Hợp nhất và kết luận** ([`src/soibill/fusion`](src/soibill/fusion/)): luật cứng do mã Python quyết định, mô hình ngôn ngữ chỉ trích xuất chữ. Có sổ mà không có giao dịch khớp thì không bao giờ ra "Đã nhận tiền"; mã khớp mà số tiền lệch thì ít nhất là "Ảnh có dấu hiệu sửa".
+5. **Pháp y ảnh** ([`src/soibill/forensics`](src/soibill/forensics/)): mô hình SegFormer-B2 cộng nhiễu SRM chạy theo yêu cầu (nút "Kiểm tra ảnh sâu"), vẽ bản đồ nhiệt các vùng nghi bị chỉnh. Đây là bằng chứng bổ sung, **không tham gia kết luận**.
+6. **Bảng chuyên viên rủi ro** ([`frontend/src/pages/RiskOfficer.tsx`](frontend/src/pages/RiskOfficer.tsx), [`src/soibill/fusion/officer.py`](src/soibill/fusion/officer.py)): hàng chờ các lượt bị đánh dấu, xem chi tiết, quyết định "có sửa" hoặc "không phải sửa". Mỗi quyết định ghi kèm tên người xử lý và giờ.
 
-Phạm vi, số liệu đo và những gì chưa làm được: xem `docs/SCOPE.md`.
+Phạm vi, số liệu đo và những gì chưa làm được: xem [`docs/SCOPE.md`](docs/SCOPE.md).
 
 ## Cách chạy
 
@@ -47,7 +47,7 @@ npm install
 npm run dev          # mở http://localhost:5173
 ```
 
-Giao diện gọi API qua biến `VITE_API_URL`. Muốn dùng API đang chạy của đội, tạo `frontend/.env.local` với nội dung:
+Giao diện gọi API qua biến `VITE_API_URL`. Muốn dùng API đang chạy của đội, tạo [`frontend/.env.local`](frontend/.env.local) với nội dung:
 
 ```
 VITE_API_URL=https://rlmiplg4p3.execute-api.us-east-1.amazonaws.com
@@ -56,7 +56,7 @@ VITE_DEMO_MODE=true
 
 Không đặt `VITE_API_URL` thì tám bill mẫu vẫn xem được nhưng tải ảnh lên sẽ báo chưa cấu hình máy chủ. API chỉ cho phép các địa chỉ `http://localhost:5173` và `https://soibill-ai.pages.dev` (CORS), nên cần chạy đúng cổng 5173.
 
-Build bản tĩnh: `npm run build` (kết quả ở `frontend/dist/`).
+Build bản tĩnh: `npm run build` (kết quả ở [`frontend/dist/`](frontend/dist/)).
 
 ### C. Chạy kiểm thử
 
@@ -74,7 +74,7 @@ Test không gọi AWS thật (dịch vụ AWS được giả lập). Bộ test P
 
 ### D. Dựng lại backend trên AWS
 
-Tài khoản AWS của cuộc thi không cấp access key, nên toàn bộ thao tác làm trong AWS CloudShell, vùng `us-east-1`. Hạ tầng dựng bằng AWS SAM (`aws/template.yaml`) trong một lệnh:
+Tài khoản AWS của cuộc thi không cấp access key, nên toàn bộ thao tác làm trong AWS CloudShell, vùng `us-east-1`. Hạ tầng dựng bằng AWS SAM ([`aws/template.yaml`](aws/template.yaml)) trong một lệnh:
 
 ```bash
 cd aws
@@ -82,16 +82,16 @@ sam build --use-container
 sam deploy --stack-name soibill --region us-east-1 --resolve-s3 --resolve-image-repos --guided
 ```
 
-Từng bước (lấy mã nguồn, đưa mô hình pháp y vào, tạo tài khoản chuyên viên, nạp sổ giả lập, thử bằng `scripts/smoke-test-check.sh`): `docs/DEPLOY.md`. Các tham số đã khóa trên tập kiểm định (ngưỡng bố cục, dung sai thời gian…) ghi ở đó và trong `aws/template.yaml`.
+Từng bước (lấy mã nguồn, đưa mô hình pháp y vào, tạo tài khoản chuyên viên, nạp sổ giả lập, thử bằng [`scripts/smoke-test-check.sh`](scripts/smoke-test-check.sh)): [`docs/DEPLOY.md`](docs/DEPLOY.md). Các tham số đã khóa trên tập kiểm định (ngưỡng bố cục, dung sai thời gian…) ghi ở đó và trong [`aws/template.yaml`](aws/template.yaml).
 
 Hai tệp không nằm trong kho mã vì dung lượng hoặc bí mật:
 
-- `models/forensics/model.onnx` (khoảng 105 MB): mô hình pháp y. Dựng lại bằng notebook `notebooks/04b-forensics-training-v2.ipynb` (chạy trên Kaggle). Không có tệp này thì backend không build được hàm pháp y, phần còn lại không phụ thuộc vào nó.
-- `.env` và mật khẩu tài khoản: tạo từ `.env.example` và `scripts/make-officer-account.py`.
+- [`models/forensics/model.onnx`](models/forensics/model.onnx) (khoảng 105 MB): mô hình pháp y. Dựng lại bằng notebook [`notebooks/04b-forensics-training-v2.ipynb`](notebooks/04b-forensics-training-v2.ipynb) (chạy trên Kaggle). Không có tệp này thì backend không build được hàm pháp y, phần còn lại không phụ thuộc vào nó.
+- [`.env`](.env) và mật khẩu tài khoản: tạo từ [`.env.example`](.env.example) và [`scripts/make-officer-account.py`](scripts/make-officer-account.py).
 
 ### E. Tạo dữ liệu và đo lại
 
-Dữ liệu SoiBill-VN (bill giả lập, sổ giả lập) sinh bằng `notebooks/02-generate-soibill-vn.ipynb` và các tập lệnh trong `scripts/`; quy trình chạy tập test đúng một lần ở `docs/TEST_RUN.md`.
+Dữ liệu SoiBill-VN (bill giả lập, sổ giả lập) sinh bằng [`notebooks/02-generate-soibill-vn.ipynb`](notebooks/02-generate-soibill-vn.ipynb) và các tập lệnh trong `scripts/`; quy trình chạy tập test đúng một lần ở [`docs/TEST_RUN.md`](docs/TEST_RUN.md).
 
 ## Công nghệ sử dụng
 
@@ -112,15 +112,15 @@ Cấu trúc thư mục:
 
 | Thư mục | Nội dung |
 |---|---|
-| `src/soibill/` | Mã ứng dụng, mỗi lớp một package |
-| `aws/` | Template SAM, Dockerfile, hàm Lambda (`aws/lambda/`), prompt Bedrock (`aws/bedrock/`) |
+| [`src/soibill/`](src/soibill/) | Mã ứng dụng, mỗi lớp một package |
+| `aws/` | Template SAM, Dockerfile, hàm Lambda ([`aws/lambda/`](aws/lambda/)), prompt Bedrock ([`aws/bedrock/`](aws/bedrock/)) |
 | `frontend/` | Trang người bán và bảng chuyên viên rủi ro |
 | `tests/` | Unit, integration, property test |
 | `notebooks/` | Chuẩn bị dữ liệu, huấn luyện và đo mô hình pháp y (Kaggle) |
 | `scripts/` | Tập lệnh triển khai, kiểm tra nhanh, dựng dữ liệu, tạo tài khoản |
-| `data/` | Dữ liệu (nội dung không nằm trong kho mã, xem `.gitignore`); README của từng bộ |
+| `data/` | Dữ liệu (nội dung không nằm trong kho mã, xem [`.gitignore`](.gitignore)); README của từng bộ |
 | `docs/` | Phạm vi, kiến trúc, API, triển khai, kịch bản demo, quyết định thiết kế |
-| `.kiro/` | Steering và spec dùng khi làm việc với Kiro |
+| [`.kiro/`](.kiro/) | Steering và spec dùng khi làm việc với Kiro |
 
 ## Tài sản có sẵn
 
@@ -132,7 +132,7 @@ Những thứ đội **không tự viết** mà dùng sẵn:
 |---|---|---|
 | AIForge-Doc (Scam.AI) | Huấn luyện và đo mô hình pháp y; mốc so sánh TruFor | CC BY-NC-SA 4.0 |
 | DocTamper (IntSig) | Huấn luyện mô hình pháp y | Chỉ nghiên cứu, phi thương mại |
-| Find it again! (L3i), MC-OCR 2021 | Chuẩn bị sẵn trong `data/raw/` để tham khảo biên lai tiếng Việt; **không dùng** trong các số liệu nộp | Theo điều khoản của nơi phát hành |
+| Find it again! (L3i), MC-OCR 2021 | Chuẩn bị sẵn trong [`data/raw/`](data/raw/) để tham khảo biên lai tiếng Việt; **không dùng** trong các số liệu nộp | Theo điều khoản của nơi phát hành |
 
 **Mô hình đã huấn luyện sẵn**
 
@@ -144,7 +144,7 @@ Những thứ đội **không tự viết** mà dùng sẵn:
 | Amazon Nova Canvas (Bedrock) | Sinh ảnh bill sửa kiểu F2 cho bộ dữ liệu, chạy một lần khi dựng dữ liệu, không dùng lúc chạy thật |
 | TruFor | Chỉ dùng làm mốc so sánh (tái lập AUC 0,755, công bố 0,751); không nằm trong sản phẩm |
 
-**Tài sản đội tự tạo ra:** bộ SoiBill-VN (bill giả lập, nhãn, sổ giả lập), ba thương hiệu giả, tám ảnh bill mẫu trong `frontend/public/demo/`, logo và biểu tượng trong `frontend/public/` và `docs/brand/`, mô hình pháp y đã tinh chỉnh `models/forensics/model.onnx`.
+**Tài sản đội tự tạo ra:** bộ SoiBill-VN (bill giả lập, nhãn, sổ giả lập), ba thương hiệu giả, tám ảnh bill mẫu trong [`frontend/public/demo/`](frontend/public/demo/), logo và biểu tượng trong [`frontend/public/`](frontend/public/) và [`docs/brand/`](docs/brand/), mô hình pháp y đã tinh chỉnh [`models/forensics/model.onnx`](models/forensics/model.onnx).
 
 ## Thư viện mã nguồn mở
 
@@ -159,7 +159,7 @@ Những thứ đội **không tự viết** mà dùng sẵn:
 | React, React DOM, Vite, TypeScript, Vitest | Giao diện | MIT, Apache-2.0 |
 | react-icons (bộ Lucide), `@fontsource/be-vietnam-pro` | Biểu tượng, phông chữ | MIT / ISC, SIL OFL 1.1 |
 
-Danh sách phiên bản đầy đủ: `pyproject.toml`, `aws/lambda/requirements-reader.txt`, `frontend/package.json`.
+Danh sách phiên bản đầy đủ: [`pyproject.toml`](pyproject.toml), [`aws/lambda/requirements-reader.txt`](aws/lambda/requirements-reader.txt), [`frontend/package.json`](frontend/package.json).
 
 ## Công cụ AI đã dùng
 
@@ -167,13 +167,13 @@ Danh sách phiên bản đầy đủ: `pyproject.toml`, `aws/lambda/requirements
 
 **Khi phát triển:**
 
-- **Kiro** (AWS): viết đặc tả (`.kiro/specs/`) và quy tắc làm việc (`.kiro/steering/`) cho bốn mô-đun.
+- **Kiro** (AWS): viết đặc tả ([`.kiro/specs/`](.kiro/specs/)) và quy tắc làm việc ([`.kiro/steering/`](.kiro/steering/)) cho bốn mô-đun.
 - **Claude Code** (Anthropic): hỗ trợ viết và sửa mã, kiểm thử, giao diện và tài liệu; mọi thay đổi được người trong đội xem lại, chạy kiểm thử và đưa vào kho mã.
 - **Amazon Nova Canvas** (Bedrock): sinh ảnh bill sửa cho bộ dữ liệu (xem trên).
 
 ## Giới hạn đã biết
 
-Đầy đủ ở `docs/SCOPE.md`. Những điểm quan trọng nhất:
+Đầy đủ ở [`docs/SCOPE.md`](docs/SCOPE.md). Những điểm quan trọng nhất:
 
 - `seller_id` do client gửi lên và chưa gắn với tài khoản người bán nào, nên bản demo chỉ dùng dữ liệu giả lập. Gắn tài khoản người bán là hướng phát triển tiếp, chưa làm.
 - Không có sổ giao dịch thì SoiBill gần như không nhận ra bill sửa (0/54 ca bill sửa số tiền được nhận ra); kết luận mạnh nhất cần sổ.
