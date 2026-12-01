@@ -437,6 +437,11 @@ DEMO_IMAGE_SHA256 = frozenset({
     "f145cd2e389044838372e460cd5982cc5070d0fb3bac8f89bf49e4801749dd4e",  # scenario2_template_not_in_ledger.png
     "acada8a74b6b681c7990472af7d50133b2dde3d07f423cc4221932afa1c83b6e",  # scenario3_amount_raised.png
     "850cef6ad16baaa9a5bde17c5f3a92038960c600c0e18ce7f6d06056ee26f9e8",  # scenario4_injection.png (scripts/make-demo-injection.py)
+    "1ba017107f526ddc4390aabd1ac5a97d5a52a8e73b54f024634116114400d700",  # scenario6_txn_format.jpg (val vn_01465)
+    "5f565d12ef34b625f5824d3e54788e7e992aff8381a5dfd16fe3943087da3e43",  # scenario7_sen_amount_mismatch.jpg (val vn_01622)
+    "870d7555f49c5aa52999698800079ad91848097b60eb3697ec7dfa89467b91df",  # scenario8_sen_received.jpg (val vn_00415)
+    # scenario5_forensics_hit.jpg (val vn_01125) is NOT listed: it runs for real every time, so the on-demand
+    # forensics route and the officer queue can be shown with it.
 })
 
 

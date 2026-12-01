@@ -12,7 +12,7 @@ Mọi con số lấy từ `docs/SCOPE.md` (mục "Kết quả trên tập test" 
 
 **4. Cách hoạt động.** Đọc bill (OCR + Nova 2 Lite, mỗi giá trị phải khớp một dòng OCR) → đối soát sổ (DynamoDB) → kiểm tra mẫu (11 luật theo thương hiệu) → hợp nhất bằng luật → kết luận. Mô hình ngôn ngữ chỉ trích xuất chữ; mọi quyết định nằm trong mã. Pháp y ảnh chạy theo yêu cầu, không đổi kết luận.
 
-**5. Demo.** Bốn bill mẫu (xem kịch bản bên dưới).
+**5. Demo.** Tám bill mẫu, mỗi bill một trường hợp (xem `docs/DEMO_SCRIPT.md`); video dùng bốn đến năm bill tiêu biểu.
 
 **6. Kết quả đo trên tập test, 668 bill, chạy một lần, ngưỡng khóa trước trên tập kiểm định.**
 

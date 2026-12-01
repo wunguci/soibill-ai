@@ -22,7 +22,7 @@ export const vi = {
     judgeHelp: "Mã chỉ lưu trong tab này và chỉ gửi kèm lượt soi.",
     start: "Soi bill",
     demoTitle: "Bill mẫu để bấm thử",
-    demoNote: "Bill mẫu dùng thương hiệu giả lập Ví Mẫu. Ba bill đầu tự dùng mã cửa hàng mẫu, bill 4 không có sổ để đối chiếu.",
+    demoNote: "Bill mẫu dùng thương hiệu giả lập (Ví Mẫu, Ngân hàng Sen), mỗi bill là một trường hợp. Bill \"có dòng chèn lệnh\" được gửi không có sổ để đối chiếu. Bill \"chạy thật mỗi lần\" dùng một lượt soi, để thử nút kiểm tra ảnh sâu và để lượt soi hiện ở bảng chuyên viên; các bill còn lại lấy kết quả đã lưu.",
     demoItem: (i: number, txn: string) => `Bill mẫu ${i}: mã ${txn}`,
     badFormat: "Chỉ nhận ảnh PNG hoặc JPG. Hãy chọn ảnh khác.",
     badSize: "Ảnh rỗng hoặc lớn hơn 10 MB. Hãy chọn ảnh khác.",

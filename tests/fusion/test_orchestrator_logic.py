@@ -203,10 +203,15 @@ def test_demo_hashes_match_the_demo_files():
     from pathlib import Path
     import hashlib
 
+    import json
+
     demo = Path(__file__).resolve().parents[2] / "frontend" / "public" / "demo"
-    files = sorted(demo.glob("*.png"))
-    assert len(files) == 4
-    assert {hashlib.sha256(f.read_bytes()).hexdigest() for f in files} == ol.DEMO_IMAGE_SHA256
+    scenarios = json.loads((demo / "demo.json").read_text(encoding="utf-8"))["scenarios"]
+    cached = [s["file"] for s in scenarios if s.get("file") and not s.get("uncached")]
+    uncached = [s["file"] for s in scenarios if s.get("uncached")]
+    assert len(scenarios) == 8 and uncached == ["scenario5_forensics_hit.jpg"]
+    assert {hashlib.sha256((demo / f).read_bytes()).hexdigest() for f in cached} == ol.DEMO_IMAGE_SHA256
+    assert hashlib.sha256((demo / uncached[0]).read_bytes()).hexdigest() not in ol.DEMO_IMAGE_SHA256
 
 
 def test_demo_cache_key_only_for_demo_images():

@@ -119,6 +119,10 @@ export interface DemoScenario {
   label?: string;
   /** True: run this bill with no seller, so the ledger is not consulted. */
   no_ledger?: boolean;
+  /** Seller of this bill when it is not the demo store. */
+  seller_id?: string;
+  /** True: the server runs this bill for real every time (it is not in the demo cache). */
+  uncached?: boolean;
   expected_verdict: Verdict;
 }
 
