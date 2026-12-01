@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import type { CheckResult } from "../types/check";
 import { vi } from "../i18n/vi";
-import { ApiError, NetworkError, deleteCheck, getCheck, postCheck, requestUpload, uploadImage } from "../api/soibillApi";
+import {
+  ApiError, NetworkError, deleteCheck, getCheck, postCheck, requestUpload, runForensics, uploadImage,
+} from "../api/soibillApi";
+import { applyPrecomputed, canRunForensics, loadDemoForensics } from "../lib/demoForensics";
 import { addHistory, entryFromResult, loadHistory, removeHistory, type HistoryEntry } from "../lib/history";
 import { checkFile } from "../lib/image";
 import { deriveStatus } from "../lib/status";
@@ -14,7 +17,7 @@ import { WaitScreen } from "../components/WaitScreen";
 type Screen =
   | { kind: "home" }
   | { kind: "wait"; step: 0 | 1 | 2 }
-  | { kind: "result"; result: CheckResult; imageUrl: string | null }
+  | { kind: "result"; result: CheckResult; imageUrl: string | null; precomputed: boolean }
   | { kind: "error"; error: ShownError; request: StartRequest | null };
 
 function toShownError(e: unknown): ShownError {
@@ -33,6 +36,7 @@ export function SellerDashboard() {
   const [deleteState, setDeleteState] = useState<"idle" | "busy" | "done" | "failed">("idle");
   const [lastSeller, setLastSeller] = useState<string | null>(null);
   const [recent, setRecent] = useState<HistoryEntry[]>(() => loadHistory());
+  const [forensicsBusy, setForensicsBusy] = useState(false);
 
   useEffect(() => () => {
     if (screen.kind === "result" && screen.imageUrl) URL.revokeObjectURL(screen.imageUrl);
@@ -61,7 +65,13 @@ export function SellerDashboard() {
       const status = deriveStatus(result);
       setAnnounce(`${result.cached ? vi.result.cached + ". " : ""}${status.title}. ${result.stop_point}`);
       setRecent(addHistory(entryFromResult(result, req.demoFile ?? null)));
-      setScreen({ kind: "result", result, imageUrl: URL.createObjectURL(req.file) });
+      // A demo bill is answered from the cache and its image is not kept, so its forensics was computed ahead.
+      let shown = result;
+      if (result.cached && req.demoFile) {
+        shown = applyPrecomputed(result, (await loadDemoForensics())?.scenarios[req.demoFile]);
+      }
+      setForensicsBusy(false);
+      setScreen({ kind: "result", result: shown, imageUrl: URL.createObjectURL(req.file), precomputed: shown !== result });
     } catch (e) {
       const error = toShownError(e);
       setAnnounce(`${vi.errors.titles[error.code] ?? vi.errors.generic}. ${error.message}`);
@@ -74,11 +84,34 @@ export function SellerDashboard() {
     try {
       const result = await getCheck(entry.checkId);
       setAnnounce(`${deriveStatus(result).title}. ${result.stop_point}`);
-      setScreen({ kind: "result", result, imageUrl: null });
+      setForensicsBusy(false);
+      setScreen({ kind: "result", result, imageUrl: null, precomputed: false });
     } catch (e) {
       setRecent(removeHistory(entry.checkId));
       const error = toShownError(e);
       setScreen({ kind: "error", error: { ...error, message: vi.upload.recentFailed }, request: null });
+    }
+  }
+
+  /** Image forensics on request (about 15 s). The verdict does not change; a failure keeps it and offers a retry. */
+  async function startForensics(result: CheckResult, imageUrl: string | null) {
+    setForensicsBusy(true);
+    setAnnounce(vi.evidence.forensics.running);
+    const place = (next: CheckResult) =>
+      setScreen((s) =>
+        s.kind === "result" && s.result.check_id === result.check_id
+          ? { kind: "result", result: next, imageUrl, precomputed: false }
+          : s,
+      );
+    try {
+      const updated = await runForensics(result.check_id);
+      place(updated);
+      setAnnounce(`${vi.evidence.forensics.title}: ${vi.evidence.forensics[updated.forensics.image_above_threshold ? "above" : "below"]}`);
+    } catch {
+      place({ ...result, forensics_state: "FAILED", forensics: { ...result.forensics, status: "MODEL_UNAVAILABLE" } });
+      setAnnounce(vi.evidence.forensics.failed);
+    } finally {
+      setForensicsBusy(false);
     }
   }
 
@@ -116,7 +149,16 @@ export function SellerDashboard() {
       {screen.kind === "wait" ? <WaitScreen step={screen.step} /> : null}
       {screen.kind === "result" ? (
         <>
-          <ResultCard result={screen.result} imageUrl={screen.imageUrl} />
+          <ResultCard
+            result={screen.result}
+            imageUrl={screen.imageUrl}
+            forensics={{
+              canRun: canRunForensics(screen.result),
+              busy: forensicsBusy,
+              precomputed: screen.precomputed,
+              onRun: () => void startForensics(screen.result, screen.imageUrl),
+            }}
+          />
           {deleteState === "failed" ? <p className="inline-error" role="alert">{vi.result.deleteFailed}</p> : null}
           <ActionBar>
             <button type="button" className="btn btn-primary" onClick={() => setScreen({ kind: "home" })}>

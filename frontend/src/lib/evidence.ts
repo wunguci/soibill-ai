@@ -45,8 +45,22 @@ export function ledgerRow(r: CheckResult, s: DisplayStatus): EvidenceRow {
   }
 }
 
-export function forensicsRow(r: CheckResult): EvidenceRow {
+export interface ForensicsOptions {
+  /** The on-demand check is running. */
+  busy?: boolean;
+}
+
+export function forensicsRow(r: CheckResult, opts: ForensicsOptions = {}): EvidenceRow {
   const F = vi.evidence.forensics;
+  const base = { key: "forensics" as const, title: F.title };
+  if (opts.busy) return { ...base, state: F.running, tone: "none", body: F.runningBody };
+  if (r.forensics_state === "DONE" && r.forensics.image_above_threshold === true) {
+    return { ...base, state: F.above, tone: "warn", body: F.aboveBody };
+  }
+  if (r.forensics_state === "DONE" && r.forensics.image_above_threshold === false) {
+    return { ...base, state: F.below, tone: "none", body: F.belowBody };
+  }
+  if (r.forensics_state === "FAILED") return { ...base, state: F.failed, tone: "none", body: F.failedBody };
   const notChecked = forensicsText(r) === vi.forensics.notChecked;
   return notChecked
     ? { key: "forensics", title: F.title, state: F.notChecked, tone: "none", body: F.notCheckedBody }
@@ -63,8 +77,8 @@ export function consistencyRow(r: CheckResult): EvidenceRow {
   return { key: "consistency", title: C.title, state: C.issues, tone: "warn", body: C.issuesBody(total - passed, total) };
 }
 
-export function evidenceRows(r: CheckResult, s: DisplayStatus): EvidenceRow[] {
-  return [ledgerRow(r, s), forensicsRow(r), consistencyRow(r)];
+export function evidenceRows(r: CheckResult, s: DisplayStatus, opts: ForensicsOptions = {}): EvidenceRow[] {
+  return [ledgerRow(r, s), forensicsRow(r, opts), consistencyRow(r)];
 }
 
 /** 1 to 3 filled segments for the risk meter; 0 when there is no level. Words, not a number. */

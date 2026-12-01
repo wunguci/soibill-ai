@@ -94,3 +94,8 @@ export function getCheck(id: string): Promise<CheckResult> {
 export function deleteCheck(id: string): Promise<void> {
   return call<void>("DELETE", `/check/${encodeURIComponent(id)}`);
 }
+
+/** Image forensics on request. Takes about 15 seconds; the verdict of the check does not change. */
+export function runForensics(id: string): Promise<CheckResult> {
+  return call<CheckResult>("POST", `/check/${encodeURIComponent(id)}/forensics`);
+}

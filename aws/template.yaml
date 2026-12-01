@@ -484,6 +484,7 @@ Resources:
           READER_FUNCTION: !Ref ReaderFunction
           LEDGER_FUNCTION: !Ref LedgerFunction
           CONSISTENCY_FUNCTION: !Ref ConsistencyFunction
+          FORENSICS_FUNCTION: !Ref ForensicsFunction
           DEMO_MODE: !Ref DemoMode
           GLOBAL_SEED: !Ref GlobalSeed
           PUBLIC_SESSION_DAILY: !Ref PublicSessionDaily
@@ -522,6 +523,12 @@ Resources:
             ApiId: !Ref SoiBillApi
             Path: /check/{id}
             Method: DELETE
+        PostForensics:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SoiBillApi
+            Path: /check/{id}/forensics
+            Method: POST
     Metadata:
       Dockerfile: aws/lambda/Dockerfile
       DockerContext: ..
@@ -550,6 +557,9 @@ Resources:
         "POST /uploads":
           ThrottlingBurstLimit: 5
           ThrottlingRateLimit: 2
+        "POST /check/{id}/forensics":
+          ThrottlingBurstLimit: 2
+          ThrottlingRateLimit: 1
 
 Outputs:
   LedgerTableName:

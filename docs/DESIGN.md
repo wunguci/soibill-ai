@@ -95,3 +95,10 @@ Chưa có so với bản tham khảo, vì thiếu dữ liệu hoặc ngoài ph�
 - Trang `frontend/src/pages/RiskOfficer.tsx`, vào bằng `#/chuyen-vien` hoặc nút ở thanh trên. Bố cục theo `BangChuyenVien.dc.html`: thanh bên, hàng chờ có lọc theo kết luận, tìm cửa hàng hoặc mã, xuất CSV (đúng các dòng đang hiện), chi tiết một lượt soi, radar nhóm bill.
 - Dữ liệu là mẫu cố định trong `src/lib/officer.ts` (cửa hàng và thương hiệu giả lập). Khác bản tham khảo: **không có điểm pháp y** (cột "Kiểm tra ảnh" ghi "Chưa chạy"), không in điểm rủi ro thập phân, nút ghi "Xác nhận có sửa" và "Không phải sửa" thay vì "giả", tên radar là "nhóm bill bị đánh dấu".
 - Quyết định của chuyên viên và yêu cầu gửi cảnh báo chỉ giữ trong trang, không ghi vào hệ thống. Mục "Báo cáo đo lường" dùng số thật từ `data/metrics/test-report.md`.
+
+## Cập nhật 01/12: pháp y theo yêu cầu
+
+- Hàng "Pháp y ảnh" có nút "Kiểm tra ảnh sâu (khoảng 15 giây)". Trạng thái: chưa kiểm tra, đang kiểm tra, vượt ngưỡng cảnh báo, chưa vượt ngưỡng, chưa kiểm tra được (có nút thử lại).
+- Không in điểm. Khi vượt ngưỡng: bản đồ nhiệt đỏ phủ lên ảnh bill kèm chú thích; không dùng từ buộc tội. Khi chưa vượt: nói rõ đây không phải căn cứ để yên tâm (không dùng từ trấn an về ảnh, theo quy tắc từ ngữ).
+- Bill mẫu: kết quả tính sẵn, ghi chú "Kết quả tính sẵn cho bill mẫu bằng cùng mô hình". Không có nút, vì kết quả bill mẫu lấy từ bộ nhớ đệm và ảnh mẫu không được giữ lại.
+- Bảng chuyên viên vẫn là dữ liệu minh họa và vẫn ghi pháp y "chưa chạy trong sản phẩm" cho các dòng mẫu.

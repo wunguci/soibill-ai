@@ -1,0 +1,20 @@
+{
+  "model": "soibill-forensics-v2",
+  "image_threshold": 0.9873,
+  "computed_on": "2026-12-01",
+  "note": "Tính sẵn bằng cùng mô hình và ngưỡng đã khóa; chỉ lưu có hay không vượt ngưỡng.",
+  "scenarios": {
+    "scenario1_received.png": {
+      "image_above_threshold": false
+    },
+    "scenario2_template_not_in_ledger.png": {
+      "image_above_threshold": false
+    },
+    "scenario3_amount_raised.png": {
+      "image_above_threshold": false
+    },
+    "scenario4_injection.png": {
+      "image_above_threshold": false
+    }
+  }
+}

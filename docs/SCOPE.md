@@ -16,13 +16,21 @@ Trạng thái được ghi theo hai mức:
 | Đối soát sổ giao dịch | Tra mã giao dịch trong sổ của người bán; nếu không đọc được mã thì tìm theo số tiền, thời gian và người gửi. So từng trường: khớp, lệch, hay chưa so. | **Chạy trên AWS** (sổ giả lập nạp vào DynamoDB). Trên 112 bill thật của tập kiểm định dùng đầu ra thật của reader: 112/112 khớp mã giao dịch, báo nhầm 0/112 với dung sai 300 giây và cửa sổ 1.800 giây (đã khóa ngày 28/11). Smoke test trên AWS: bill mẫu 1 `match`, bill mẫu 2 `not_found`, bill mẫu 3 `mismatch` ở số tiền. |
 | Kiểm tra nhất quán mẫu bill | 11 luật theo mẫu của từng thương hiệu giả lập: định dạng mã giao dịch, ngày trong mã khớp ngày trên bill, chữ trạng thái, định dạng số tiền, khoảng cách bố cục so với mẫu, dòng lạ ở chân bill… | **Chạy trên AWS.** Ngưỡng bố cục khóa ở 0,1039 trên tập kiểm định. Sau khi sửa luật dòng lạ ở chân bill (so gần đúng, thêm nút "Chia sẻ" và "Lưu ảnh"), không bill thật nào của tập kiểm định bị báo nhầm ở luật này (24 trên 111 trước đó). Luật này không phân biệt được bill giả: trên 82 bill giả của tập kiểm định nó báo 1 bill, vì các bill giả đó không chèn chữ vào chân bill. Smoke test trên AWS: `datetime_plausible` báo ở cả ba bill mẫu, đúng thiết kế vì ngày trên bill là 29/11. |
 | Bảng quyết định và luật cứng | Kết luận do mã Python quyết định, không do mô hình ngôn ngữ. Ba luật cứng chạy sau cùng: (1) có sổ mà không có giao dịch khớp thì không bao giờ ra "Đã nhận tiền"; (2) mã giao dịch khớp nhưng số tiền lệch thì ít nhất là "Ảnh có dấu hiệu sửa"; (3) mô hình ngôn ngữ chỉ trích xuất. "Đã nhận tiền" cần khớp sổ chặt: khớp cả mã giao dịch và số tiền, hoặc (khi bill không có mã) khớp số tiền, thời gian, người gửi với đúng một giao dịch. Mỗi kết luận có một câu giải thích và một câu "việc nên làm" cố định, trung tính. | Đã viết và kiểm thử, chưa chạy trên AWS. Luật cứng có property test 10.000 mẫu. Điểm rủi ro ở chế độ hiện tại (rules-only) là điểm dựa trên luật, không phải xác suất; ngưỡng Cao và Vừa được khóa trên tập kiểm định ngày 30/11 (báo nhầm 1/112 bill thật ở mức Cao, 5/112 ở mức Vừa), nên chỉ hiện dạng Cao, Vừa, Thấp kèm chữ "ước lượng". |
-| Điều phối và API | `POST /uploads`, `POST /check`, `GET /check/{id}`, `DELETE /check/{id}`. Gọi đọc bill, rồi đối soát sổ và kiểm tra mẫu song song, rồi ra kết luận và lưu 7 ngày. Mỗi lớp có thời gian riêng trong kết quả; một lượt soi giữ dưới 25 giây (không hứa mục tiêu 5 giây). Ba bill mẫu được lưu kết quả sau lần chạy đầu. Cờ cảnh báo khi một mã giao dịch đã khớp sổ ở lượt soi trước. | Đã viết và kiểm thử với AWS giả lập; template SAM qua cfn-lint; chưa chạy trên AWS. |
+| Điều phối và API | `POST /uploads`, `POST /check`, `GET /check/{id}`, `DELETE /check/{id}`, `POST /check/{id}/forensics` (pháp y theo yêu cầu, 01/12). Gọi đọc bill, rồi đối soát sổ và kiểm tra mẫu song song, rồi ra kết luận và lưu 7 ngày. Mỗi lớp có thời gian riêng trong kết quả; một lượt soi giữ dưới 25 giây (không hứa mục tiêu 5 giây). Ba bill mẫu được lưu kết quả sau lần chạy đầu. Cờ cảnh báo khi một mã giao dịch đã khớp sổ ở lượt soi trước. | Đã viết và kiểm thử với AWS giả lập; template SAM qua cfn-lint; chưa chạy trên AWS. |
 | Giao diện người bán | Tải ảnh, kéo thả hoặc dán; ba bill mẫu bấm thử; màn chờ với các bước thật; màn kết quả có kết luận, một lý do, việc nên làm, số tiền kèm cách đọc bằng chữ, và nút xóa ảnh. Không dùng tên, logo, màu hay bố cục của ví hay ngân hàng nào. | Đã viết, kiểm thử (58 test logic, build) và xem bằng ảnh chụp màn hình trên máy; chưa chạy với API thật bằng trình duyệt. Bám bản giao diện tham khảo ở màn tải ảnh và màn kết quả (docs/DESIGN.md, 30/11). Có "Soi gần đây" lưu trên thiết bị. Không có thanh điều hướng, bản đồ nhiệt, bảng chuyên viên. Chạy tại https://soibill-ai.pages.dev (Cloudflare Pages, ngoài AWS, docs/DEPLOY.md mục 6e); CORS của API và bucket ảnh đã mở cho địa chỉ này và được kiểm tra bằng yêu cầu OPTIONS ngày 30/11. |
 | Hạn mức | Hai nhóm lượt soi tách riêng (công khai và giám khảo, có mã riêng). Mỗi nhóm có trần mỗi phiên mỗi ngày, trần cả nhóm mỗi ngày và trần trọn đời; số URL tải lên mỗi ngày cũng có trần. Hết lượt thì trả thông báo tiếng Việt và không gọi mô hình. API có giới hạn tốc độ. | Đã viết và kiểm thử, chưa chạy trên AWS. |
 
-## 2. Nghiên cứu, không triển khai: pháp y ảnh
+## 2. Pháp y ảnh: nghiên cứu, và chạy theo yêu cầu (cập nhật 01/12)
 
-Mô hình pháp y ảnh được huấn luyện và đo trên Kaggle (notebook 01 đến 06d trong `notebooks/`), nhưng **không chạy trong sản phẩm**. Mọi kết quả trả về có `forensics.status` = `SKIPPED_NOT_DEPLOYED`, và giao diện ghi "Chưa kiểm tra ảnh". Kết luận hiện chỉ dựa trên sổ và nội dung bill.
+Mô hình pháp y ảnh được huấn luyện và đo trên Kaggle (notebook 01 đến 06d trong `notebooks/`).
+
+**Trong `POST /check`, pháp y vẫn không chạy.** Kết quả trả về có `forensics.status` = `SKIPPED_NOT_DEPLOYED` và giao diện ghi "Chưa kiểm tra ảnh". Kết luận chỉ dựa trên sổ, nội dung bill và kiểm tra mẫu; đây là cấu hình đã đo trên tập test.
+
+**Từ 01/12, người dùng có thể chạy pháp y theo yêu cầu** bằng nút "Kiểm tra ảnh sâu" (route `POST /check/{id}/forensics`). Hàm điều phối chia khoảng 10 tile cho 5 lần gọi hàm `soibill-forensics` chạy song song, gộp, tính điểm ảnh và so với ngưỡng đã khóa 0,9873. Chỉ khi vượt ngưỡng mới có bản đồ nhiệt tô đỏ lên ảnh. **Kết quả này không đổi kết luận**: ngưỡng của bộ hợp nhất được khóa khi chưa có pháp y, và chưa hiệu chỉnh lại với nó (`docs/DECISIONS.md`, 01/12). Giao diện không in điểm, chỉ nói "vượt" hay "chưa vượt" ngưỡng, và nói rõ "không phải căn cứ để yên tâm" khi chưa vượt.
+
+Bốn bill mẫu hiển thị kết quả pháp y **tính sẵn** bằng cùng mô hình (`scripts/precompute-demo-forensics.py`, `frontend/public/demo/forensics.json`), vì kết quả bill mẫu lấy từ bộ nhớ đệm và ảnh mẫu không được giữ lại. Cả bốn đều **chưa vượt ngưỡng**, kể cả bill mẫu 3 có số tiền bị sửa.
+
+**Mô hình không tách được bill thật khỏi bill sửa trên các bill mẫu**: điểm của bill mẫu 1 (bill thật) cao hơn bill mẫu 3 (số tiền bị sửa), và cả hai có vùng nóng ở ô số tiền. Phù hợp với số val bên dưới (bắt 54% bill sửa trên SoiBill-VN) và là lý do pháp y chỉ làm bằng chứng bổ sung.
 
 | Notebook | Nội dung |
 |---|---|
@@ -62,10 +70,10 @@ Mô hình pháp y ảnh được huấn luyện và đo trên Kaggle (notebook 0
 
 Vì vậy thiết kế dùng điểm cả ảnh (trung bình 0,5% điểm ảnh cao nhất); điểm theo trường chỉ dùng để chỉ ra trường đáng ngờ.
 
-**Độ trễ: ước tính, chưa đo trên Lambda.** Số đo trên CPU Kaggle (4 nhân, ONNX fp32, chia đủ tile 512 px), trong `src/soibill/forensics/runtime_plan.json`:
+**Độ trễ.** Số đo trên Lambda 3.008 MB ngày 01/12 (hàm `soibill-forensics`, `scripts/measure-forensics.sh`): một lần gọi ấm xử lý 2 tile mất khoảng 4,8 giây (hàm chạy 4,1 giây); năm nhóm chạy song song mất 10,5 giây khi bốn container phải khởi động nguội; lần gọi đầu sau deploy mất 31 giây (kéo image). Đo đầu cuối của route mới (từ lúc bấm nút đến lúc có kết quả) **chưa có**: ghi vào đây sau khi deploy. Số đo trên CPU Kaggle (4 nhân, ONNX fp32, chia đủ tile 512 px), trong `src/soibill/forensics/runtime_plan.json`:
 - Bill SoiBill-VN, trung vị khoảng 10 tile: p50 13,6 giây, p95 14,6 giây với 4 luồng; p50 16,0 giây, p95 16,2 giây với 2 luồng (gần với Lambda 2 vCPU).
 - Ảnh tài liệu AIForge-Doc lớn hơn: p95 26,3 giây với 4 luồng, 32,1 giây với 2 luồng.
-- CPU của Lambda có thể khác CPU Kaggle, và chưa có lần đo nào trên Lambda. Mức 10 đến 25 giây cho mỗi bill trên Lambda 3.008 MB (`docs/HANDOFF.md`, mục 7) chỉ là ước tính. Vì không vừa thời gian chờ của một lượt soi, pháp y được thiết kế để chạy sau (bất đồng bộ), và phần đó cũng chưa triển khai.
+- Chạy cả 10 tile trong một lần gọi mất khoảng 15 đến 20 giây, không vừa thời gian chờ của một lượt soi (25 giây). Vì vậy pháp y chạy theo yêu cầu và chia tile cho nhiều lần gọi song song, thay vì chạy sau mỗi lượt soi (Forensics_Followup, không làm).
 
 ## Rủi ro hiện tại
 
@@ -97,7 +105,7 @@ So với kế hoạch ban đầu (bản nghiên cứu đề tài C), những đi
 
 | Hạng mục theo kế hoạch | Tình trạng |
 |---|---|
-| Pháp y ảnh trong sản phẩm và bản đồ nhiệt ("vùng bị sửa được tô sáng") | Không có. Pháp y chỉ là kết quả nghiên cứu (mục 2) |
+| Pháp y ảnh trong sản phẩm và bản đồ nhiệt ("vùng bị sửa được tô sáng") | **Có, theo yêu cầu** (nút "Kiểm tra ảnh sâu", mục 2). Không chạy trong `POST /check`, không đổi kết luận, không chấm theo từng trường (H1 là kết quả âm). Bản đồ nhiệt chỉ hiện khi điểm vượt ngưỡng đã khóa; bill mẫu chưa có bản đồ nhiệt nào vì cả bốn chưa vượt ngưỡng |
 | Hợp nhất LightGBM có hiệu chỉnh; lời giải thích bằng mô hình | Không có. Chạy rules-only và câu giải thích cố định (mục 3) |
 | Bảng chuyên viên rủi ro, radar nhóm bill bị đánh dấu | **Chỉ là giao diện minh họa** (`#/chuyen-vien`, nút "Bảng chuyên viên" ở thanh trên). Hàng chờ và radar dùng dữ liệu mẫu ghi rõ "Dữ liệu minh họa"; không có route liệt kê lượt soi, không có xác thực chuyên viên, quyết định chỉ nằm trong trang. Cột kiểm tra ảnh ghi "Chưa chạy". Mục "Báo cáo đo lường" là số thật của lần chạy test 30/11 |
 | Sổ giao dịch | Không có (ngoài phạm vi) |

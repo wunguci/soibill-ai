@@ -7,6 +7,8 @@
 #                 starts the container and loads OCR; the object does not exist, so it answers STORAGE_ERROR
 #   ledger        {}                                answers an input error
 #   consistency   {}                                answers an input error
+#   forensics     {}  five at once                  answers INVALID_REQUEST; every container loads the 105 MB model
+#                 while it starts, and the on-demand check fans out over five invocations, so five are warmed
 #   orchestrator  GET /check/chk_20000101_0001      answers 404 (unknown id)
 # A slow first reply is the cold start. Run it twice: the second run should take well under a second per function.
 set -u
@@ -17,7 +19,7 @@ OUT="/tmp/soibill-warm"; mkdir -p "$OUT"
 o() { aws cloudformation describe-stacks --stack-name "$STACK" \
   --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text 2>/dev/null; }
 READER="$(o ReaderFunctionName)"; LEDGER="$(o LedgerFunctionName)"; CONS="$(o ConsistencyFunctionName)"
-ORCH="$(o OrchestratorFunctionName)"; API="$(o ApiUrl)"; API="${API%/}"
+FORENSICS="$(o ForensicsFunctionName)"; ORCH="$(o OrchestratorFunctionName)"; API="$(o ApiUrl)"; API="${API%/}"
 if [ -z "$READER" ] || [ "$READER" = "None" ]; then echo "Stack $STACK has no outputs. Deploy first."; exit 1; fi
 
 invoke() {  # invoke <label> <function> <json payload>
@@ -33,6 +35,10 @@ echo "warming $STACK ($AWS_DEFAULT_REGION)"
 invoke reader "$READER" '{"image_key": "uploads/warmup"}'
 invoke ledger "$LEDGER" '{}'
 invoke consistency "$CONS" '{}'
+if [ -n "$FORENSICS" ] && [ "$FORENSICS" != "None" ]; then
+  for i in 1 2 3 4 5; do invoke "forensics$i" "$FORENSICS" '{}' & done
+  wait
+fi
 
 if [ -n "$API" ] && [ "$API" != "None" ]; then
   TOKEN="$(python3 -c 'import secrets; print("warm_" + secrets.token_urlsafe(24))')"
