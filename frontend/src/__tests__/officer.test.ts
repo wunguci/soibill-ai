@@ -118,3 +118,17 @@ describe("progress, next open row, forensics kind", () => {
     expect(forensicsKind({ forensics_state: "SKIPPED", forensics_above: null })).toBe("none");
   });
 });
+
+import { shortId, verdictShort } from "../lib/officer";
+
+describe("short labels for the table", () => {
+  it("cuts the check id to month, day and number, and leaves other ids alone", () => {
+    expect(shortId("chk_20261201_0013")).toBe("1201-0013");
+    expect(shortId("khac")).toBe("khac");
+  });
+  it("uses a few words for the known verdicts and the full text for the rest", () => {
+    expect(verdictShort({ verdict: "NOT_FOUND", verdict_vi: "x" })).toBe("Chưa thấy tiền");
+    expect(verdictShort({ verdict: "TAMPERED_SUSPECTED", verdict_vi: "x" })).toBe("Nghi sửa");
+    expect(verdictShort({ verdict: "SOMETHING", verdict_vi: "Câu đầy đủ" })).toBe("Câu đầy đủ");
+  });
+});

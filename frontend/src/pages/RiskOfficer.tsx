@@ -17,7 +17,7 @@ import { vi } from "../i18n/vi";
 import { formatVnd } from "../lib/amount";
 import { shortTime } from "../lib/history";
 import {
-  DECISION_LABEL, FILTER_LABEL, FILTER_ORDER, consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, forensicsKind, nextOpenId, pageOf, PAGE_SIZE, progress, sortRows, toCsv,
+  DECISION_LABEL, FILTER_LABEL, FILTER_ORDER, consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, forensicsKind, nextOpenId, pageOf, PAGE_SIZE, progress, shortId, sortRows, toCsv, verdictShort,
   visibleRows, DEFAULT_SORT, type Filter, type Sort, type SortKey,
 } from "../lib/officer";
 import { riskText } from "../lib/status";
@@ -379,8 +379,8 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                     <button type="button" className="of-sort" onClick={() => setSort(nextSort(sort, "amount"))}>Số tiền{sortMark(sort, "amount")}</button>
                   </th>
                   <th scope="col">Đối soát</th>
-                  <th scope="col">Mẫu</th>
-                  <th scope="col">Pháp y</th>
+                  <th scope="col" className="c-template">Mẫu</th>
+                  <th scope="col" className="c-forensics">Pháp y</th>
                   <th scope="col">Kết luận</th>
                   <th scope="col">Xử lý</th>
                 </tr>
@@ -393,15 +393,15 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                     onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelected(r.check_id); } }}
                   >
                     <td className="of-time">{shortTime(r.created_at)}</td>
-                    <td className="of-mono">{r.check_id}</td>
+                    <td className="of-mono" title={r.check_id}>{shortId(r.check_id)}</td>
                     <td className="num">{r.amount_vnd === null ? "—" : formatVnd(r.amount_vnd)}</td>
                     <td><span className={`of-state of-state-${r.ledger_status}`}>{ledgerLabel(r.ledger_status, r.ledger_mismatched)}</span></td>
-                    <td className="of-wrap">{consistencyLabel(r)}</td>
-                    <td><span className={`of-forensics of-forensics-${forensicsKind(r)}`}>{forensicsLabel(r)}</span></td>
-                    <td className="of-wrap">
-                      <span className={`of-verdict of-verdict-${r.verdict}`}>{r.verdict_vi}</span>
+                    <td className="c-template">{consistencyLabel(r)}</td>
+                    <td className="c-forensics"><span className={`of-forensics of-forensics-${forensicsKind(r)}`}>{forensicsLabel(r)}</span></td>
+                    <td>
+                      <span className={`of-verdict of-verdict-${r.verdict}`} title={r.verdict_vi}>{verdictShort(r)}</span>
                     </td>
-                    <td className="of-wrap">
+                    <td>
                       <span className={`of-handling of-handling-${r.decision ?? "open"}`}>{r.decision ? HANDLING_LABEL[r.decision] : "Chưa xử lý"}</span>
                       {r.decided_by ? <div className="of-soft">{r.decided_by}</div> : null}
                     </td>

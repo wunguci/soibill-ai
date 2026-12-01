@@ -266,7 +266,7 @@ details > .stack { padding: 14px 16px 16px; }
 .of-tabs button:hover { color: var(--ink); }
 .of-tabs button[aria-pressed="true"] { border-bottom-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 
-.of-split { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; }
+.of-split { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
 .of-table-wrap { border: 1px solid var(--neutral-line); border-radius: 2px; background: #fff; min-width: 0; }
 .of-toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .of-search { flex: 1 1 220px; min-width: 0; display: block; }
@@ -278,9 +278,9 @@ details > .stack { padding: 14px 16px 16px; }
 .of-btn-primary:hover:not(:disabled) { background: var(--accent-ink); border-color: var(--accent-ink); }
 
 .of-scroll { overflow-x: auto; }
-.of-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px; }
-.of-table th { text-align: left; padding: 8px 10px; background: #f9fafb; color: var(--ink-soft); font-size: 12px; font-weight: 600; border-top: none; border-bottom: 1px solid var(--neutral-line); white-space: nowrap; }
-.of-table td { padding: 9px 10px; border-top: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
+.of-table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 13px; }
+.of-table th { text-align: left; padding: 8px 7px; background: #f9fafb; color: var(--ink-soft); font-size: 12px; font-weight: 600; border-top: none; border-bottom: 1px solid var(--neutral-line); white-space: nowrap; }
+.of-table td { padding: 9px 7px; border-top: 1px solid var(--line); vertical-align: middle; white-space: nowrap; }
 .of-table tbody tr:first-child td { border-top: none; }
 .of-table tbody tr { cursor: pointer; }
 .of-table tbody tr:hover { background: #f9fafb; }
@@ -345,8 +345,12 @@ details > .stack { padding: 14px 16px 16px; }
 .of-grade-miss::before { background: var(--danger-mid); }
 .of-grade-limit::before { background: var(--warn-mid); }
 
-@media (max-width: 1400px) {
+/* The table drops its two least needed columns before it would scroll sideways; both stay in the detail. */
+@media (max-width: 1600px) { .c-forensics { display: none; } }
+@media (max-width: 1450px) { .c-template { display: none; } }
+@media (max-width: 1200px) {
   .of-split { grid-template-columns: minmax(0, 1fr); }
+  .c-forensics, .c-template { display: table-cell; }
   .of-detail { position: static; max-height: none; }
 }
 @media (max-width: 820px) {

@@ -145,3 +145,20 @@ export function forensicsKind(row: Pick<QueueRow, "forensics_state" | "forensics
   if (row.forensics_state === "DONE") return row.forensics_above ? "above" : "below";
   return "none";
 }
+
+/** Short id for the table: chk_20261201_0013 becomes 1201-0013. The full id stays in the tooltip and the detail. */
+export function shortId(id: string): string {
+  const m = /^chk_\d{4}(\d{2})(\d{2})_(\d+)$/.exec(id);
+  return m ? `${m[1]}${m[2]}-${m[3]}` : id;
+}
+
+const VERDICT_SHORT: Record<string, string> = {
+  RECEIVED: "Đã nhận tiền",
+  NOT_FOUND: "Chưa thấy tiền",
+  TAMPERED_SUSPECTED: "Nghi sửa",
+};
+
+/** The verdict in few words for a narrow column. The full sentence stays in the tooltip and the detail. */
+export function verdictShort(row: Pick<QueueRow, "verdict" | "verdict_vi">): string {
+  return VERDICT_SHORT[row.verdict] ?? row.verdict_vi;
+}
