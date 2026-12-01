@@ -264,6 +264,8 @@ function Detail({
   );
 }
 
+const HANDLING_LABEL: Record<Decision, string> = { confirmed: "Có sửa", rejected: "Không phải sửa" };
+
 function nextSort(cur: Sort, key: SortKey): Sort {
   if (cur.key !== key) return { key, dir: "desc" };
   return { key, dir: cur.dir === "desc" ? "asc" : "desc" };
@@ -354,6 +356,7 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                   <th scope="col">Đối soát</th>
                   <th scope="col">Kiểm tra</th>
                   <th scope="col">Kết luận</th>
+                  <th scope="col">Xử lý</th>
                 </tr>
               </thead>
               <tbody>
@@ -372,13 +375,16 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                       <div className="of-soft">Pháp y: {forensicsLabel(r)}</div>
                     </td>
                     <td className="of-wrap">
-                      <div><span className={`of-verdict of-verdict-${r.verdict}`}>{r.verdict_vi}</span></div>
-                      <div className="of-soft">{r.decision ? `${r.decision === "confirmed" ? "Đã xác nhận: có sửa" : "Đã xác nhận: không phải sửa"}${r.decided_by ? ` · ${r.decided_by}` : ""}` : "Chưa xử lý"}</div>
+                      <span className={`of-verdict of-verdict-${r.verdict}`}>{r.verdict_vi}</span>
+                    </td>
+                    <td className="of-wrap">
+                      <span className={`of-handling of-handling-${r.decision ?? "open"}`}>{r.decision ? HANDLING_LABEL[r.decision] : "Chưa xử lý"}</span>
+                      {r.decided_by ? <div className="of-soft">{r.decided_by}</div> : null}
                     </td>
                   </tr>
                 ))}
                 {rows !== null && shown.length === 0 ? (
-                  <tr><td colSpan={6} className="of-empty">
+                  <tr><td colSpan={7} className="of-empty">
                     {rows.length === 0 ? (
                       <>
                         <InboxIcon size={28} />
@@ -395,7 +401,7 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                     )}
                   </td></tr>
                 ) : null}
-                {rows === null && !error ? <tr><td colSpan={6} className="of-empty">Đang tải…</td></tr> : null}
+                {rows === null && !error ? <tr><td colSpan={7} className="of-empty">Đang tải…</td></tr> : null}
               </tbody>
             </table>
           </div>

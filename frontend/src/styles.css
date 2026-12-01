@@ -413,3 +413,7 @@ details > .stack { padding: 14px 16px 16px; }
 .of-sort { border: none; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 .of-sort:hover { color: var(--accent-ink); text-decoration: underline; }
 .of-toast { position: fixed; right: 20px; bottom: 20px; display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--ink); color: #fff; border-radius: 3px; font-size: 14px; z-index: 30; }
+.of-handling { display: inline-block; padding: 1px 8px; border: 1px solid var(--neutral-line); border-radius: 2px; font-size: 12px; font-weight: 600; background: #fff; color: var(--ink-soft); }
+.of-handling-open { border-style: dashed; }
+.of-handling-confirmed { border-color: var(--danger-mid); color: var(--danger-mid); }
+.of-handling-rejected { border-color: var(--ok-mid); color: var(--ok-mid); }
