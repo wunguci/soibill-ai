@@ -78,6 +78,8 @@ export const vi = {
     colLedger: "Trong sổ",
     colCheck: "So sánh",
     imageCard: "Ảnh bill khách gửi",
+    zoom: "Bấm để phóng to ảnh",
+    close: "Đóng",
     evidenceTitle: "Bằng chứng",
     riskMeter: "Thanh mức rủi ro",
     totalLabel: "Tổng",

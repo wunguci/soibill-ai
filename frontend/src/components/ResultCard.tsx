@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CheckResult } from "../types/check";
 import { vi } from "../i18n/vi";
 import { amountInWords, formatVnd, parseAmount } from "../lib/amount";
@@ -21,7 +21,14 @@ function StatusIcon({ k }: { k: StatusKey }) {
  * layers, and every field against the ledger. Layer timings stay collapsed. */
 export function ResultCard({ result, imageUrl, forensics }: { result: CheckResult; imageUrl: string | null; forensics?: ForensicsControl }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const [zoom, setZoom] = useState(false);
   useEffect(() => heading.current?.focus(), [result.check_id]);
+  useEffect(() => {
+    if (!zoom) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setZoom(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoom]);
 
   const status = deriveStatus(result);
   const reduced = reducedConfidenceNote(result);
@@ -83,12 +90,24 @@ export function ResultCard({ result, imageUrl, forensics }: { result: CheckResul
       <section className="card stack" aria-label={vi.result.imageCard}>
         <h2>{vi.result.imageCard}</h2>
         {shownImage ? (
-          <div className="thumb-wrap">
-            <img className="thumb" src={shownImage} alt="Ảnh bill đã soi" />
-            {heatUrl ? <img className="heat" src={heatUrl} alt="" aria-hidden="true" /> : null}
-          </div>
+          <button type="button" className="thumb-btn" onClick={() => setZoom(true)} aria-label={vi.result.zoom}>
+            <span className="thumb-wrap">
+              <img className="thumb" src={shownImage} alt="Ảnh bill đã soi" />
+              {heatUrl ? <img className="heat" src={heatUrl} alt="" aria-hidden="true" /> : null}
+            </span>
+            <span className="thumb-hint">{vi.result.zoom}</span>
+          </button>
         ) : null}
         {heatUrl ? <p className="small">{vi.evidence.forensics.heatLegend}</p> : null}
+        {zoom && shownImage ? (
+          <div className="lightbox" role="dialog" aria-modal="true" aria-label={vi.result.imageCard} onClick={() => setZoom(false)}>
+            <button type="button" className="lightbox-close" onClick={() => setZoom(false)}>{vi.result.close}</button>
+            <span className="thumb-wrap lightbox-img" onClick={(e) => e.stopPropagation()}>
+              <img className="thumb" src={shownImage} alt="Ảnh bill đã soi, phóng to" />
+              {heatUrl ? <img className="heat" src={heatUrl} alt="" aria-hidden="true" /> : null}
+            </span>
+          </div>
+        ) : null}
         <div className="bill-caption">
           <span className="pill">{forensicsText(result)}</span>
         </div>
