@@ -13,4 +13,4 @@ Trang: https://soibill-ai.pages.dev (làm ấm các hàm trước giờ demo: `b
 
 Không nói (không có trong sản phẩm): "vùng bị sửa được tô sáng" cho bill mẫu (cả bốn chưa vượt ngưỡng, nên chưa có bản đồ nhiệt nào), mức rủi ro bằng số, bắt bill giả khi không có sổ, pháp y quyết định kết luận. Nếu giám khảo hỏi, trả lời theo `docs/SCOPE.md` mục "Chưa có hoặc chưa đo".
 
-Nếu cần, mở `#/chuyen-vien` (nút "Bảng chuyên viên"): hàng chờ và radar là dữ liệu minh họa (nói rõ điều này), mục "Báo cáo đo lường" là số thật của lần chạy test.
+Nếu cần, mở `#/chuyen-vien` (nút "Bảng chuyên viên") và đăng nhập bằng mã chuyên viên (nhóm giữ mã, không ghi vào tài liệu). Hàng chờ là các lượt soi **thật** vừa tạo từ trang người bán (bill tự tải lên, không phải bill mẫu): bấm một dòng để xem ảnh, bản đồ nhiệt và từng trường, rồi ghi quyết định. Trước khi quay, soi một bill sửa số tiền (ví dụ `vn_01125.jpg`) và một bill không có trong sổ để hàng chờ có dữ liệu. Nói rõ: một mã dùng chung, chưa có tài khoản riêng. Mục "Báo cáo đo lường" là số thật của lần chạy test.

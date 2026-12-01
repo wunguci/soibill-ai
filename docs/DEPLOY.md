@@ -299,3 +299,25 @@ Hàm `soibill-forensics` dùng chung image; image chứa `models/forensics/model
 6. Kiểm tra đầu cuối trên trang web: tải một bill của bạn, bấm "Kiểm tra ảnh sâu".
 
 Sau khi CloudShell bị tải lại, kho image Docker bị xóa: build lại trước khi deploy. Tệp `models/forensics/model.onnx` nằm trong thư mục home nên được giữ.
+
+## 6g. Mã chuyên viên (01/12 tối)
+
+Bảng chuyên viên tắt cho đến khi đặt digest. Sinh mã và digest (mã chỉ hiện một lần, nhóm tự giữ, **không ghi vào tài liệu hay git**):
+
+```bash
+python3 - <<'PY'
+import secrets, hashlib
+code = "cv-" + secrets.token_urlsafe(9)
+print("MA CHUYEN VIEN :", code)
+print("OfficerCodeSha256:", hashlib.sha256(code.encode()).hexdigest())
+PY
+```
+
+Deploy với tham số `OfficerCodeSha256=<digest>` cùng các giá trị đã khóa. `sam deploy` giữ giá trị cũ của tham số bị bỏ qua, nhưng nên truyền lại mỗi lần cho chắc. Kiểm tra:
+
+```bash
+aws apigatewayv2 get-routes --api-id rlmiplg4p3 --query "Items[?contains(RouteKey,'officer')].RouteKey" --output text
+curl -s -o /dev/null -w '%{http_code}\n' -X POST "$API/officer/login" -d '{"code":"sai"}'   # 401
+```
+
+Đổi mã: sinh mã mới và deploy lại với digest mới; token cũ hết hiệu lực ngay vì khóa ký đổi theo digest.

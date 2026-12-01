@@ -102,3 +102,11 @@ Chưa có so với bản tham khảo, vì thiếu dữ liệu hoặc ngoài ph�
 - Không in điểm. Khi vượt ngưỡng: bản đồ nhiệt đỏ phủ lên ảnh bill kèm chú thích; không dùng từ buộc tội. Khi chưa vượt: nói rõ đây không phải căn cứ để yên tâm (không dùng từ trấn an về ảnh, theo quy tắc từ ngữ).
 - Bill mẫu: kết quả tính sẵn, ghi chú "Kết quả tính sẵn cho bill mẫu bằng cùng mô hình". Không có nút, vì kết quả bill mẫu lấy từ bộ nhớ đệm và ảnh mẫu không được giữ lại.
 - Bảng chuyên viên vẫn là dữ liệu minh họa và vẫn ghi pháp y "chưa chạy trong sản phẩm" cho các dòng mẫu.
+
+## Cập nhật 01/12 (tối): Bảng chuyên viên thật, thay cho bản minh họa ở trên
+
+- Màn đăng nhập (mã chuyên viên), rồi thanh bên hai mục (Hàng chờ xét duyệt, Báo cáo đo lường), "Trang người bán" và "Đăng xuất". Bỏ radar và dữ liệu mẫu.
+- Hàng chờ: bộ lọc dạng thẻ chữ có đếm (Tất cả, Chưa xử lý, Dấu hiệu sửa, Chưa thấy tiền, Không có sổ), tìm theo mã lượt soi hoặc mã cửa hàng rút gọn, Làm mới, Xuất CSV. Bảng sáu cột: thời gian, mã lượt soi, số tiền, đối soát, kiểm tra (mẫu và pháp y), kết luận kèm trạng thái xử lý.
+- Chi tiết bên phải (dưới bảng khi màn hình dưới 1400 px): ảnh bill (bấm mở tab mới) kèm bản đồ nhiệt, các lớp kiểm tra bằng chữ, từng trường so với sổ, quyết định.
+- Giao diện cố ý đơn giản như công cụ làm việc: góc vuông 2 đến 3 px, đường kẻ mảnh, không bóng đổ, không viên thuốc màu; trạng thái là một ô vuông màu kèm chữ. Phông Segoe UI/hệ thống. Bản người bán giữ nét mềm của thiết kế tham khảo.
+- Bản người bán: ảnh bill cao tối đa 560 px, bấm để phóng to (có cả bản đồ nhiệt), Esc hoặc bấm ra ngoài để đóng.
