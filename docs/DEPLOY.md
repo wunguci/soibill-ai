@@ -326,6 +326,6 @@ Kiểm tra sau khi deploy:
 ```bash
 aws apigatewayv2 get-routes --api-id rlmiplg4p3 --query "Items[?contains(RouteKey,'officer')].RouteKey" --output text   # 4 route
 API=$(aws cloudformation describe-stacks --stack-name soibill --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text)
-curl -s -X POST "$API/officer/login" -d '{"username":"chuyenvien","password":"sai"}'; echo        # lỗi OFFICER_UNAUTHORIZED
+curl -s -X POST "$API/officer/login" -d "{\"username\":\"chuyenvien\",\"password\":\"$(openssl rand -hex 6)\"}"; echo   # mật khẩu ngẫu nhiên, sai: lỗi OFFICER_UNAUTHORIZED
 ```
 Đăng nhập thật bằng trang `#/chuyen-vien`. Hiện tên tài khoản ở header và mỗi quyết định ghi kèm tên đó.
