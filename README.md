@@ -14,13 +14,21 @@
 
 ## Cách hoạt động
 
+```mermaid
+flowchart LR
+    A["Ảnh bill"] --> B["1. Đọc bill<br/>OCR + Nova 2 Lite"]
+    B --> C["2. Đối soát sổ<br/>giao dịch"]
+    B --> D["3. Kiểm tra mẫu<br/>11 luật"]
+    C --> E{"4. Luật kết luận<br/>mã Python"}
+    D --> E
+    E --> F["Đã nhận tiền"]
+    E --> G["Chưa thấy tiền"]
+    E --> H["Ảnh có dấu hiệu sửa"]
+    B -.-> P["5. Pháp y ảnh<br/>theo yêu cầu"]
+    P -.->|"chỉ là bằng chứng,<br/>không đổi kết luận"| E
 ```
-Ảnh bill ──► Đọc bill ──┬─► Đối soát sổ giao dịch ──┐
- (OCR + Nova 2 Lite,    │                            ├─► Luật kết luận ──► 1 trong 3 kết luận
-  mỗi giá trị phải khớp └─► Kiểm tra mẫu bill ───────┘    (mã Python, luật cứng)
-  một dòng chữ OCR)         (11 luật theo thương hiệu)
-                                                       Pháp y ảnh: chạy theo yêu cầu, hiện bằng chứng, không đổi kết luận
-```
+
+Đường nét liền là luồng quyết định. Đường nét đứt là pháp y ảnh: người dùng bấm "Kiểm tra ảnh sâu" mới chạy, kết quả chỉ hiện thêm bản đồ nhiệt.
 
 1. **Đọc bill** ([`src/soibill/bill_reader`](src/soibill/bill_reader/)): OCR PP-OCRv5 qua RapidOCR, cộng Amazon Nova 2 Lite trích chín trường. Mỗi giá trị Nova trả về được đối chiếu lại với chữ OCR thật trên ảnh; trường nào không khớp thì ghi "chưa đọc được", không bịa.
 2. **Đối soát sổ** ([`src/soibill/ledger`](src/soibill/ledger/)): tra mã giao dịch trong sổ của người bán; không có mã thì tìm theo số tiền, thời gian và người gửi.
