@@ -98,7 +98,7 @@ Chưa có so với bản tham khảo, vì thiếu dữ liệu hoặc ngoài ph�
 
 ## Cập nhật 01/12: pháp y theo yêu cầu
 
-- Hàng "Pháp y ảnh" có nút "Kiểm tra ảnh sâu (khoảng 15 giây)". Trạng thái: chưa kiểm tra, đang kiểm tra, vượt ngưỡng cảnh báo, chưa vượt ngưỡng, chưa kiểm tra được (có nút thử lại).
+- Hàng "Pháp y ảnh" có nút "Kiểm tra ảnh sâu (khoảng 10 đến 15 giây)". Trạng thái: chưa kiểm tra, đang kiểm tra, vượt ngưỡng cảnh báo, chưa vượt ngưỡng, chưa kiểm tra được (có nút thử lại).
 - Không in điểm. Khi vượt ngưỡng: bản đồ nhiệt đỏ phủ lên ảnh bill kèm chú thích; không dùng từ buộc tội. Khi chưa vượt: nói rõ đây không phải căn cứ để yên tâm (không dùng từ trấn an về ảnh, theo quy tắc từ ngữ).
 - Bill mẫu: kết quả tính sẵn, ghi chú "Kết quả tính sẵn cho bill mẫu bằng cùng mô hình". Không có nút, vì kết quả bill mẫu lấy từ bộ nhớ đệm và ảnh mẫu không được giữ lại.
 - Bảng chuyên viên vẫn là dữ liệu minh họa và vẫn ghi pháp y "chưa chạy trong sản phẩm" cho các dòng mẫu.
