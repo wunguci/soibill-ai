@@ -23,8 +23,11 @@ export function App() {
     window.location.hash = to === "officer" ? OFFICER_HASH : "#/";
   };
 
+  // The officer console is a full-width screen of its own, with its own side bar.
+  if (officer) return <RiskOfficer onBack={() => go("seller")} />;
+
   return (
-    <div className={officer ? "app app-wide" : "app"}>
+    <div className="app">
       <header className="topbar">
         <div className="brand">
           <span className="logo" aria-hidden="true">
@@ -32,17 +35,19 @@ export function App() {
           </span>
           <div className="brand-text">
             <p className="wordmark">{vi.appName}</p>
-            {DEMO ? <span className="store">{officer ? "Bảng chuyên viên" : vi.store.demoName}</span> : null}
+            {DEMO ? <span className="store">{vi.store.demoName}</span> : null}
           </div>
         </div>
         <div className="topbar-right">
           {DEMO ? <span className="simulated">{vi.simulated}</span> : null}
-          <button type="button" className="view-switch" onClick={() => go(officer ? "seller" : "officer")}>
-            {officer ? "Trang người bán" : "Bảng chuyên viên"}
+          <button type="button" className="view-switch" onClick={() => go("officer")}>
+            Bảng chuyên viên
           </button>
         </div>
       </header>
-      <main>{officer ? <RiskOfficer /> : <SellerDashboard />}</main>
+      <main>
+        <SellerDashboard />
+      </main>
     </div>
   );
 }

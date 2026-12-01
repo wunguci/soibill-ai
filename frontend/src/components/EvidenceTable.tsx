@@ -1,11 +1,13 @@
 import type { CheckResult } from "../types/check";
 import { vi } from "../i18n/vi";
 import { formatVnd, parseAmount } from "../lib/amount";
+import { formatDateTime } from "../lib/datetime";
 import { layerText, secondsText } from "../lib/status";
 
 /** Amounts get dots ("1.250.000 đ"); every other value is shown as read. */
 function show(name: string, value: string | null): string {
   if (value === null) return "—";
+  if (name === "datetime") return formatDateTime(value);
   if (name !== "amount_vnd") return value;
   const n = parseAmount(value);
   return n === null ? value : formatVnd(n);
