@@ -62,3 +62,16 @@ describe("officer rows", () => {
     expect(toCsv([ROWS[1]]).trim().split("\n")[1].endsWith(",lethu")).toBe(true);
   });
 });
+
+import { pageOf } from "../lib/officer";
+
+describe("pageOf", () => {
+  const rows = Array.from({ length: 23 }, (_, i) => i);
+  it("cuts pages of ten and clamps the page number", () => {
+    expect(pageOf(rows, 1).items).toHaveLength(10);
+    expect(pageOf(rows, 3)).toMatchObject({ page: 3, pages: 3, items: [20, 21, 22] });
+    expect(pageOf(rows, 99).page).toBe(3);
+    expect(pageOf(rows, 0).page).toBe(1);
+    expect(pageOf([], 5)).toEqual({ items: [], page: 1, pages: 1 });
+  });
+});

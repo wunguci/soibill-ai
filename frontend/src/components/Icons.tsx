@@ -6,7 +6,7 @@ import {
   LuExternalLink, LuEye, LuEyeOff, LuFileText, LuFlaskConical, LuGavel, LuHistory, LuInbox, LuInfo, LuLayers,
   LuLayoutTemplate, LuListChecks, LuLock, LuLogIn, LuLogOut, LuNotebookText, LuOctagonX, LuPlay, LuReceiptText,
   LuRefreshCw, LuRotateCcw, LuScale, LuScanSearch, LuSearch, LuSettings2, LuShieldCheck, LuTrash2, LuTriangleAlert,
-  LuUpload, LuUser, LuX, LuZoomIn,
+  LuUpload, LuUser, LuX, LuZoomIn, LuChevronLeft, LuChevronRight, LuPencil,
 } from "react-icons/lu";
 
 type P = { size?: number; color?: string };
@@ -63,3 +63,6 @@ export const TemplateIcon = wrap(LuLayoutTemplate);
 export const ScaleIcon = wrap(LuScale);
 export const CloseIcon = wrap(LuX);
 export const FindIcon = wrap(LuSearch);
+export const PrevIcon = wrap(LuChevronLeft);
+export const NextIcon = wrap(LuChevronRight);
+export const EditIcon = wrap(LuPencil);

@@ -86,3 +86,12 @@ export function toCsv(rows: readonly QueueRow[]): string {
   ]);
   return [head, ...body].map((line) => line.map(cell).join(",")).join("\n") + "\n";
 }
+
+export const PAGE_SIZE = 10;
+
+/** One page of rows. The page number is clamped, so a filter that shrinks the list never leaves an empty page. */
+export function pageOf<T>(rows: readonly T[], page: number, size: number = PAGE_SIZE): { items: T[]; page: number; pages: number } {
+  const pages = Math.max(1, Math.ceil(rows.length / size));
+  const at = Math.min(Math.max(1, Math.floor(page) || 1), pages);
+  return { items: rows.slice((at - 1) * size, at * size), page: at, pages };
+}

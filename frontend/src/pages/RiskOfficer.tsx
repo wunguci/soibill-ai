@@ -10,14 +10,14 @@ import {
 import { AppHeader } from "../components/AppHeader";
 import {
   BackIcon, ChartIcon, CheckIcon, CloseIcon, DownloadIcon, ExternalIcon, EyeIcon, EyeOffIcon, FileTextIcon, FindIcon,
-  GavelIcon, InboxIcon, LayersIcon, LedgerIcon, ListChecksIcon, LockIcon, LoginIcon, LogoutIcon, RefreshIcon, ScaleIcon,
-  SearchIcon, TemplateIcon, UserIcon,
+  EditIcon, GavelIcon, InboxIcon, LayersIcon, LedgerIcon, ListChecksIcon, LockIcon, LoginIcon, LogoutIcon, NextIcon, PrevIcon,
+  RefreshIcon, ScaleIcon, SearchIcon, TemplateIcon, UserIcon,
 } from "../components/Icons";
 import { vi } from "../i18n/vi";
 import { formatVnd } from "../lib/amount";
 import { shortTime } from "../lib/history";
 import {
-  DECISION_LABEL, FILTER_LABEL, FILTER_ORDER, consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, toCsv,
+  DECISION_LABEL, FILTER_LABEL, FILTER_ORDER, consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, pageOf, PAGE_SIZE, toCsv,
   visibleRows, type Filter,
 } from "../lib/officer";
 import { riskText } from "../lib/status";
@@ -143,6 +143,7 @@ function Detail({
   const [data, setData] = useState<OfficerCheck | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [changing, setChanging] = useState(false);
 
   useEffect(() => {
     let live = true;
@@ -166,6 +167,7 @@ function Detail({
       const out = await officerDecide(token, id, d);
       setData((cur) => (cur ? { ...cur, officer_decision: d, officer_by: out.officer_by, officer_at: out.officer_at } : cur));
       onDecided(id, d, out.officer_by);
+      setChanging(false);
     } catch (e) {
       if (e instanceof OfficerError && e.status === 401) onLogout();
       else setError(errorText(e));
@@ -240,14 +242,23 @@ function Detail({
       <p className={data.officer_decision ? "of-decided" : "of-soft"} role="status">
         {decisionLine(data.officer_decision, data.officer_by, data.officer_at)}
       </p>
-      <div className="of-actions">
-        <button type="button" className="of-btn of-btn-primary" disabled={busy} onClick={() => void decide("confirmed")}>
-          <CheckIcon size={16} />Xác nhận có sửa
+      {data.officer_decision && !changing ? (
+        <button type="button" className="of-linkbtn" onClick={() => setChanging(true)}>
+          <EditIcon size={14} />Đổi quyết định
         </button>
-        <button type="button" className="of-btn" disabled={busy} onClick={() => void decide("rejected")}>
-          <CloseIcon size={16} />Không phải sửa
-        </button>
-      </div>
+      ) : (
+        <div className="of-actions">
+          <button type="button" className="of-btn of-btn-primary" disabled={busy || data.officer_decision === "confirmed"} onClick={() => void decide("confirmed")}>
+            <CheckIcon size={16} />Xác nhận có sửa
+          </button>
+          <button type="button" className="of-btn" disabled={busy || data.officer_decision === "rejected"} onClick={() => void decide("rejected")}>
+            <CloseIcon size={16} />Không phải sửa
+          </button>
+          {data.officer_decision ? (
+            <button type="button" className="of-linkbtn of-actions-wide" onClick={() => setChanging(false)}>Giữ quyết định hiện tại</button>
+          ) : null}
+        </div>
+      )}
       <p className="of-soft">Quyết định được ghi vào lượt soi cùng tên người xử lý và giờ. Hệ thống không tự khóa tài khoản và không tự gửi cảnh báo.</p>
     </aside>
   );
@@ -259,6 +270,7 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
 
   const load = useCallback(() => {
     setError("");
@@ -273,6 +285,8 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
 
   const counts = useMemo(() => countByFilter(rows ?? []), [rows]);
   const shown = useMemo(() => visibleRows(rows ?? [], filter, query), [rows, filter, query]);
+  const paged = pageOf(shown, page);
+  useEffect(() => setPage(1), [filter, query]);
 
   function decided(id: string, d: Decision, by: string) {
     setRows((cur) => (cur ? cur.map((r) => (r.check_id === id ? { ...r, decision: d, decided_by: by } : r)) : cur));
@@ -320,7 +334,7 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                 </tr>
               </thead>
               <tbody>
-                {shown.map((r) => (
+                {paged.items.map((r) => (
                   <tr
                     key={r.check_id} tabIndex={0} data-selected={r.check_id === selected}
                     onClick={() => setSelected(r.check_id)}
@@ -351,6 +365,16 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
               </tbody>
             </table>
           </div>
+          {shown.length > PAGE_SIZE ? (
+            <nav className="of-pager" aria-label="Phân trang">
+              <span className="of-soft">{(paged.page - 1) * PAGE_SIZE + 1}–{Math.min(paged.page * PAGE_SIZE, shown.length)} trên {shown.length} lượt</span>
+              <span className="of-pager-btns">
+                <button type="button" className="of-btn" disabled={paged.page <= 1} onClick={() => setPage(paged.page - 1)}><PrevIcon size={16} />Trước</button>
+                <span aria-live="polite">Trang {paged.page}/{paged.pages}</span>
+                <button type="button" className="of-btn" disabled={paged.page >= paged.pages} onClick={() => setPage(paged.page + 1)}>Sau<NextIcon size={16} /></button>
+              </span>
+            </nav>
+          ) : null}
           <p className="of-note">Dữ liệu thật từ các lượt soi đã lưu (giữ 7 ngày). Cửa hàng hiển thị bằng mã rút gọn, không có tên. Bill mẫu lấy từ bộ nhớ đệm nên không có ở đây.</p>
         </section>
 
