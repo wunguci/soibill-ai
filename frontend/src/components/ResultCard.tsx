@@ -4,7 +4,7 @@ import { vi } from "../i18n/vi";
 import { amountInWords, formatVnd, parseAmount } from "../lib/amount";
 import { meterSegments } from "../lib/evidence";
 import { deriveStatus, forensicsText, reducedConfidenceNote, riskText, type StatusKey } from "../lib/status";
-import { Evidence } from "./Evidence";
+import { Evidence, type ForensicsControl } from "./Evidence";
 import { FieldsTable, LayersDetails } from "./EvidenceTable";
 import { CheckIcon, ClockIcon, InfoIcon, QuestionIcon, RetakeIcon, StopIcon, WarnIcon } from "./Icons";
 
@@ -19,7 +19,7 @@ function StatusIcon({ k }: { k: StatusKey }) {
 /** The result screen. First screen: the state with its icon, the system label as returned, one
  * reason, a risk level in words, and the stop point. Then the bill, the amount, the three evidence
  * layers, and every field against the ledger. Layer timings stay collapsed. */
-export function ResultCard({ result, imageUrl }: { result: CheckResult; imageUrl: string | null }) {
+export function ResultCard({ result, imageUrl, forensics }: { result: CheckResult; imageUrl: string | null; forensics?: ForensicsControl }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), [result.check_id]);
 
@@ -29,6 +29,8 @@ export function ResultCard({ result, imageUrl }: { result: CheckResult; imageUrl
   const billAmount = parseAmount(amountField?.value);
   const ledgerAmount = parseAmount(amountField?.ledger_value);
   const segments = meterSegments(result.risk_level);
+  const shownImage = imageUrl ?? result.forensics.image_url;
+  const heatUrl = result.forensics.heatmap_url;
 
   return (
     <div className="stack">
@@ -80,7 +82,13 @@ export function ResultCard({ result, imageUrl }: { result: CheckResult; imageUrl
 
       <section className="card stack" aria-label={vi.result.imageCard}>
         <h2>{vi.result.imageCard}</h2>
-        {imageUrl ? <img className="thumb" src={imageUrl} alt="Ảnh bill đã soi" /> : null}
+        {shownImage ? (
+          <div className="thumb-wrap">
+            <img className="thumb" src={shownImage} alt="Ảnh bill đã soi" />
+            {heatUrl ? <img className="heat" src={heatUrl} alt="" aria-hidden="true" /> : null}
+          </div>
+        ) : null}
+        {heatUrl ? <p className="small">{vi.evidence.forensics.heatLegend}</p> : null}
         <div className="bill-caption">
           <span className="pill">{forensicsText(result)}</span>
         </div>
@@ -104,7 +112,7 @@ export function ResultCard({ result, imageUrl }: { result: CheckResult; imageUrl
         ) : null}
       </section>
 
-      <Evidence result={result} status={status} />
+      <Evidence result={result} status={status} forensics={forensics} />
       {reduced ? <p className="small">{reduced}</p> : null}
       <FieldsTable result={result} />
 

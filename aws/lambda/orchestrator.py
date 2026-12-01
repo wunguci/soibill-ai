@@ -5,8 +5,11 @@ Routes (API Gateway HTTP API, payload format 2.0):
     POST /check          layer 1, then layers 2 and 3 in parallel, then fusion; returns CheckResult
     GET /check/{id}      the stored CheckResult of the same browser, fresh image URL
     DELETE /check/{id}   delete the image and the stored check
+    POST /check/{id}/forensics   image forensics on request (01/12): fans the tiles of the stored image out
+                         over several forensics Lambda invocations, merges them, stores the score and, above
+                         the locked threshold, a heat map. The verdict is NOT changed.
 
-Forensics (layer 4) is not deployed: `layer_status.forensics` is SKIPPED_NOT_DEPLOYED, or
+Inside POST /check, forensics (layer 4) is not run: `layer_status.forensics` is SKIPPED_NOT_DEPLOYED, or
 SKIPPED_CONFIRMED_MATCH under a Confirmed_Match, and `forensics_state` is SKIPPED. No
 Forensics_Followup is started. Fusion runs in-process through `handler_fusion.run`.
 
@@ -77,6 +80,9 @@ _EXECUTOR = ThreadPoolExecutor(max_workers=8)
 _CLIENTS: dict[str, Any] = {}
 REQUIRED_CHECK_ENV = ("READER_FUNCTION", "LEDGER_FUNCTION", "CONSISTENCY_FUNCTION")
 COUNTER_TTL_S = 8 * 86_400
+FORENSICS_PARTS = 5          # invocations per image (about 2 tiles each); more when a bill has many tiles
+FORENSICS_DEADLINE_S = 20.0  # the Lambda timeout is 25 s; leave room to merge, draw and store
+FORENSICS_MAX_TILES_PER_CALL = 8
 
 
 # --- clients ----------------------------------------------------------------------------------
@@ -97,9 +103,11 @@ def _client(name: str) -> Any:
         if name == "lambda_":
             read_s = config.reader_deadline_ms() / 1000 + 2
             cfg = Config(connect_timeout=1, read_timeout=read_s, retries={"total_max_attempts": 1})
+        elif name == "lambda_forensics":  # a cold container needs about 10 s (docs/PLAN_FINISH.md, G1)
+            cfg = Config(connect_timeout=2, read_timeout=FORENSICS_DEADLINE_S + 3, retries={"total_max_attempts": 1})
         else:  # S3 and DynamoDB: 2 attempts of at most 3 s each (config.RESERVE_MS covers them)
             cfg = Config(connect_timeout=1, read_timeout=2, retries={"total_max_attempts": 2})
-        service = "lambda" if name == "lambda_" else name
+        service = "lambda" if name in ("lambda_", "lambda_forensics") else name
         _CLIENTS[name] = boto3.client(service, region_name=config.aws_region(), config=cfg)
     return _CLIENTS[name]
 
@@ -204,6 +212,8 @@ def handler(event: Any, context: Any = None) -> dict:
             return get_check(event, check_id)
         if route == "DELETE /check/{id}":
             return delete_check(event, check_id)
+        if route == "POST /check/{id}/forensics":
+            return post_forensics(event, check_id)
         return _error(ERROR_INVALID_REQUEST)
     except Exception as exc:  # noqa: BLE001 - never raise out of the handler (2.10, 15.7)
         _log("error", "handler_failure", error_type=type(exc).__name__)
@@ -656,7 +666,125 @@ def get_check(event: dict, check_id: Any) -> dict:
         return _error(found[0])
     result = json.loads(found["result_json"]["S"])
     result["forensics"]["image_url"] = _presigned_get(found.get("image_key", {}).get("S"))
+    result["forensics"]["heatmap_url"] = _presigned_get(result["forensics"].get("heatmap_key"))
     return _response(200, result, {"Cache-Control": "no-store"})
+
+
+# --- POST /check/{id}/forensics ---------------------------------------------------------------
+def _invoke_forensics(payload: dict) -> dict:
+    resp = _client("lambda_forensics").invoke(
+        FunctionName=os.environ["FORENSICS_FUNCTION"], InvocationType="RequestResponse",
+        Payload=json.dumps(payload).encode("utf-8"))
+    body = json.loads(resp["Payload"].read())
+    if resp.get("FunctionError") or not isinstance(body, dict) or body.get("ok") is not True:
+        raise RuntimeError("forensics worker failed")
+    return body
+
+
+def _run_forensics(image_key: str) -> tuple[dict, Any] | None:
+    """(summary, probability map) of the stored image, or None when any part fails or is late.
+    The image is read here only for its size, so the tile grid can be planned without decoding it."""
+    import io  # noqa: PLC0415
+
+    from PIL import Image  # noqa: PLC0415
+
+    from soibill.forensics import inference, ondemand  # noqa: PLC0415
+
+    try:
+        data = _client("s3").get_object(Bucket=config.upload_bucket(), Key=image_key)["Body"].read(
+            ol.MAX_IMAGE_BYTES + 1)
+        width, height = Image.open(io.BytesIO(data)).size
+    except Exception as exc:  # noqa: BLE001
+        _log("warning", "forensics_image_unreadable", error_type=type(exc).__name__)
+        return None
+    cw, ch = inference.capped_size(width, height)
+    coords, shape = inference.tile_grid(ch, cw)
+    n = len(coords)
+    parts = max(FORENSICS_PARTS, -(-n // FORENSICS_MAX_TILES_PER_CALL))
+    groups = inference.split_indexes(n, parts)
+    deadline = time.monotonic() + FORENSICS_DEADLINE_S
+
+    def work(group: list[int]) -> Any:
+        last: Exception | None = None
+        for attempt in (1, 2):  # one retry, for a throttled or just-recycled container
+            if attempt == 2 and time.monotonic() > deadline - 6:
+                break
+            try:
+                resp = _invoke_forensics({"image_key": image_key, "tile_indexes": group})
+                if resp.get("n_tiles") != n or resp.get("size") != [cw, ch] or resp.get("indexes") != group:
+                    raise RuntimeError("forensics worker answered for another image")
+                return inference.unpack_probs(resp["probs"], len(group))
+            except Exception as exc:  # noqa: BLE001
+                last = exc
+        raise last if last else RuntimeError("no attempt")
+
+    futures = [_EXECUTOR.submit(work, g) for g in groups]
+    probs = None
+    try:
+        import numpy as np  # noqa: PLC0415
+
+        probs = np.zeros((n, inference.runtime.tile_size(), inference.runtime.tile_size()), np.float32)
+        for group, fut in zip(groups, futures):
+            probs[group] = fut.result(timeout=max(0.01, deadline - time.monotonic()))
+    except (FutureTimeout, Exception) as exc:  # noqa: BLE001
+        _log("warning", "forensics_failed", error_type=type(exc).__name__)
+        for fut in futures:
+            fut.cancel()
+        return None
+    prob_map = inference.merge(probs, coords, shape)
+    return ondemand.summarise(prob_map), prob_map
+
+
+def _forensics_response(result: dict, image_key: str | None) -> dict:
+    result["forensics"]["image_url"] = _presigned_get(image_key)
+    result["forensics"]["heatmap_url"] = _presigned_get(result["forensics"].get("heatmap_key"))
+    validate_check_result(result)
+    return _response(200, result, {"Cache-Control": "no-store"})
+
+
+def post_forensics(event: dict, check_id: Any) -> dict:
+    """Image forensics for one stored check of this browser. Idempotent: a check that is DONE is returned
+    as stored. A failure is stored as FAILED (the verdict is kept) and may be tried again."""
+    if not os.environ.get("FORENSICS_FUNCTION"):
+        return _error(ERROR_SERVICE_UNAVAILABLE)
+    found = _owned_item(event, check_id)
+    if isinstance(found, tuple):
+        return _error(found[0])
+    result = json.loads(found["result_json"]["S"])
+    image_key = found.get("image_key", {}).get("S")
+    if result.get("forensics_state") == "DONE":
+        return _forensics_response(result, image_key)
+    if not image_key:
+        return _error(ERROR_CHECK_NOT_FOUND)
+
+    from soibill.forensics import heatmap, ondemand  # noqa: PLC0415
+
+    outcome = _run_forensics(image_key)
+    if outcome is None:
+        updated = ondemand.apply_failure(result)
+    else:
+        summary, prob_map = outcome
+        key: str | None = None
+        if summary["image_above_threshold"]:
+            key = f"heatmaps/{check_id}.png"
+            try:
+                _client("s3").put_object(
+                    Bucket=config.upload_bucket(), Key=key, ContentType="image/png",
+                    Body=heatmap.overlay_png(prob_map, summary["pixel_threshold"]))
+            except Exception as exc:  # noqa: BLE001 - the score is still shown without the picture
+                _log("warning", "heatmap_put_failed", error_type=type(exc).__name__)
+                key = None
+        updated = ondemand.apply_to_result(result, summary, key)
+    validate_check_result(updated)
+    try:
+        _client("dynamodb").update_item(
+            TableName=config.checks_table(), Key={"check_id": {"S": check_id}},
+            UpdateExpression="SET result_json = :r", ConditionExpression="owner_hash = :o",
+            ExpressionAttributeValues={
+                ":r": {"S": json.dumps(updated, ensure_ascii=False, allow_nan=False)}, ":o": found["owner_hash"]})
+    except Exception as exc:  # noqa: BLE001 - the answer is still returned; a reload may show it as not run
+        _log("warning", "forensics_store_failed", error_type=type(exc).__name__)
+    return _forensics_response(updated, image_key)
 
 
 def delete_check(event: dict, check_id: Any) -> dict:

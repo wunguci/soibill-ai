@@ -40,6 +40,10 @@ class FakeS3:
         self.deleted.append(Key)
         return {}
 
+    def put_object(self, Bucket, Key, Body, ContentType=None):
+        self.objects[Key] = Body
+        return {}
+
     def generate_presigned_post(self, Bucket, Key, Fields, Conditions, ExpiresIn):
         self.last_post = {"Key": Key, "Fields": Fields, "Conditions": Conditions, "ExpiresIn": ExpiresIn}
         return {"url": "https://upload.example", "fields": {**Fields, "key": Key}}
@@ -67,6 +71,13 @@ class FakeDynamo:
         if self.fail_update:
             raise FakeClientError("ProvisionedThroughputExceededException")
         key = Key["check_id"]["S"]
+        if UpdateExpression == "SET result_json = :r":  # forensics result stored back (owner only)
+            assert ConditionExpression == "owner_hash = :o"
+            item = self.items.get(key)
+            if not item or item.get("owner_hash") != ExpressionAttributeValues[":o"]:
+                raise FakeClientError("ConditionalCheckFailedException")
+            item["result_json"] = ExpressionAttributeValues[":r"]
+            return {}
         values = {k: int(v["N"]) for k, v in ExpressionAttributeValues.items()}
         n = self._n(key)
         if UpdateExpression == _COUNT_UPDATE:
