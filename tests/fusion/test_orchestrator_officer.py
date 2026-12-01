@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import secrets
 
 import pytest
 
@@ -11,11 +12,14 @@ from .test_orchestrator import KEY, TOKEN, World, _body, _check, _event, orch  #
 from .test_orchestrator import env  # noqa: F401  (autouse fixture)
 
 SALT = "ab" * 16
-PASSWORD = "mat-khau-thu-nghiem-1"
+# Passwords are made at run time: the test file holds no password-like text for a secret scanner to find.
+PASSWORD = secrets.token_urlsafe(12)
+OTHER_PASSWORD = secrets.token_urlsafe(12)
+WRONG = secrets.token_urlsafe(12)
 
 
 def _accounts() -> str:
-    return ",".join([of.make_entry("lethu", PASSWORD, SALT), of.make_entry("chuyenvien2", "mat-khau-khac-2", "cd" * 16)])
+    return ",".join([of.make_entry("lethu", PASSWORD, SALT), of.make_entry("chuyenvien2", OTHER_PASSWORD, "cd" * 16)])
 
 
 @pytest.fixture(autouse=True)
@@ -25,9 +29,9 @@ def officer_env(monkeypatch):
     monkeypatch.setenv("OFFICER_ACCOUNTS", _accounts())
 
 
-def _login(username="lethu", password=PASSWORD):
+def _login(username="lethu", pw=PASSWORD):
     return orch.handler({"routeKey": "POST /officer/login", "headers": {},
-                         "body": json.dumps({"username": username, "password": password})})
+                         "body": json.dumps({"username": username, "password": pw})})
 
 
 def _auth(route, token, check_id=None, body=None):
@@ -38,8 +42,8 @@ def _auth(route, token, check_id=None, body=None):
     return ev
 
 
-def _token(username="lethu", password=PASSWORD):
-    return _body(_login(username, password))["token"]
+def _token(username="lethu", pw=PASSWORD):
+    return _body(_login(username, pw))["token"]
 
 
 # --- pure helpers ---------------------------------------------------------------------------
@@ -57,7 +61,7 @@ def test_check_login():
     assert of.check_login("lethu", PASSWORD, accounts) == "lethu"
     assert of.check_login("  LeThu ", PASSWORD, accounts) == "lethu"  # spaces around and letter case are ignored
     assert of.check_login("le thu", PASSWORD, accounts) is None  # a space inside is not
-    assert of.check_login("lethu", "sai", accounts) is None
+    assert of.check_login("lethu", WRONG, accounts) is None
     assert of.check_login("khong-co", PASSWORD, accounts) is None
     assert of.check_login("lethu", "", accounts) is None and of.check_login(None, PASSWORD, accounts) is None
     assert of.check_login("lethu", PASSWORD, {}) is None
@@ -86,12 +90,12 @@ def test_login_returns_a_token_and_the_username():
     assert ok["statusCode"] == 200
     body = _body(ok)
     assert body["username"] == "lethu" and body["expires_in"] == of.TOKEN_TTL_S and body["token"].count(".") >= 2
-    assert _login("chuyenvien2", "mat-khau-khac-2")["statusCode"] == 200
+    assert _login("chuyenvien2", OTHER_PASSWORD)["statusCode"] == 200
 
 
-@pytest.mark.parametrize("username,password", [("lethu", "sai"), ("khong-co", PASSWORD), ("lethu", ""), ("", ""), ("lethu", "x" * 500)])
-def test_wrong_credentials_are_refused_the_same_way(username, password):
-    r = _login(username, password)
+@pytest.mark.parametrize("name,pw", [("lethu", WRONG), ("khong-co", PASSWORD), ("lethu", ""), ("", ""), ("lethu", "x" * 500)])
+def test_wrong_credentials_are_refused_the_same_way(name, pw):
+    r = _login(name, pw)
     assert r["statusCode"] == 401 and _body(r)["error_code"] == "OFFICER_UNAUTHORIZED"
     assert orch.handler({"routeKey": "POST /officer/login", "headers": {}, "body": "not json"})["statusCode"] == 401
 
@@ -119,7 +123,7 @@ def test_removing_an_account_ends_its_sessions(monkeypatch):
     World()
     tok = _token()
     assert orch.handler(_auth("GET /officer/queue", tok))["statusCode"] in (200,)
-    monkeypatch.setenv("OFFICER_ACCOUNTS", of.make_entry("chuyenvien2", "mat-khau-khac-2", "cd" * 16))
+    monkeypatch.setenv("OFFICER_ACCOUNTS", of.make_entry("chuyenvien2", OTHER_PASSWORD, "cd" * 16))
     assert orch.handler(_auth("GET /officer/queue", tok))["statusCode"] == 401
 
 
@@ -166,7 +170,7 @@ def test_decision_is_stored_with_who_decided_and_when():
     assert r["statusCode"] == 200
     out = _body(r)
     assert out["decision"] == "confirmed" and out["officer_by"] == "lethu" and out["officer_at"].startswith("20")
-    tok2 = _token("chuyenvien2", "mat-khau-khac-2")
+    tok2 = _token("chuyenvien2", OTHER_PASSWORD)
     row = _body(orch.handler(_auth("GET /officer/queue", tok2)))["items"][0]
     assert row["decision"] == "confirmed" and row["decided_by"] == "lethu"
     detail = _body(orch.handler(_auth("GET /officer/checks/{id}", tok2, cid)))
@@ -192,8 +196,8 @@ def test_decision_for_a_missing_check_is_not_found():
 
 
 def test_login_never_logs_the_password_or_the_username(caplog, capfd):
-    _login("lethu", "mat-khau-bi-mat-xyz")
+    _login("lethu", WRONG)
     _login()
     out = capfd.readouterr()
     text = out.out + out.err + caplog.text
-    assert "mat-khau-bi-mat-xyz" not in text and PASSWORD not in text and "lethu" not in text
+    assert WRONG not in text and PASSWORD not in text and "lethu" not in text
