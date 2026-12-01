@@ -6,7 +6,7 @@ Mục tiêu: đưa pháp y ảnh lên sản phẩm như một bước **bổ sun
 
 - Hàm Lambda `soibill-forensics` dùng chung image, 3.008 MB, mỗi lần gọi chạy một nhóm tile (khoảng 2 tile) và trả xác suất của tile (uint16, nén).
 - Route mới `POST /check/{id}/forensics`: Orchestrator đọc kích thước ảnh, chia 10 tile thành khoảng 5 nhóm, gọi 5 lần song song, gộp, tính điểm ảnh, vẽ bản đồ nhiệt (S3), cập nhật kết quả đã lưu (`forensics_state` = `DONE`). Mỗi lượt soi chạy pháp y tối đa một lần.
-- Giao diện: hàng "Pháp y ảnh" có nút "Kiểm tra ảnh sâu (khoảng 15 giây)"; kết quả hiện mức điểm, và bản đồ nhiệt chỉ khi điểm vượt ngưỡng đã khóa (0,9873). Từ ngữ giữ quy tắc: không trấn an về ảnh, không in điểm thập phân.
+- Giao diện: hàng "Pháp y ảnh" có nút "Kiểm tra ảnh sâu (khoảng 10 đến 15 giây)"; kết quả hiện mức điểm, và bản đồ nhiệt chỉ khi điểm vượt ngưỡng đã khóa (0,9873). Từ ngữ giữ quy tắc: không trấn an về ảnh, không in điểm thập phân.
 - Lý do bất đồng bộ theo yêu cầu thay vì trong `POST /check`: một lượt soi phải dưới 25 giây; pháp y đo được 15 đến 18 giây trên CPU máy dev.
 
 ## Cửa chặn (nếu không qua thì dừng, ghi kết quả âm và quay về phương án A)
@@ -42,7 +42,7 @@ Mục tiêu: đưa pháp y ảnh lên sản phẩm như một bước **bổ sun
 |---|---|
 | Lõi suy luận, ngưỡng, bản đồ nhiệt, hàm Lambda, test | Xong. Chia 5 nhóm qua hàm rồi gộp cho đúng điểm của chạy một lượt (0,9741 trên bill mẫu 3) |
 | Template, Dockerfile, model trong image, deploy hàm, **G1** | **Qua.** 2 tile ấm 4,8 giây; 5 nhóm song song 10,5 giây (4 container nguội); lần đầu sau deploy 31 giây |
-| Route `POST /check/{id}/forensics`, chia việc, gộp, bản đồ nhiệt lên S3, lưu kết quả | Xong và có test. **Chưa deploy** |
-| Giao diện: nút, chờ, kết quả, lớp phủ, bill mẫu tính sẵn | Xong và có test. **Chưa lên Cloudflare** |
-| Deploy route, smoke test, **G2** (bấm nút đến kết quả ≤ 20 giây) | **Chưa làm** |
-| Tài liệu SCOPE, DECISIONS, DESIGN, DEPLOY, DEMO_SCRIPT, HANDOFF, API, tasks | Đã cập nhật; điền số đo G2 sau khi có |
+| Route `POST /check/{id}/forensics`, chia việc, gộp, bản đồ nhiệt lên S3, lưu kết quả | Xong, có test, **đã deploy** (01/12). Đường có bản đồ nhiệt chưa kiểm chứng trên AWS |
+| Giao diện: nút, chờ, kết quả, lớp phủ, bill mẫu tính sẵn | Xong, có test, **đã lên Cloudflare** |
+| Deploy route, smoke test, **G2** (bấm nút đến kết quả ≤ 20 giây) | **Qua**: 9 đến 10 giây trên một bill, container ấm. Bản đồ nhiệt chờ thử bằng bill val `vn_01125.jpg` |
+| Tài liệu SCOPE, DECISIONS, DESIGN, DEPLOY, DEMO_SCRIPT, HANDOFF, API, tasks | Đã cập nhật, kể cả số đo G2 |
