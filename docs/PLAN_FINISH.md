@@ -42,7 +42,7 @@ Mục tiêu: đưa pháp y ảnh lên sản phẩm như một bước **bổ sun
 |---|---|
 | Lõi suy luận, ngưỡng, bản đồ nhiệt, hàm Lambda, test | Xong. Chia 5 nhóm qua hàm rồi gộp cho đúng điểm của chạy một lượt (0,9741 trên bill mẫu 3) |
 | Template, Dockerfile, model trong image, deploy hàm, **G1** | **Qua.** 2 tile ấm 4,8 giây; 5 nhóm song song 10,5 giây (4 container nguội); lần đầu sau deploy 31 giây |
-| Route `POST /check/{id}/forensics`, chia việc, gộp, bản đồ nhiệt lên S3, lưu kết quả | Xong, có test, **đã deploy** (01/12). Đường có bản đồ nhiệt chưa kiểm chứng trên AWS |
+| Route `POST /check/{id}/forensics`, chia việc, gộp, bản đồ nhiệt lên S3, lưu kết quả | Xong, có test, **đã deploy** (01/12), đã kiểm chứng cả đường có bản đồ nhiệt |
 | Giao diện: nút, chờ, kết quả, lớp phủ, bill mẫu tính sẵn | Xong, có test, **đã lên Cloudflare** |
-| Deploy route, smoke test, **G2** (bấm nút đến kết quả ≤ 20 giây) | **Qua**: 9 đến 10 giây trên một bill, container ấm. Bản đồ nhiệt chờ thử bằng bill val `vn_01125.jpg` |
+| Deploy route, smoke test, **G2** (bấm nút đến kết quả ≤ 20 giây) | **Qua**: 9 đến 10 giây trên một bill, container ấm. Bản đồ nhiệt đã thử trên AWS với bill val `vn_01125.jpg`: vượt ngưỡng, ô số tiền tô đỏ, kết luận không đổi |
 | Tài liệu SCOPE, DECISIONS, DESIGN, DEPLOY, DEMO_SCRIPT, HANDOFF, API, tasks | Đã cập nhật, kể cả số đo G2 |
