@@ -6,6 +6,7 @@ import {
   OfficerError, officerCheck, officerDecide, officerLogin, officerQueue,
   type Decision, type OfficerCheck, type QueueRow,
 } from "../api/officerApi";
+import { AppHeader } from "../components/AppHeader";
 import { vi } from "../i18n/vi";
 import { formatVnd } from "../lib/amount";
 import { shortTime } from "../lib/history";
@@ -74,9 +75,14 @@ function Login({ onDone, onBack }: { onDone: (token: string) => void; onBack: ()
   }
 
   return (
-    <div className="ol-page">
+    <div className="of-shell">
+      <AppHeader wide sub="Chuyên viên rủi ro">
+        <span className="hdr-tag">{vi.simulated}</span>
+        <button type="button" className="hdr-btn" onClick={onBack}>Trang người bán</button>
+      </AppHeader>
+      <div className="ol-page">
       <form className="ol-box" onSubmit={(e) => void submit(e)}>
-        <h1>SoiBill · Chuyên viên</h1>
+        <h1>Đăng nhập chuyên viên</h1>
         <p>Đăng nhập để xem các lượt soi bị đánh dấu.</p>
         <label htmlFor="officer-code">Mã chuyên viên</label>
         <input
@@ -89,9 +95,9 @@ function Login({ onDone, onBack }: { onDone: (token: string) => void; onBack: ()
           <button type="submit" className="of-btn of-btn-dark" disabled={busy || !code.trim()}>
             {busy ? "Đang đăng nhập" : "Đăng nhập"}
           </button>
-          <button type="button" className="of-btn" onClick={onBack}>Trang người bán</button>
         </div>
       </form>
+      </div>
     </div>
   );
 }
@@ -359,21 +365,23 @@ export function RiskOfficer({ onBack }: { onBack: () => void }) {
     return <Login onBack={onBack} onDone={(t) => { setOfficerToken(t); setToken(t); }} />;
   }
   return (
-    <div className="of-app">
-      <aside className="of-side">
-        <div className="of-brand"><strong>SoiBill</strong><span>Chuyên viên rủi ro</span></div>
-        <nav aria-label="Điều hướng bảng chuyên viên">
-          <button type="button" aria-current={section === "queue" ? "page" : undefined} onClick={() => setSection("queue")}>Hàng chờ xét duyệt</button>
-          <button type="button" aria-current={section === "report" ? "page" : undefined} onClick={() => setSection("report")}>Báo cáo đo lường</button>
-        </nav>
-        <div className="of-side-foot">
-          <button type="button" onClick={onBack}>Trang người bán</button>
-          <button type="button" onClick={logout}>Đăng xuất</button>
-        </div>
-      </aside>
-      <main className="of-main">
-        {section === "queue" ? <Queue token={token} onLogout={logout} /> : <Report />}
-      </main>
+    <div className="of-shell">
+      <AppHeader wide sub="Chuyên viên rủi ro">
+        <span className="hdr-tag">{vi.simulated}</span>
+        <button type="button" className="hdr-btn" onClick={onBack}>Trang người bán</button>
+        <button type="button" className="hdr-btn" onClick={logout}>Đăng xuất</button>
+      </AppHeader>
+      <div className="of-app">
+        <aside className="of-side">
+          <nav aria-label="Điều hướng bảng chuyên viên">
+            <button type="button" aria-current={section === "queue" ? "page" : undefined} onClick={() => setSection("queue")}>Hàng chờ xét duyệt</button>
+            <button type="button" aria-current={section === "report" ? "page" : undefined} onClick={() => setSection("report")}>Báo cáo đo lường</button>
+          </nav>
+        </aside>
+        <main className="of-main">
+          {section === "queue" ? <Queue token={token} onLogout={logout} /> : <Report />}
+        </main>
+      </div>
     </div>
   );
 }

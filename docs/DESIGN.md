@@ -110,3 +110,10 @@ Chưa có so với bản tham khảo, vì thiếu dữ liệu hoặc ngoài ph�
 - Chi tiết bên phải (dưới bảng khi màn hình dưới 1400 px): ảnh bill (bấm mở tab mới) kèm bản đồ nhiệt, các lớp kiểm tra bằng chữ, từng trường so với sổ, quyết định.
 - Giao diện cố ý đơn giản như công cụ làm việc: góc vuông 2 đến 3 px, đường kẻ mảnh, không bóng đổ, không viên thuốc màu; trạng thái là một ô vuông màu kèm chữ. Phông Segoe UI/hệ thống. Bản người bán giữ nét mềm của thiết kế tham khảo.
 - Bản người bán: ảnh bill cao tối đa 560 px, bấm để phóng to (có cả bản đồ nhiệt), Esc hoặc bấm ra ngoài để đóng.
+
+## Cập nhật 01/12 (tối): logo, header và bộ khung chung
+
+- **Logo mới** (`docs/brand/`): tờ bill có mép răng cưa và kính lúp, nền xanh chàm. Có bản vector, bản 512 px và bản ngang (chữ đen, chữ trắng) cho slide.
+- **Header chung** cho hai trang (`AppHeader`): logo và tên bên trái; bên phải nhãn "Dữ liệu giả lập" và các nút của trang (người bán: "Bảng chuyên viên"; chuyên viên: "Trang người bán", "Đăng xuất"). Header dính ở đầu trang.
+- **Tiêu đề tab và biểu tượng**: "SoiBill · Soi bill chuyển khoản" và "Bảng chuyên viên · SoiBill" (đổi theo trang), favicon SVG và PNG, biểu tượng iOS, ảnh chia sẻ, màu thanh trình duyệt.
+- **Bộ khung chung** (hướng 1): cùng phông Be Vietnam Pro, cùng màu nhấn xanh chàm `#3346D3`, cùng tông xám, cùng kiểu trạng thái vuông vức. Trang người bán giữ cột điện thoại và nét mềm hơn nhưng giảm góc bo (thẻ 12 px thay vì 16 đến 20, nút 8 px, nhãn 4 px). Trang chuyên viên giữ bố cục bảng, góc 2 đến 3 px, thanh bên màu xanh chàm sẫm.
