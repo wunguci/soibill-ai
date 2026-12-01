@@ -123,11 +123,11 @@ Cấu trúc thư mục:
 | [`src/soibill/`](src/soibill/) | Mã ứng dụng, mỗi lớp một package |
 | `aws/` | Template SAM, Dockerfile, hàm Lambda ([`aws/lambda/`](aws/lambda/)), prompt Bedrock ([`aws/bedrock/`](aws/bedrock/)) |
 | `frontend/` | Trang người bán và bảng chuyên viên rủi ro |
-| `tests/` | Unit, integration, property test |
+| `tests/` | Unit và property test (Hypothesis) |
 | `notebooks/` | Chuẩn bị dữ liệu, huấn luyện và đo mô hình pháp y (Kaggle) |
 | `scripts/` | Tập lệnh triển khai, kiểm tra nhanh, dựng dữ liệu, tạo tài khoản |
 | `data/` | Dữ liệu (nội dung không nằm trong kho mã, xem [`.gitignore`](.gitignore)); README của từng bộ |
-| `docs/` | Phạm vi, kiến trúc, API, triển khai, kịch bản demo, quyết định thiết kế |
+| `docs/` | Phạm vi, API, thiết kế, triển khai, kịch bản demo, quyết định thiết kế |
 | [`.kiro/`](.kiro/) | Steering và spec dùng khi làm việc với Kiro |
 
 ## Tài sản có sẵn
