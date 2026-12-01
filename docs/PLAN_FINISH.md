@@ -35,3 +35,14 @@ Mục tiêu: đưa pháp y ảnh lên sản phẩm như một bước **bổ sun
 
 - Không đưa điểm pháp y vào kết luận. Không chấm điểm theo trường (H1 là kết quả âm).
 - Không Forensics_Followup tự chạy sau mỗi lượt soi, không LightGBM, không bảng chuyên viên có dữ liệu thật.
+
+## Tiến độ (cập nhật 01/12, tối)
+
+| Việc | Tình trạng |
+|---|---|
+| Lõi suy luận, ngưỡng, bản đồ nhiệt, hàm Lambda, test | Xong. Chia 5 nhóm qua hàm rồi gộp cho đúng điểm của chạy một lượt (0,9741 trên bill mẫu 3) |
+| Template, Dockerfile, model trong image, deploy hàm, **G1** | **Qua.** 2 tile ấm 4,8 giây; 5 nhóm song song 10,5 giây (4 container nguội); lần đầu sau deploy 31 giây |
+| Route `POST /check/{id}/forensics`, chia việc, gộp, bản đồ nhiệt lên S3, lưu kết quả | Xong và có test. **Chưa deploy** |
+| Giao diện: nút, chờ, kết quả, lớp phủ, bill mẫu tính sẵn | Xong và có test. **Chưa lên Cloudflare** |
+| Deploy route, smoke test, **G2** (bấm nút đến kết quả ≤ 20 giây) | **Chưa làm** |
+| Tài liệu SCOPE, DECISIONS, DESIGN, DEPLOY, DEMO_SCRIPT, HANDOFF, API, tasks | Đã cập nhật; điền số đo G2 sau khi có |

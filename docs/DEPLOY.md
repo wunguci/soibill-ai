@@ -286,3 +286,16 @@ sam delete --stack-name soibill --region us-east-1
 ```
 
 Trước ngày 15/12/2026, lưu kết quả đo (`data/metrics/`) và mã nguồn ra ngoài tài khoản.
+
+## 6f. Pháp y ảnh theo yêu cầu (01/12)
+
+Hàm `soibill-forensics` dùng chung image; image chứa `models/forensics/model.onnx` (105 MB).
+
+1. **Tải model lên CloudShell.** File bị `.gitignore` (`models/**`), nên `git pull` không có nó: Actions → Upload file, rồi `mkdir -p ~/soibill-ai/models/forensics && mv ~/model.onnx ~/soibill-ai/models/forensics/`. Thiếu file thì `sam build` dừng ở bước kiểm tra trong Dockerfile ("forensics model missing").
+2. Đĩa: cần còn khoảng 5 GB (`df -h /`). Build: `cd ~/soibill-ai/aws && sam build --use-container`.
+3. Deploy đủ tham số như mục 6e (luôn truyền `LayoutDistanceLimit=0.1039` và các giá trị đã khóa).
+4. Đo hàm: `bash scripts/measure-forensics.sh` (từ `~/soibill-ai`). Mục tiêu: lần gọi ấm 2 tile ≤ 10 giây; năm nhóm song song ≤ 12 giây.
+5. Làm ấm: `bash scripts/warm-up.sh` hai lần. Script đánh thức cả năm container pháp y; không làm ấm thì lần đầu mất 10 đến 31 giây.
+6. Kiểm tra đầu cuối trên trang web: tải một bill của bạn, bấm "Kiểm tra ảnh sâu".
+
+Sau khi CloudShell bị tải lại, kho image Docker bị xóa: build lại trước khi deploy. Tệp `models/forensics/model.onnx` nằm trong thư mục home nên được giữ.

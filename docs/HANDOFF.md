@@ -10,8 +10,8 @@ Người bán dán ảnh bill chuyển khoản và nhận một trong ba kết l
 |---|---|---|
 | 1. Đọc bill (OCR + Nova + kiểm tra từng trường) | `bill-reader` | Xong, đã chạy trên AWS |
 | 2. Đối soát sổ, 3. Kiểm tra mẫu bill | `ledger-reconcile` | Xong, đã chạy trên AWS |
-| 4. Pháp y ảnh (ONNX trên Lambda) | `forensics-service` | **Chưa làm (0/66 task)** |
-| 5. Hợp nhất, giải thích, API, web app | `fusion-and-ui` | **Chưa làm (0/90 task)** |
+| 4. Pháp y ảnh (ONNX trên Lambda) | `forensics-service` | Cập nhật 01/12: **chạy theo yêu cầu** (hàm `soibill-forensics`, route `POST /check/{id}/forensics`); không theo từng task của spec (`docs/PLAN_FINISH.md`, `docs/DECISIONS.md`) |
+| 5. Hợp nhất, giải thích, API, web app | `fusion-and-ui` | Cập nhật 01/12: đã làm phần chính (rules-only, API, giao diện người bán); không làm Explainer, LightGBM, Officer Console thật (`docs/SCOPE.md`) |
 
 Quy tắc sản phẩm, đo lường và công nghệ nằm ở `.kiro/steering/` (`product.md`, `evaluation.md`, `tech.md`). Kiro tự áp dụng các quy tắc này. Ba luật cứng không bao giờ bị ghi đè:
 1. Có sổ mà không có giao dịch khớp thì không bao giờ ra `RECEIVED`.
