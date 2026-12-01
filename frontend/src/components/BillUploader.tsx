@@ -6,7 +6,9 @@ import { shortTime, type HistoryEntry } from "../lib/history";
 import { checkFile } from "../lib/image";
 import { judgeCode, setJudgeCode } from "../state/clientToken";
 import { ActionBar } from "./ActionBar";
-import { CameraIcon, ClipboardIcon, LockIcon, UploadIcon } from "./Icons";
+import {
+  BadgeIcon, CameraIcon, ClipboardIcon, FlaskIcon, HistoryIcon, LockIcon, PlayIcon, ScanIcon, SettingsIcon, UploadIcon,
+} from "./Icons";
 
 export interface StartRequest {
   file: Blob;
@@ -202,7 +204,7 @@ export function BillUploader({ onStart, initialSeller, recent, onOpenRecent }: P
         {recent.length > 0 ? (
           <section className="stack" aria-labelledby="recent-title">
             <div className="list-title">
-              <h2 id="recent-title">{vi.upload.recentTitle}</h2>
+              <h2 id="recent-title" className="h-icon"><HistoryIcon size={18} />{vi.upload.recentTitle}</h2>
             </div>
             <ul className="demo-list">
               {recent.map((e) => (
@@ -224,7 +226,7 @@ export function BillUploader({ onStart, initialSeller, recent, onOpenRecent }: P
         {scenarios.length > 0 ? (
           <section className="stack" aria-labelledby="demo-title">
             <div className="list-title">
-              <h2 id="demo-title">{vi.upload.demoTitle}</h2>
+              <h2 id="demo-title" className="h-icon"><FlaskIcon size={18} />{vi.upload.demoTitle}</h2>
             </div>
             <ul className="demo-list">
               {scenarios.map((s, i) => (
@@ -239,7 +241,7 @@ export function BillUploader({ onStart, initialSeller, recent, onOpenRecent }: P
                         <span className="demo-sub">{s.label ?? vi.upload.demoItem(i + 1, s.txn_id ?? "")}</span>
                       </span>
                     </span>
-                    <span className="demo-go">{vi.upload.demoOpen}</span>
+                    <span className="demo-go"><PlayIcon size={12} />{vi.upload.demoOpen}</span>
                   </button>
                 </li>
               ))}
@@ -251,7 +253,7 @@ export function BillUploader({ onStart, initialSeller, recent, onOpenRecent }: P
         ) : null}
 
         <details className="advanced">
-          <summary>{vi.upload.advanced}</summary>
+          <summary><span className="h-icon"><SettingsIcon size={18} />{vi.upload.advanced}</span></summary>
           <div className="stack">
             <div className="field">
               <label htmlFor="seller">{vi.upload.seller}</label>
@@ -289,6 +291,7 @@ export function BillUploader({ onStart, initialSeller, recent, onOpenRecent }: P
               </div>
             ) : (
               <button type="button" className="linklike" onClick={() => setShowJudge(true)}>
+                <BadgeIcon size={16} />
                 {vi.upload.judge}
               </button>
             )}
@@ -302,6 +305,7 @@ export function BillUploader({ onStart, initialSeller, recent, onOpenRecent }: P
           disabled={!file || !sellerOk}
           onClick={() => file && start(file.blob, file.name, seller)}
         >
+          <ScanIcon size={20} />
           {vi.upload.start}
         </button>
       </ActionBar>

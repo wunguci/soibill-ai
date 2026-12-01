@@ -2,7 +2,7 @@ import type { CheckResult } from "../types/check";
 import { vi } from "../i18n/vi";
 import { evidenceRows, type EvidenceRow } from "../lib/evidence";
 import type { DisplayStatus } from "../lib/status";
-import { CheckIcon, LedgerIcon, SearchIcon, WarnIcon } from "./Icons";
+import { CheckIcon, LayersIcon, LedgerIcon, ScanIcon, SearchIcon, WarnIcon } from "./Icons";
 
 function RowIcon({ row }: { row: EvidenceRow }) {
   if (row.key === "ledger") return <LedgerIcon size={18} />;
@@ -24,7 +24,7 @@ export function Evidence({ result, status, forensics }: { result: CheckResult; s
   const F = vi.evidence.forensics;
   return (
     <section className="stack" aria-labelledby="evidence-title">
-      <h2 id="evidence-title">{vi.result.evidenceTitle}</h2>
+      <h2 id="evidence-title" className="h-icon"><LayersIcon size={18} />{vi.result.evidenceTitle}</h2>
       <div className="evidence">
         {evidenceRows(result, status, { busy: forensics?.busy }).map((row) => (
           <div key={row.key} className={`evidence-row ev-${row.tone}`}>
@@ -41,6 +41,7 @@ export function Evidence({ result, status, forensics }: { result: CheckResult; s
               {row.key === "forensics" && forensics?.canRun && !forensics.busy ? (
                 <>
                   <button type="button" className="ev-action" onClick={forensics.onRun}>
+                    <ScanIcon size={16} />
                     {result.forensics_state === "FAILED" ? F.retry : F.run}
                   </button>
                   <span className="ev-text">{F.runHint}</span>

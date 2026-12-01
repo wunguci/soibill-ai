@@ -300,24 +300,32 @@ Hàm `soibill-forensics` dùng chung image; image chứa `models/forensics/model
 
 Sau khi CloudShell bị tải lại, kho image Docker bị xóa: build lại trước khi deploy. Tệp `models/forensics/model.onnx` nằm trong thư mục home nên được giữ.
 
-## 6g. Mã chuyên viên (01/12 tối)
+## 6g. Tài khoản chuyên viên (01/12 tối)
 
-Bảng chuyên viên tắt cho đến khi đặt digest. Sinh mã và digest (mã chỉ hiện một lần, nhóm tự giữ, **không ghi vào tài liệu hay git**):
-
-```bash
-python3 - <<'PY'
-import secrets, hashlib
-code = "cv-" + secrets.token_urlsafe(9)
-print("MA CHUYEN VIEN :", code)
-print("OfficerCodeSha256:", hashlib.sha256(code.encode()).hexdigest())
-PY
-```
-
-Deploy với tham số `OfficerCodeSha256=<digest>` cùng các giá trị đã khóa. `sam deploy` giữ giá trị cũ của tham số bị bỏ qua, nhưng nên truyền lại mỗi lần cho chắc. Kiểm tra:
+Bảng chuyên viên tắt cho đến khi có ít nhất một tài khoản. Mỗi tài khoản là một mục `tên:muối:băm` (băm PBKDF2-SHA256 của mật khẩu); AWS không lưu mật khẩu. Tạo mục bằng script (trong CloudShell hoặc trên máy, cần Python 3.8 trở lên):
 
 ```bash
-aws apigatewayv2 get-routes --api-id rlmiplg4p3 --query "Items[?contains(RouteKey,'officer')].RouteKey" --output text
-curl -s -o /dev/null -w '%{http_code}\n' -X POST "$API/officer/login" -d '{"code":"sai"}'   # 401
+cd ~/soibill-ai
+python3 scripts/make-officer-account.py chuyenvien --generate      # mật khẩu ngẫu nhiên, hiện một lần
+python3 scripts/make-officer-account.py lethu                      # hoặc tự gõ mật khẩu (nhập ẩn, hai lần)
 ```
 
-Đổi mã: sinh mã mới và deploy lại với digest mới; token cũ hết hiệu lực ngay vì khóa ký đổi theo digest.
+Tên đăng nhập: 3 đến 32 ký tự gồm a-z, 0-9, dấu chấm, gạch ngang, gạch dưới. Mật khẩu: 8 đến 128 ký tự. Dòng **MUC TAI KHOAN** là thứ đưa lên AWS; dòng **MAT KHAU** nhóm ghi vào nơi riêng (không git, không nhóm chat chung, không gửi cho trợ lý). Nhiều tài khoản thì nối các mục bằng dấu phẩy, không có khoảng trắng.
+
+Deploy với tham số `OfficerAccounts` (đặt trong ngoặc kép) cùng các giá trị đã khóa. Ví dụ:
+
+```bash
+OFFICER_ACCOUNTS="chuyenvien:<muối>:<băm>,lethu:<muối>:<băm>"
+sam deploy ... OfficerAccounts="$OFFICER_ACCOUNTS"
+```
+
+`sam deploy` giữ giá trị cũ của tham số bị bỏ qua, nhưng khi thêm hoặc bỏ tài khoản phải truyền **cả danh sách mới**. Bỏ một tài khoản khỏi danh sách rồi deploy là thu hồi nó, mọi phiên đang mở của tài khoản đó hết hiệu lực ngay. Đổi mật khẩu: tạo mục mới cùng tên và thay vào danh sách. Tham số `OfficerCodeSha256` của bản trước đã bị bỏ.
+
+Kiểm tra sau khi deploy:
+
+```bash
+aws apigatewayv2 get-routes --api-id rlmiplg4p3 --query "Items[?contains(RouteKey,'officer')].RouteKey" --output text   # 4 route
+API=$(aws cloudformation describe-stacks --stack-name soibill --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text)
+curl -s -X POST "$API/officer/login" -d '{"username":"chuyenvien","password":"sai"}'; echo        # lỗi OFFICER_UNAUTHORIZED
+```
+Đăng nhập thật bằng trang `#/chuyen-vien`. Hiện tên tài khoản ở header và mỗi quyết định ghi kèm tên đó.

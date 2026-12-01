@@ -78,11 +78,11 @@ function cell(v: string): string {
 
 /** CSV of the rows given, header first. No name, account number or image is in a row, and none is added. */
 export function toCsv(rows: readonly QueueRow[]): string {
-  const head = ["Mã lượt soi", "Thời gian", "Cửa hàng (mã rút gọn)", "Số tiền", "Đối soát", "Nhất quán mẫu", "Pháp y", "Kết luận", "Xử lý"];
+  const head = ["Mã lượt soi", "Thời gian", "Cửa hàng (mã rút gọn)", "Số tiền", "Đối soát", "Nhất quán mẫu", "Pháp y", "Kết luận", "Xử lý", "Người xử lý"];
   const body = rows.map((r) => [
     r.check_id, shortTime(r.created_at), r.seller_ref ?? "", r.amount_vnd === null ? "" : formatVnd(r.amount_vnd),
     ledgerLabel(r.ledger_status, r.ledger_mismatched), consistencyLabel(r), forensicsLabel(r), r.verdict_vi,
-    r.decision ? DECISION_LABEL[r.decision] : "Chưa xử lý",
+    r.decision ? DECISION_LABEL[r.decision] : "Chưa xử lý", r.decided_by ?? "",
   ]);
   return [head, ...body].map((line) => line.map(cell).join(",")).join("\n") + "\n";
 }

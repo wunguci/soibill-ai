@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { vi } from "./i18n/vi";
 import { AppHeader } from "./components/AppHeader";
+import { ShieldIcon } from "./components/Icons";
 import { TITLE_OFFICER, TITLE_SELLER } from "./lib/brand";
 import { SellerDashboard } from "./pages/SellerDashboard";
 import { RiskOfficer } from "./pages/RiskOfficer";
@@ -35,6 +36,7 @@ export function App() {
       <AppHeader sub={DEMO ? vi.store.demoName : vi.tagline}>
         {DEMO ? <span className="hdr-tag">{vi.simulated}</span> : null}
         <button type="button" className="hdr-btn" onClick={() => go("officer")}>
+          <ShieldIcon size={16} />
           Bảng chuyên viên
         </button>
       </AppHeader>

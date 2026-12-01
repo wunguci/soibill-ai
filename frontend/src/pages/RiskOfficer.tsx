@@ -1,12 +1,18 @@
-// Bảng chuyên viên: đăng nhập bằng mã chuyên viên, hàng chờ xét duyệt từ các lượt soi đã lưu, chi tiết một lượt
-// soi, ghi quyết định, và báo cáo đo lường (số thật của lần chạy tập test ngày 30/11).
-// Hàng chờ chỉ có lượt soi do người dùng tự tải ảnh lên: kết quả bill mẫu lấy từ bộ nhớ đệm nên không có ở đây.
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+// Bảng chuyên viên: đăng nhập bằng tên đăng nhập và mật khẩu, hàng chờ xét duyệt từ các lượt soi đã lưu, chi tiết
+// một lượt soi, ghi quyết định (kèm người quyết định và giờ), và báo cáo đo lường (số thật của lần chạy tập test
+// ngày 30/11). Hàng chờ chỉ có lượt soi do người dùng tự tải ảnh lên: kết quả bill mẫu lấy từ bộ nhớ đệm nên
+// không có ở đây.
+import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
   OfficerError, officerCheck, officerDecide, officerLogin, officerQueue,
   type Decision, type OfficerCheck, type QueueRow,
 } from "../api/officerApi";
 import { AppHeader } from "../components/AppHeader";
+import {
+  BackIcon, ChartIcon, CheckIcon, CloseIcon, DownloadIcon, ExternalIcon, EyeIcon, EyeOffIcon, FileTextIcon, FindIcon,
+  GavelIcon, InboxIcon, LayersIcon, LedgerIcon, ListChecksIcon, LockIcon, LoginIcon, LogoutIcon, RefreshIcon, ScaleIcon,
+  SearchIcon, TemplateIcon, UserIcon,
+} from "../components/Icons";
 import { vi } from "../i18n/vi";
 import { formatVnd } from "../lib/amount";
 import { shortTime } from "../lib/history";
@@ -15,7 +21,7 @@ import {
   visibleRows, type Filter,
 } from "../lib/officer";
 import { riskText } from "../lib/status";
-import { officerToken, setOfficerToken } from "../state/officerSession";
+import { officerSession, setOfficerSession, type OfficerSession } from "../state/officerSession";
 
 type Section = "queue" | "report";
 
@@ -35,7 +41,7 @@ const REPORT_ROWS: ReadonlyArray<{ what: string; value: string; grade: Grade }> 
 
 function errorText(e: unknown): string {
   if (e instanceof OfficerError) {
-    if (e.code === "SERVICE_UNAVAILABLE") return "Bảng chuyên viên chưa được bật trên máy chủ (chưa đặt mã chuyên viên).";
+    if (e.code === "SERVICE_UNAVAILABLE") return "Bảng chuyên viên chưa được bật trên máy chủ (chưa có tài khoản nào).";
     return e.message;
   }
   return "Có lỗi xảy ra. Thử lại sau.";
@@ -54,19 +60,26 @@ function download(name: string, text: string): void {
   }
 }
 
+function decisionLine(d: Decision | null, by: string | null, at: string | null): string {
+  if (!d) return "Chưa xử lý";
+  return `${DECISION_LABEL[d]}${by ? ` · ${by}` : ""}${at ? ` · ${shortTime(at)}` : ""}`;
+}
+
 // ------------------------------------------------------------------------------------ sign in
-function Login({ onDone, onBack }: { onDone: (token: string) => void; onBack: () => void }) {
-  const [code, setCode] = useState("");
+function Login({ onDone, onBack }: { onDone: (s: OfficerSession) => void; onBack: () => void }) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!code.trim()) return;
+    if (!username.trim() || !password) return;
     setBusy(true);
     setError("");
     try {
-      onDone(await officerLogin(code.trim()));
+      onDone(await officerLogin(username.trim(), password));
     } catch (err) {
       setError(errorText(err));
     } finally {
@@ -78,25 +91,43 @@ function Login({ onDone, onBack }: { onDone: (token: string) => void; onBack: ()
     <div className="of-shell">
       <AppHeader wide sub="Chuyên viên rủi ro">
         <span className="hdr-tag">{vi.simulated}</span>
-        <button type="button" className="hdr-btn" onClick={onBack}>Trang người bán</button>
+        <button type="button" className="hdr-btn" onClick={onBack}><BackIcon size={16} />Trang người bán</button>
       </AppHeader>
       <div className="ol-page">
-      <form className="ol-box" onSubmit={(e) => void submit(e)}>
-        <h1>Đăng nhập chuyên viên</h1>
-        <p>Đăng nhập để xem các lượt soi bị đánh dấu.</p>
-        <label htmlFor="officer-code">Mã chuyên viên</label>
-        <input
-          id="officer-code" type="password" autoComplete="off" value={code} maxLength={128}
-          onChange={(e) => setCode(e.target.value)} aria-describedby="officer-help"
-        />
-        <span id="officer-help" className="ol-help">Mã do nhóm cấp, dùng chung và có hạn. Bản demo, không có tài khoản riêng.</span>
-        {error ? <p className="ol-error" role="alert">{error}</p> : null}
-        <div className="ol-actions">
-          <button type="submit" className="of-btn of-btn-dark" disabled={busy || !code.trim()}>
-            {busy ? "Đang đăng nhập" : "Đăng nhập"}
-          </button>
-        </div>
-      </form>
+        <form className="ol-box" onSubmit={(e) => void submit(e)}>
+          <h1 className="h-icon"><LockIcon size={20} />Đăng nhập chuyên viên</h1>
+          <p>Đăng nhập để xem các lượt soi bị đánh dấu. Mỗi quyết định được ghi kèm tên người xử lý và giờ.</p>
+
+          <label htmlFor="officer-user">Tên đăng nhập</label>
+          <span className="ol-field">
+            <UserIcon size={16} />
+            <input
+              id="officer-user" type="text" autoComplete="username" autoCapitalize="none" spellCheck={false}
+              value={username} maxLength={64} onChange={(e) => setUsername(e.target.value)}
+            />
+          </span>
+
+          <label htmlFor="officer-pass">Mật khẩu</label>
+          <span className="ol-field">
+            <LockIcon size={16} />
+            <input
+              id="officer-pass" type={show ? "text" : "password"} autoComplete="current-password"
+              value={password} maxLength={128} onChange={(e) => setPassword(e.target.value)}
+            />
+            <button type="button" className="ol-eye" onClick={() => setShow((s) => !s)} aria-pressed={show}
+              aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}>
+              {show ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+            </button>
+          </span>
+
+          <span className="ol-help">Tài khoản do nhóm cấp. Mật khẩu chỉ được lưu dưới dạng băm trên máy chủ, không ai xem lại được.</span>
+          {error ? <p className="ol-error" role="alert">{error}</p> : null}
+          <div className="ol-actions">
+            <button type="submit" className="of-btn of-btn-primary" disabled={busy || !username.trim() || !password}>
+              <LoginIcon size={16} />{busy ? "Đang đăng nhập" : "Đăng nhập"}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );
@@ -105,7 +136,10 @@ function Login({ onDone, onBack }: { onDone: (token: string) => void; onBack: ()
 // ------------------------------------------------------------------------------------ queue
 function Detail({
   token, id, sellerRef, onDecided, onLogout,
-}: { token: string; id: string; sellerRef: string | null; onDecided: (id: string, d: Decision) => void; onLogout: () => void }) {
+}: {
+  token: string; id: string; sellerRef: string | null;
+  onDecided: (id: string, d: Decision, by: string) => void; onLogout: () => void;
+}) {
   const [data, setData] = useState<OfficerCheck | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -129,9 +163,9 @@ function Detail({
   async function decide(d: Decision) {
     setBusy(true);
     try {
-      await officerDecide(token, id, d);
-      setData((cur) => (cur ? { ...cur, officer_decision: d } : cur));
-      onDecided(id, d);
+      const out = await officerDecide(token, id, d);
+      setData((cur) => (cur ? { ...cur, officer_decision: d, officer_by: out.officer_by, officer_at: out.officer_at } : cur));
+      onDecided(id, d, out.officer_by);
     } catch (e) {
       if (e instanceof OfficerError && e.status === 401) onLogout();
       else setError(errorText(e));
@@ -146,18 +180,18 @@ function Detail({
   const failed = data.consistency.filter((c) => c.applicable && c.passed === false);
   const names = (fields: string[]) => fields.map((f) => vi.fieldNames[f] ?? f).join(", ");
   const hard = data.pipeline.fusion.hard_rules_applied;
-  const layers: Array<[string, string]> = [
-    ["Đọc bill", `${data.pipeline.reader.read_fields}/${data.pipeline.reader.total_fields} trường đọc được`],
-    ["Đối soát sổ", ledgerLabel(data.ledger.status, data.ledger.mismatched_fields)
+  const layers: Array<[ReactNode, string, string]> = [
+    [<FileTextIcon size={15} key="r" />, "Đọc bill", `${data.pipeline.reader.read_fields}/${data.pipeline.reader.total_fields} trường đọc được`],
+    [<LedgerIcon size={15} key="l" />, "Đối soát sổ", ledgerLabel(data.ledger.status, data.ledger.mismatched_fields)
       + (data.ledger.mismatched_fields.length ? `: ${names(data.ledger.mismatched_fields)}` : "")],
-    ["Nhất quán mẫu", data.pipeline.consistency.applicable_count > 0
+    [<TemplateIcon size={15} key="t" />, "Nhất quán mẫu", data.pipeline.consistency.applicable_count > 0
       ? `Đạt ${data.pipeline.consistency.passed_count}/${data.pipeline.consistency.applicable_count} luật`
       + (failed.length ? `. Chưa đạt: ${failed.map((c) => c.rule).join(", ")}` : "") : "Chưa kiểm tra"],
-    ["Pháp y ảnh", forensicsLabel({
+    [<SearchIcon size={15} key="f" />, "Pháp y ảnh", forensicsLabel({
       forensics_state: data.forensics_state,
       forensics_above: data.forensics.image_above_threshold,
     })],
-    ["Kết luận", `${data.verdict_vi}. Mức rủi ro ${riskText(data.risk_level)}. Luật cứng: ${hard.length ? hard.join(", ") : "không áp dụng"}`],
+    [<ScaleIcon size={15} key="v" />, "Kết luận", `${data.verdict_vi}. Mức rủi ro ${riskText(data.risk_level)}. Luật cứng: ${hard.length ? hard.join(", ") : "không áp dụng"}`],
   ];
 
   return (
@@ -175,18 +209,19 @@ function Detail({
             <img className="thumb" src={data.forensics.image_url} alt="Ảnh bill của lượt soi" />
             {data.forensics.heatmap_url ? <img className="heat" src={data.forensics.heatmap_url} alt="" aria-hidden="true" /> : null}
           </span>
+          <span className="of-image-hint"><ExternalIcon size={13} />Mở ảnh trong tab mới</span>
         </a>
       ) : <p className="of-soft">Ảnh không còn (đã xóa hoặc hết hạn).</p>}
       {data.forensics.heatmap_url ? <p className="of-soft">{vi.evidence.forensics.heatLegend}</p> : null}
 
-      <h3>Các lớp kiểm tra</h3>
+      <h3 className="h-icon"><LayersIcon size={14} />Các lớp kiểm tra</h3>
       <dl className="of-layers">
-        {layers.map(([k, v]) => (
-          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+        {layers.map(([icon, k, v]) => (
+          <div key={k}><dt>{icon}{k}</dt><dd>{v}</dd></div>
         ))}
       </dl>
 
-      <h3>Từng trường so với sổ</h3>
+      <h3 className="h-icon"><ListChecksIcon size={14} />Từng trường so với sổ</h3>
       <table className="of-fields">
         <thead><tr><th scope="col">Trường</th><th scope="col">Trên ảnh</th><th scope="col">Trong sổ</th><th scope="col">So sánh</th></tr></thead>
         <tbody>
@@ -201,13 +236,19 @@ function Detail({
         </tbody>
       </table>
 
-      <h3>Quyết định</h3>
-      {data.officer_decision ? <p className="of-decided" role="status">{DECISION_LABEL[data.officer_decision]}</p> : <p className="of-soft">Chưa xử lý.</p>}
+      <h3 className="h-icon"><GavelIcon size={14} />Quyết định</h3>
+      <p className={data.officer_decision ? "of-decided" : "of-soft"} role="status">
+        {decisionLine(data.officer_decision, data.officer_by, data.officer_at)}
+      </p>
       <div className="of-actions">
-        <button type="button" className="of-btn of-btn-dark" disabled={busy} onClick={() => void decide("confirmed")}>Xác nhận có sửa</button>
-        <button type="button" className="of-btn" disabled={busy} onClick={() => void decide("rejected")}>Không phải sửa</button>
+        <button type="button" className="of-btn of-btn-primary" disabled={busy} onClick={() => void decide("confirmed")}>
+          <CheckIcon size={16} />Xác nhận có sửa
+        </button>
+        <button type="button" className="of-btn" disabled={busy} onClick={() => void decide("rejected")}>
+          <CloseIcon size={16} />Không phải sửa
+        </button>
       </div>
-      <p className="of-soft">Quyết định được ghi vào lượt soi. Hệ thống không tự khóa tài khoản và không tự gửi cảnh báo.</p>
+      <p className="of-soft">Quyết định được ghi vào lượt soi cùng tên người xử lý và giờ. Hệ thống không tự khóa tài khoản và không tự gửi cảnh báo.</p>
     </aside>
   );
 }
@@ -233,8 +274,8 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
   const counts = useMemo(() => countByFilter(rows ?? []), [rows]);
   const shown = useMemo(() => visibleRows(rows ?? [], filter, query), [rows, filter, query]);
 
-  function decided(id: string, d: Decision) {
-    setRows((cur) => (cur ? cur.map((r) => (r.check_id === id ? { ...r, decision: d } : r)) : cur));
+  function decided(id: string, d: Decision, by: string) {
+    setRows((cur) => (cur ? cur.map((r) => (r.check_id === id ? { ...r, decision: d, decided_by: by } : r)) : cur));
   }
 
   return (
@@ -257,10 +298,13 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
           <div className="of-toolbar">
             <label className="of-search">
               <span className="sr-only">Tìm theo mã lượt soi hoặc mã cửa hàng</span>
+              <FindIcon size={16} />
               <input type="search" placeholder="Tìm mã lượt soi hoặc mã cửa hàng" value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
-            <button type="button" className="of-btn" onClick={load}>Làm mới</button>
-            <button type="button" className="of-btn" disabled={shown.length === 0} onClick={() => download("hang-cho.csv", toCsv(shown))}>Xuất CSV</button>
+            <button type="button" className="of-btn" onClick={load}><RefreshIcon size={16} />Làm mới</button>
+            <button type="button" className="of-btn" disabled={shown.length === 0} onClick={() => download("hang-cho.csv", toCsv(shown))}>
+              <DownloadIcon size={16} />Xuất CSV
+            </button>
           </div>
           {error ? <p className="ol-error" role="alert">{error}</p> : null}
           <div className="of-scroll">
@@ -292,7 +336,7 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                     </td>
                     <td className="of-wrap">
                       <div><span className={`of-verdict of-verdict-${r.verdict}`}>{r.verdict_vi}</span></div>
-                      <div className="of-soft">{r.decision ? (r.decision === "confirmed" ? "Đã xác nhận: có sửa" : "Đã xác nhận: không phải sửa") : "Chưa xử lý"}</div>
+                      <div className="of-soft">{r.decision ? `${r.decision === "confirmed" ? "Đã xác nhận: có sửa" : "Đã xác nhận: không phải sửa"}${r.decided_by ? ` · ${r.decided_by}` : ""}` : "Chưa xử lý"}</div>
                     </td>
                   </tr>
                 ))}
@@ -353,33 +397,38 @@ function Report() {
 
 // ------------------------------------------------------------------------------------ shell
 export function RiskOfficer({ onBack }: { onBack: () => void }) {
-  const [token, setToken] = useState<string | null>(() => officerToken());
+  const [session, setSession] = useState<OfficerSession | null>(() => officerSession());
   const [section, setSection] = useState<Section>("queue");
 
   const logout = useCallback(() => {
-    setOfficerToken(null);
-    setToken(null);
+    setOfficerSession(null);
+    setSession(null);
   }, []);
 
-  if (!token) {
-    return <Login onBack={onBack} onDone={(t) => { setOfficerToken(t); setToken(t); }} />;
+  if (!session) {
+    return <Login onBack={onBack} onDone={(s) => { setOfficerSession(s); setSession(s); }} />;
   }
   return (
     <div className="of-shell">
       <AppHeader wide sub="Chuyên viên rủi ro">
         <span className="hdr-tag">{vi.simulated}</span>
-        <button type="button" className="hdr-btn" onClick={onBack}>Trang người bán</button>
-        <button type="button" className="hdr-btn" onClick={logout}>Đăng xuất</button>
+        <span className="hdr-user" title="Tài khoản đang đăng nhập"><UserIcon size={15} />{session.username}</span>
+        <button type="button" className="hdr-btn" onClick={onBack}><BackIcon size={16} />Trang người bán</button>
+        <button type="button" className="hdr-btn" onClick={logout}><LogoutIcon size={16} />Đăng xuất</button>
       </AppHeader>
       <div className="of-app">
         <aside className="of-side">
           <nav aria-label="Điều hướng bảng chuyên viên">
-            <button type="button" aria-current={section === "queue" ? "page" : undefined} onClick={() => setSection("queue")}>Hàng chờ xét duyệt</button>
-            <button type="button" aria-current={section === "report" ? "page" : undefined} onClick={() => setSection("report")}>Báo cáo đo lường</button>
+            <button type="button" aria-current={section === "queue" ? "page" : undefined} onClick={() => setSection("queue")}>
+              <InboxIcon size={17} />Hàng chờ xét duyệt
+            </button>
+            <button type="button" aria-current={section === "report" ? "page" : undefined} onClick={() => setSection("report")}>
+              <ChartIcon size={17} />Báo cáo đo lường
+            </button>
           </nav>
         </aside>
         <main className="of-main">
-          {section === "queue" ? <Queue token={token} onLogout={logout} /> : <Report />}
+          {section === "queue" ? <Queue token={session.token} onLogout={logout} /> : <Report />}
         </main>
       </div>
     </div>
