@@ -285,15 +285,10 @@ def judge_code_hashes() -> tuple[str, ...]:
     return tuple(out)
 
 
-def officer_code_hashes() -> tuple[str, ...]:
-    """SHA-256 hex digests of officer codes from `OFFICER_CODE_SHA256` (comma separated). Empty: the officer
-    console is off. The first digest is also the key that signs officer tokens."""
-    out = []
-    for part in _env("OFFICER_CODE_SHA256").split(","):
-        part = part.strip().lower()
-        if len(part) == 64 and all(c in "0123456789abcdef" for c in part):
-            out.append(part)
-    return tuple(out)
+def officer_accounts_raw() -> str:
+    """`OFFICER_ACCOUNTS`: entries `username:salt:hash`, comma separated (src/soibill/fusion/officer.py). Empty:
+    the officer console is off. Only salted password hashes are configured, never a password."""
+    return _env("OFFICER_ACCOUNTS").strip()
 
 
 def limit(name: str) -> int:

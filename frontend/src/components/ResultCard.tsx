@@ -6,7 +6,7 @@ import { meterSegments } from "../lib/evidence";
 import { deriveStatus, forensicsText, reducedConfidenceNote, riskText, type StatusKey } from "../lib/status";
 import { Evidence, type ForensicsControl } from "./Evidence";
 import { FieldsTable, LayersDetails } from "./EvidenceTable";
-import { CheckIcon, ClockIcon, InfoIcon, QuestionIcon, RetakeIcon, StopIcon, WarnIcon } from "./Icons";
+import { CheckIcon, ClockIcon, InfoIcon, QuestionIcon, ReceiptIcon, RetakeIcon, StopIcon, WarnIcon, ZoomIcon } from "./Icons";
 
 function StatusIcon({ k }: { k: StatusKey }) {
   if (k === "matched") return <CheckIcon size={24} />;
@@ -88,14 +88,14 @@ export function ResultCard({ result, imageUrl, forensics }: { result: CheckResul
       </section>
 
       <section className="card stack" aria-label={vi.result.imageCard}>
-        <h2>{vi.result.imageCard}</h2>
+        <h2 className="h-icon"><ReceiptIcon size={18} />{vi.result.imageCard}</h2>
         {shownImage ? (
           <button type="button" className="thumb-btn" onClick={() => setZoom(true)} aria-label={vi.result.zoom}>
             <span className="thumb-wrap">
               <img className="thumb" src={shownImage} alt="Ảnh bill đã soi" />
               {heatUrl ? <img className="heat" src={heatUrl} alt="" aria-hidden="true" /> : null}
             </span>
-            <span className="thumb-hint">{vi.result.zoom}</span>
+            <span className="thumb-hint"><ZoomIcon size={14} />{vi.result.zoom}</span>
           </button>
         ) : null}
         {heatUrl ? <p className="small">{vi.evidence.forensics.heatLegend}</p> : null}

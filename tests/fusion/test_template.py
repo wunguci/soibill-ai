@@ -50,7 +50,7 @@ def test_orchestrator_function():
     assert 22 <= props["Timeout"] <= 29  # 22 s budget, under the 30 s HTTP API limit
     env = props["Environment"]["Variables"]
     for name in ("UPLOAD_BUCKET", "CHECKS_TABLE", "LEDGER_TABLE", "ALLOWED_ORIGIN", "READER_FUNCTION",
-                 "LEDGER_FUNCTION", "CONSISTENCY_FUNCTION", "FORENSICS_FUNCTION", "OFFICER_CODE_SHA256", "PUBLIC_SESSION_DAILY", "PUBLIC_GLOBAL_DAILY",
+                 "LEDGER_FUNCTION", "CONSISTENCY_FUNCTION", "FORENSICS_FUNCTION", "OFFICER_ACCOUNTS", "PUBLIC_SESSION_DAILY", "PUBLIC_GLOBAL_DAILY",
                  "JUDGE_SESSION_DAILY", "JUDGE_GLOBAL_DAILY", "LIFETIME_CAP_PUBLIC", "LIFETIME_CAP_JUDGE",
                  "JUDGE_CODE_SHA256", "READER_DEADLINE_MS", "PARALLEL_DEADLINE_MS",
                  "UPLOADS_PUBLIC_DAILY", "UPLOADS_JUDGE_DAILY"):
@@ -157,9 +157,11 @@ def test_forensics_function_is_a_3008_mb_worker_with_the_model_in_the_image():
     assert "!models/forensics/model.onnx" in ignore and "!aws/lambda/handler_forensics.py" in ignore
 
 
-def test_officer_code_digest_parameter_is_hidden_and_validated():
-    param = TEMPLATE["Parameters"]["OfficerCodeSha256"]
+def test_officer_accounts_parameter_is_hidden_and_validated():
+    param = TEMPLATE["Parameters"]["OfficerAccounts"]
     assert param["NoEcho"] is True and param["Default"] == ""
     pattern = re.compile(param["AllowedPattern"])
-    assert pattern.match("a" * 64) and pattern.match("")
-    assert not pattern.match("ma-chuyen-vien")
+    one = "chuyenvien:" + "a" * 32 + ":" + "b" * 64
+    assert pattern.match(one) and pattern.match("") and pattern.match(one + "," + one.replace("chuyenvien", "le.thu"))
+    assert not pattern.match("chuyenvien:matkhau")  # a password is not accepted in place of a hash
+    assert not pattern.match("ab:" + "a" * 32 + ":" + "b" * 64)  # username too short

@@ -16,9 +16,9 @@ Pháp y ảnh theo yêu cầu cho một lượt soi của chính trình duyệt 
 
 ## Bảng chuyên viên (01/12)
 
-Xác thực bằng `Authorization: Bearer <token>`, không dùng `X-Client-Token`. Tắt (503 `SERVICE_UNAVAILABLE`) khi chưa đặt `OFFICER_CODE_SHA256`. Thiếu hoặc sai token: 401 `OFFICER_UNAUTHORIZED`.
+Xác thực bằng `Authorization: Bearer <token>`, không dùng `X-Client-Token`. Tắt (503 `SERVICE_UNAVAILABLE`) khi chưa đặt `OFFICER_ACCOUNTS`. Thiếu, sai hoặc hết hạn token: 401 `OFFICER_UNAUTHORIZED`.
 
-- `POST /officer/login` thân `{"code": "..."}` trả `{"token", "expires_in"}` (8 giờ). Mã sai: 401 sau 0,6 giây. Giới hạn 1 lần mỗi giây.
-- `GET /officer/queue` trả `{"items": [...]}`: tối đa 50 lượt soi bị đánh dấu, mới nhất trước. Mỗi dòng gồm mã lượt soi, thời gian, số tiền, kết luận, trạng thái sổ, số luật mẫu đạt, trạng thái pháp y, mã cửa hàng rút gọn (6 ký tự đầu của băm), quyết định. Không có tên, số tài khoản hay ảnh.
-- `GET /officer/checks/{id}` trả `CheckResult` đầy đủ kèm `officer_decision`, `forensics.image_url` và `forensics.heatmap_url` (đường dẫn ký sẵn, 15 phút).
-- `POST /officer/checks/{id}/decision` thân `{"decision": "confirmed" | "rejected"}`; ghi vào lượt soi, ghi đè được. 404 nếu lượt soi không còn.
+- `POST /officer/login` thân `{"username": "...", "password": "..."}` trả `{"token", "username", "expires_in"}` (8 giờ). Sai tên hoặc mật khẩu: 401 sau 0,6 giây, cùng một thông báo cho cả hai trường hợp. Giới hạn 1 lần mỗi giây.
+- `GET /officer/queue` trả `{"items": [...]}`: tối đa 50 lượt soi bị đánh dấu, mới nhất trước. Mỗi dòng gồm mã lượt soi, thời gian, số tiền, kết luận, trạng thái sổ, số luật mẫu đạt, trạng thái pháp y, mã cửa hàng rút gọn (6 ký tự đầu của băm), quyết định và `decided_by`. Không có tên người gửi, số tài khoản hay ảnh.
+- `GET /officer/checks/{id}` trả `CheckResult` đầy đủ kèm `officer_decision`, `officer_by`, `officer_at`, `forensics.image_url` và `forensics.heatmap_url` (đường dẫn ký sẵn, 15 phút).
+- `POST /officer/checks/{id}/decision` thân `{"decision": "confirmed" | "rejected"}`; ghi vào lượt soi cùng tên người dùng và giờ, ghi đè được (lần sau thay lần trước). Trả `{"check_id", "decision", "officer_by", "officer_at"}`. 404 nếu lượt soi không còn.

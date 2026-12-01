@@ -3,6 +3,7 @@ import { vi } from "../i18n/vi";
 import { formatVnd, parseAmount } from "../lib/amount";
 import { formatDateTime } from "../lib/datetime";
 import { layerText, secondsText } from "../lib/status";
+import { ListChecksIcon } from "./Icons";
 
 /** Amounts get dots ("1.250.000 đ"); every other value is shown as read. */
 function show(name: string, value: string | null): string {
@@ -18,7 +19,7 @@ function show(name: string, value: string | null): string {
 export function FieldsTable({ result }: { result: CheckResult }) {
   return (
     <section className="stack" aria-labelledby="fields-title">
-      <h2 id="fields-title">{vi.result.fieldsTitle}</h2>
+      <h2 id="fields-title" className="h-icon"><ListChecksIcon size={18} />{vi.result.fieldsTitle}</h2>
       <div className="fields-wrap">
         <table>
           <thead>

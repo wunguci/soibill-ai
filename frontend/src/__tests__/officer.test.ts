@@ -9,13 +9,13 @@ function row(over: Partial<QueueRow> = {}): QueueRow {
     check_id: "chk_20261201_0001", created_at: "2026-12-01T14:02:11+07:00", amount_vnd: 500000,
     verdict: "TAMPERED_SUSPECTED", verdict_vi: "Ảnh có dấu hiệu sửa", ledger_status: "mismatch",
     ledger_mismatched: ["amount_vnd"], consistency_passed: 11, consistency_applicable: 11,
-    forensics_state: "SKIPPED", forensics_above: null, seller_ref: "a1b2c3", decision: null, ...over,
+    forensics_state: "SKIPPED", forensics_above: null, seller_ref: "a1b2c3", decision: null, decided_by: null, ...over,
   };
 }
 
 const ROWS: QueueRow[] = [
   row(),
-  row({ check_id: "chk_20261201_0002", verdict: "NOT_FOUND", verdict_vi: "Chưa thấy tiền", ledger_status: "not_found", ledger_mismatched: [], decision: "rejected", seller_ref: "ffeedd" }),
+  row({ check_id: "chk_20261201_0002", verdict: "NOT_FOUND", verdict_vi: "Chưa thấy tiền", ledger_status: "not_found", ledger_mismatched: [], decision: "rejected", seller_ref: "ffeedd", decided_by: "lethu" }),
   row({ check_id: "chk_20261201_0003", verdict: "NOT_FOUND", verdict_vi: "Chưa đối chiếu được", ledger_status: "no_ledger", ledger_mismatched: [], seller_ref: null, consistency_passed: 9, consistency_applicable: 11 }),
 ];
 
@@ -55,9 +55,10 @@ describe("officer rows", () => {
   it("exports the rows given, header first, with no personal data", () => {
     const csv = toCsv(visibleRows(ROWS, "open", ""));
     const lines = csv.trim().split("\n");
-    expect(lines[0]).toBe("Mã lượt soi,Thời gian,Cửa hàng (mã rút gọn),Số tiền,Đối soát,Nhất quán mẫu,Pháp y,Kết luận,Xử lý");
+    expect(lines[0]).toBe("Mã lượt soi,Thời gian,Cửa hàng (mã rút gọn),Số tiền,Đối soát,Nhất quán mẫu,Pháp y,Kết luận,Xử lý,Người xử lý");
     expect(lines).toHaveLength(3);
     expect(lines[1]).toContain("500.000 đ");
     expect(lines[1]).toContain("14:02 · 01/12");
+    expect(toCsv([ROWS[1]]).trim().split("\n")[1].endsWith(",lethu")).toBe(true);
   });
 });

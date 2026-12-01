@@ -18,10 +18,13 @@ export interface QueueRow {
   forensics_above: boolean | null;
   seller_ref: string | null;
   decision: Decision | null;
+  decided_by: string | null;
 }
 
 export interface OfficerCheck extends CheckResult {
   officer_decision: Decision | null;
+  officer_by: string | null;
+  officer_at: string | null;
 }
 
 export class OfficerError extends Error {
@@ -56,9 +59,8 @@ async function call<T>(method: string, path: string, token: string | null, body?
   return data as T;
 }
 
-export async function officerLogin(code: string): Promise<string> {
-  const out = await call<{ token: string }>("POST", "/officer/login", null, { code });
-  return out.token;
+export async function officerLogin(username: string, password: string): Promise<{ token: string; username: string }> {
+  return call<{ token: string; username: string }>("POST", "/officer/login", null, { username, password });
 }
 
 export async function officerQueue(token: string): Promise<QueueRow[]> {
@@ -69,6 +71,8 @@ export function officerCheck(token: string, id: string): Promise<OfficerCheck> {
   return call<OfficerCheck>("GET", `/officer/checks/${encodeURIComponent(id)}`, token);
 }
 
-export function officerDecide(token: string, id: string, decision: Decision): Promise<{ decision: Decision }> {
+export function officerDecide(
+  token: string, id: string, decision: Decision,
+): Promise<{ decision: Decision; officer_by: string; officer_at: string }> {
   return call("POST", `/officer/checks/${encodeURIComponent(id)}/decision`, token, { decision });
 }

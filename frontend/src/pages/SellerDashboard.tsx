@@ -9,6 +9,7 @@ import { addHistory, entryFromResult, loadHistory, removeHistory, type HistoryEn
 import { checkFile } from "../lib/image";
 import { deriveStatus } from "../lib/status";
 import { ActionBar } from "../components/ActionBar";
+import { BackIcon, RefreshIcon, ScanIcon, TrashIcon } from "../components/Icons";
 import { BillUploader, type StartRequest } from "../components/BillUploader";
 import { ErrorPanel, type ShownError } from "../components/ErrorPanel";
 import { ResultCard } from "../components/ResultCard";
@@ -162,6 +163,7 @@ export function SellerDashboard() {
           {deleteState === "failed" ? <p className="inline-error" role="alert">{vi.result.deleteFailed}</p> : null}
           <ActionBar>
             <button type="button" className="btn btn-primary" onClick={() => setScreen({ kind: "home" })}>
+              <ScanIcon size={18} />
               {deriveStatus(screen.result).key === "unreadable" ? vi.result.retake : vi.result.newCheck}
             </button>
             {screen.result.cached ? null : (
@@ -171,6 +173,7 @@ export function SellerDashboard() {
                 disabled={deleteState === "busy"}
                 onClick={() => void remove(screen.result)}
               >
+                <TrashIcon size={18} />
                 {deleteState === "busy" ? vi.result.deleting : vi.result.delete}
               </button>
             )}
@@ -182,10 +185,12 @@ export function SellerDashboard() {
           <ErrorPanel error={screen.error} />
           <ActionBar>
             <button type="button" className="btn btn-primary" onClick={() => setScreen({ kind: "home" })}>
+              <BackIcon size={18} />
               {vi.errors.back}
             </button>
             {screen.request && !["RATE_LIMITED", "DAILY_CAPACITY", "LIFETIME_CAPACITY", "UPLOAD_CAPACITY"].includes(screen.error.code) ? (
               <button type="button" className="btn btn-secondary" onClick={() => screen.request && void run(screen.request)}>
+                <RefreshIcon size={18} />
                 {vi.errors.retry}
               </button>
             ) : null}

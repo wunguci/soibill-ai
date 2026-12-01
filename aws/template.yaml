@@ -135,15 +135,15 @@ Parameters:
     Description: >-
       JUDGE_CODE_SHA256, digest SHA-256 (hex chữ thường) của mã giám khảo, cách nhau bằng dấu phẩy. Chỉ đặt
       digest, không đặt mã. Để trống thì không có pool giám khảo. Cách sinh mã ở docs/DEPLOY.md.
-  OfficerCodeSha256:
+  OfficerAccounts:
     Type: String
     Default: ""
     NoEcho: true
-    AllowedPattern: '^$|^[0-9a-f]{64}(,[0-9a-f]{64})*$'
+    AllowedPattern: '^$|^[a-z0-9][a-z0-9_.-]{2,31}:[0-9a-f]{32}:[0-9a-f]{64}(,[a-z0-9][a-z0-9_.-]{2,31}:[0-9a-f]{32}:[0-9a-f]{64})*$'
     Description: >-
-      OFFICER_CODE_SHA256, digest SHA-256 (hex chữ thường) của mã chuyên viên, cách nhau bằng dấu phẩy. Chỉ đặt
-      digest, không đặt mã. Để trống thì bảng chuyên viên tắt (các route /officer trả 503). Digest đầu tiên
-      cũng là khóa ký phiên đăng nhập. Cách sinh mã ở docs/DEPLOY.md.
+      OFFICER_ACCOUNTS, các tài khoản chuyên viên, mỗi mục là tên_đăng_nhập:muối:băm (PBKDF2-SHA256 của mật khẩu),
+      cách nhau bằng dấu phẩy. Chỉ đặt bản băm, không đặt mật khẩu. Để trống thì bảng chuyên viên tắt (các route
+      /officer trả 503). Tạo mục bằng scripts/make-officer-account.py (docs/DEPLOY.md, 6g).
   ReaderDeadlineMs:
     Type: Number
     Default: 15000
@@ -505,7 +505,7 @@ Resources:
           UPLOADS_PUBLIC_DAILY: !Ref UploadsPublicDaily
           UPLOADS_JUDGE_DAILY: !Ref UploadsJudgeDaily
           JUDGE_CODE_SHA256: !Ref JudgeCodeSha256
-          OFFICER_CODE_SHA256: !Ref OfficerCodeSha256
+          OFFICER_ACCOUNTS: !Ref OfficerAccounts
           READER_DEADLINE_MS: !Ref ReaderDeadlineMs
           PARALLEL_DEADLINE_MS: !Ref ParallelDeadlineMs
       Events:

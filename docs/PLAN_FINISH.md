@@ -34,7 +34,7 @@ Mục tiêu: đưa pháp y ảnh lên sản phẩm như một bước **bổ sun
 ## Không làm (ghi rõ để khỏi hứa quá)
 
 - Không đưa điểm pháp y vào kết luận. Không chấm điểm theo trường (H1 là kết quả âm).
-- Không Forensics_Followup tự chạy sau mỗi lượt soi, không LightGBM. Bảng chuyên viên có dữ liệu thật từ 01/12 tối (mã dùng chung, chưa có tài khoản riêng).
+- Không Forensics_Followup tự chạy sau mỗi lượt soi, không LightGBM. Bảng chuyên viên có dữ liệu thật từ 01/12 tối, đăng nhập bằng tài khoản và mật khẩu (không có đặt lại mật khẩu, khóa tài khoản, phân quyền).
 
 ## Tiến độ (cập nhật 01/12, tối)
 
@@ -46,4 +46,4 @@ Mục tiêu: đưa pháp y ảnh lên sản phẩm như một bước **bổ sun
 | Giao diện: nút, chờ, kết quả, lớp phủ, bill mẫu tính sẵn | Xong, có test, **đã lên Cloudflare** |
 | Deploy route, smoke test, **G2** (bấm nút đến kết quả ≤ 20 giây) | **Qua**: 9 đến 10 giây trên một bill, container ấm. Bản đồ nhiệt đã thử trên AWS với bill val `vn_01125.jpg`: vượt ngưỡng, ô số tiền tô đỏ, kết luận không đổi |
 | Tài liệu SCOPE, DECISIONS, DESIGN, DEPLOY, DEMO_SCRIPT, HANDOFF, API, tasks | Đã cập nhật, kể cả số đo G2 |
-| Bảng chuyên viên: đăng nhập, hàng chờ thật, chi tiết, quyết định | Đã viết và có test (01/12 tối). **Chưa deploy**: cần đặt `OfficerCodeSha256` (docs/DEPLOY.md, 6g) |
+| Bảng chuyên viên: tài khoản và mật khẩu, hàng chờ thật, chi tiết, quyết định kèm người xử lý | Đã viết và có test (01/12 tối). **Cần deploy** với `OfficerAccounts` (docs/DEPLOY.md, 6g) |

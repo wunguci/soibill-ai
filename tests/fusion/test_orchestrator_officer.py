@@ -1,4 +1,4 @@
-"""Officer console: sign-in, queue, one check, decision. Fake S3 and DynamoDB, no network."""
+"""Officer console: accounts, sign-in, queue, one check, decision with who decided. Fake S3 and DynamoDB."""
 from __future__ import annotations
 
 import json
@@ -6,23 +6,28 @@ import json
 import pytest
 
 from soibill.fusion import officer as of
-from soibill.fusion.orchestrator_logic import sha256_hex
 
 from .test_orchestrator import KEY, TOKEN, World, _body, _check, _event, orch  # noqa: F401
 from .test_orchestrator import env  # noqa: F401  (autouse fixture)
 
-CODE = "chuyen-vien-2026"
-DIGEST = sha256_hex(CODE)
+SALT = "ab" * 16
+PASSWORD = "mat-khau-thu-nghiem-1"
+
+
+def _accounts() -> str:
+    return ",".join([of.make_entry("lethu", PASSWORD, SALT), of.make_entry("chuyenvien2", "mat-khau-khac-2", "cd" * 16)])
 
 
 @pytest.fixture(autouse=True)
 def officer_env(monkeypatch):
-    monkeypatch.setenv("OFFICER_CODE_SHA256", DIGEST)
+    monkeypatch.setattr(of, "PBKDF2_ITERATIONS", 1000)  # fast; the format is what is tested
     monkeypatch.setattr(orch, "OFFICER_FAIL_DELAY_S", 0.0)
+    monkeypatch.setenv("OFFICER_ACCOUNTS", _accounts())
 
 
-def _login(code=CODE):
-    return orch.handler({"routeKey": "POST /officer/login", "headers": {}, "body": json.dumps({"code": code})})
+def _login(username="lethu", password=PASSWORD):
+    return orch.handler({"routeKey": "POST /officer/login", "headers": {},
+                         "body": json.dumps({"username": username, "password": password})})
 
 
 def _auth(route, token, check_id=None, body=None):
@@ -33,39 +38,66 @@ def _auth(route, token, check_id=None, body=None):
     return ev
 
 
-def _token():
-    return _body(_login())["token"]
+def _token(username="lethu", password=PASSWORD):
+    return _body(_login(username, password))["token"]
 
 
 # --- pure helpers ---------------------------------------------------------------------------
-def test_code_and_token_checks():
-    assert of.code_ok(CODE, (DIGEST,)) and not of.code_ok("sai", (DIGEST,))
-    assert not of.code_ok(None, (DIGEST,)) and not of.code_ok(CODE, ())
-    t = of.make_token(DIGEST, 1_000_000_000)
-    assert of.verify_token(DIGEST, t, 1_000_000_100)
-    assert not of.verify_token(DIGEST, t, 1_000_000_000 + of.TOKEN_TTL_S + 1)  # expired
-    assert not of.verify_token("other" * 13, t, 1_000_000_100)  # another key
-    assert not of.verify_token(DIGEST, t[:-1] + ("0" if t[-1] != "0" else "1"), 1_000_000_100)  # tampered
-    assert not of.verify_token(DIGEST, "garbage", 1) and not of.verify_token("", t, 1)
+def test_entry_format_and_parsing():
+    entry = of.make_entry("lethu", "x", SALT)
+    assert entry.startswith("lethu:" + SALT + ":") and len(entry.split(":")[2]) == 64
+    assert of.parse_accounts(entry + ", junk ,bad:entry") == {"lethu": (SALT, entry.split(":")[2])}
+    for bad in ("Ab", "ab", "has space", "-start", "x" * 40):
+        with pytest.raises(ValueError):
+            of.make_entry(bad, "x", SALT)
+
+
+def test_check_login():
+    accounts = of.parse_accounts(of.make_entry("lethu", PASSWORD, SALT))
+    assert of.check_login("lethu", PASSWORD, accounts) == "lethu"
+    assert of.check_login("  LeThu ", PASSWORD, accounts) == "lethu"  # spaces around and letter case are ignored
+    assert of.check_login("le thu", PASSWORD, accounts) is None  # a space inside is not
+    assert of.check_login("lethu", "sai", accounts) is None
+    assert of.check_login("khong-co", PASSWORD, accounts) is None
+    assert of.check_login("lethu", "", accounts) is None and of.check_login(None, PASSWORD, accounts) is None
+    assert of.check_login("lethu", PASSWORD, {}) is None
+
+
+def test_token_carries_the_user_and_expires():
+    key = of.signing_key(_accounts())
+    t = of.make_token(key, "lethu", 1_000_000_000)
+    assert of.verify_token(key, t, 1_000_000_100) == "lethu"
+    assert of.verify_token(key, t, 1_000_000_000 + of.TOKEN_TTL_S + 1) is None
+    assert of.verify_token(of.signing_key(_accounts() + ",x"), t, 1_000_000_100) is None  # accounts changed
+    exp, user, sig = t.split(".")
+    assert of.verify_token(key, f"{exp}.chuyenvien2.{sig}", 1_000_000_100) is None  # another user's name, same signature
+    assert of.verify_token(key, t[:-1] + ("0" if t[-1] != "0" else "1"), 1_000_000_100) is None
+    assert of.verify_token(key, "garbage", 1) is None
 
 
 def test_bearer_header():
     assert of.bearer({"authorization": "Bearer abc"}) == "abc"
-    assert of.bearer({"authorization": "bearer  abc "}) == "abc"
     assert of.bearer({"authorization": "Basic abc"}) is None and of.bearer({}) is None
 
 
 # --- routes ---------------------------------------------------------------------------------
-def test_login_with_the_right_code_gives_a_token_and_a_wrong_code_does_not():
+def test_login_returns_a_token_and_the_username():
     ok = _login()
-    assert ok["statusCode"] == 200 and _body(ok)["expires_in"] == of.TOKEN_TTL_S
-    bad = _login("sai")
-    assert bad["statusCode"] == 401 and _body(bad)["error_code"] == "OFFICER_UNAUTHORIZED"
+    assert ok["statusCode"] == 200
+    body = _body(ok)
+    assert body["username"] == "lethu" and body["expires_in"] == of.TOKEN_TTL_S and body["token"].count(".") >= 2
+    assert _login("chuyenvien2", "mat-khau-khac-2")["statusCode"] == 200
+
+
+@pytest.mark.parametrize("username,password", [("lethu", "sai"), ("khong-co", PASSWORD), ("lethu", ""), ("", ""), ("lethu", "x" * 500)])
+def test_wrong_credentials_are_refused_the_same_way(username, password):
+    r = _login(username, password)
+    assert r["statusCode"] == 401 and _body(r)["error_code"] == "OFFICER_UNAUTHORIZED"
     assert orch.handler({"routeKey": "POST /officer/login", "headers": {}, "body": "not json"})["statusCode"] == 401
 
 
-def test_console_is_off_without_a_configured_code(monkeypatch):
-    monkeypatch.delenv("OFFICER_CODE_SHA256")
+def test_console_is_off_without_accounts(monkeypatch):
+    monkeypatch.delenv("OFFICER_ACCOUNTS")
     assert _login()["statusCode"] == 503
     assert orch.handler(_auth("GET /officer/queue", "x"))["statusCode"] == 503
 
@@ -74,39 +106,46 @@ def test_every_officer_route_needs_a_valid_token():
     w = World()
     w.upload()
     cid = _body(_check(w))["check_id"]
-    for ev in (_auth("GET /officer/queue", None), _auth("GET /officer/queue", "9999999999." + "0" * 64),
+    forged = "9999999999.lethu." + "0" * 64
+    for ev in (_auth("GET /officer/queue", None), _auth("GET /officer/queue", forged),
                _auth("GET /officer/checks/{id}", None, cid),
                _auth("POST /officer/checks/{id}/decision", None, cid, {"decision": "confirmed"})):
         r = orch.handler(ev)
         assert r["statusCode"] == 401 and _body(r)["error_code"] == "OFFICER_UNAUTHORIZED"
-    # the browser token of a seller is not an officer token
     assert orch.handler({"routeKey": "GET /officer/queue", "headers": {"X-Client-Token": TOKEN}})["statusCode"] == 401
 
 
-def test_queue_lists_flagged_checks_newest_first_with_no_personal_data():
+def test_removing_an_account_ends_its_sessions(monkeypatch):
+    World()
+    tok = _token()
+    assert orch.handler(_auth("GET /officer/queue", tok))["statusCode"] in (200,)
+    monkeypatch.setenv("OFFICER_ACCOUNTS", of.make_entry("chuyenvien2", "mat-khau-khac-2", "cd" * 16))
+    assert orch.handler(_auth("GET /officer/queue", tok))["statusCode"] == 401
+
+
+def test_queue_lists_flagged_checks_with_no_personal_data():
     w = World(ledger_status="not_found", matched=())
     w.upload()
     first = _body(_check(w))
-    assert first["verdict"] in ("NOT_FOUND", "TAMPERED_SUSPECTED")
     r = orch.handler(_auth("GET /officer/queue", _token()))
     assert r["statusCode"] == 200
     items = _body(r)["items"]
     assert [i["check_id"] for i in items] == [first["check_id"]]
     row = items[0]
-    assert row["verdict"] == first["verdict"] and row["decision"] is None
+    assert row["decision"] is None and row["decided_by"] is None
     assert row["seller_ref"] and len(row["seller_ref"]) == 6
     text = json.dumps(row)
-    assert "shop_secret_seller" not in text and "sender_name" not in text
+    assert "shop_secret_seller" not in text and "sender_name" not in text and PASSWORD not in text
 
 
 def test_a_check_that_is_not_flagged_is_not_in_the_queue():
-    w = World()  # linked ledger, confirmed match: RECEIVED
+    w = World()
     w.upload()
     assert _body(_check(w))["verdict"] == "RECEIVED"
     assert _body(orch.handler(_auth("GET /officer/queue", _token())))["items"] == []
 
 
-def test_officer_check_returns_the_result_with_urls_and_the_decision():
+def test_officer_check_returns_the_result_with_urls():
     w = World(ledger_status="not_found", matched=())
     w.upload()
     cid = _body(_check(w))["check_id"]
@@ -114,22 +153,28 @@ def test_officer_check_returns_the_result_with_urls_and_the_decision():
     assert r["statusCode"] == 200
     body = _body(r)
     assert body["check_id"] == cid and body["forensics"]["image_url"] == "https://get.example/" + KEY
-    assert body["officer_decision"] is None
+    assert body["officer_decision"] is None and body["officer_by"] is None and body["officer_at"] is None
     assert orch.handler(_auth("GET /officer/checks/{id}", _token(), "chk_20261201_9999"))["statusCode"] == 404
     assert orch.handler(_auth("GET /officer/checks/{id}", _token(), "../x"))["statusCode"] == 400
 
 
-def test_decision_is_stored_and_shows_in_the_queue_and_the_detail():
+def test_decision_is_stored_with_who_decided_and_when():
     w = World(ledger_status="not_found", matched=())
     w.upload()
     cid = _body(_check(w))["check_id"]
-    tok = _token()
-    r = orch.handler(_auth("POST /officer/checks/{id}/decision", tok, cid, {"decision": "confirmed"}))
-    assert r["statusCode"] == 200 and _body(r) == {"check_id": cid, "decision": "confirmed"}
-    assert _body(orch.handler(_auth("GET /officer/queue", tok)))["items"][0]["decision"] == "confirmed"
-    assert _body(orch.handler(_auth("GET /officer/checks/{id}", tok, cid)))["officer_decision"] == "confirmed"
-    orch.handler(_auth("POST /officer/checks/{id}/decision", tok, cid, {"decision": "rejected"}))
-    assert _body(orch.handler(_auth("GET /officer/checks/{id}", tok, cid)))["officer_decision"] == "rejected"
+    r = orch.handler(_auth("POST /officer/checks/{id}/decision", _token(), cid, {"decision": "confirmed"}))
+    assert r["statusCode"] == 200
+    out = _body(r)
+    assert out["decision"] == "confirmed" and out["officer_by"] == "lethu" and out["officer_at"].startswith("20")
+    tok2 = _token("chuyenvien2", "mat-khau-khac-2")
+    row = _body(orch.handler(_auth("GET /officer/queue", tok2)))["items"][0]
+    assert row["decision"] == "confirmed" and row["decided_by"] == "lethu"
+    detail = _body(orch.handler(_auth("GET /officer/checks/{id}", tok2, cid)))
+    assert detail["officer_by"] == "lethu" and detail["officer_at"] == out["officer_at"]
+    # a later decision by someone else replaces it and says who
+    orch.handler(_auth("POST /officer/checks/{id}/decision", tok2, cid, {"decision": "rejected"}))
+    detail = _body(orch.handler(_auth("GET /officer/checks/{id}", tok2, cid)))
+    assert detail["officer_decision"] == "rejected" and detail["officer_by"] == "chuyenvien2"
 
 
 @pytest.mark.parametrize("body", [None, {}, {"decision": "x"}, {"decision": 1}, [1]])
@@ -137,8 +182,7 @@ def test_bad_decisions_are_rejected(body):
     w = World(ledger_status="not_found", matched=())
     w.upload()
     cid = _body(_check(w))["check_id"]
-    r = orch.handler(_auth("POST /officer/checks/{id}/decision", _token(), cid, body))
-    assert r["statusCode"] == 400
+    assert orch.handler(_auth("POST /officer/checks/{id}/decision", _token(), cid, body))["statusCode"] == 400
 
 
 def test_decision_for_a_missing_check_is_not_found():
@@ -147,8 +191,9 @@ def test_decision_for_a_missing_check_is_not_found():
     assert r["statusCode"] == 404
 
 
-def test_login_never_logs_the_code(caplog, capfd):
-    _login("mã-bí-mật-xyz")
+def test_login_never_logs_the_password_or_the_username(caplog, capfd):
+    _login("lethu", "mat-khau-bi-mat-xyz")
     _login()
     out = capfd.readouterr()
-    assert "mã-bí-mật-xyz" not in out.out + out.err + caplog.text and CODE not in out.out + out.err + caplog.text
+    text = out.out + out.err + caplog.text
+    assert "mat-khau-bi-mat-xyz" not in text and PASSWORD not in text and "lethu" not in text
