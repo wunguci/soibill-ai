@@ -94,7 +94,7 @@ Từng bước (lấy mã nguồn, đưa mô hình pháp y vào, tạo tài kho�
 
 Hai tệp không nằm trong kho mã vì dung lượng hoặc bí mật:
 
-- [`models/forensics/model.onnx`](models/forensics/model.onnx) (khoảng 105 MB): mô hình pháp y. Dựng lại bằng notebook [`notebooks/04b-forensics-training-v2.ipynb`](notebooks/04b-forensics-training-v2.ipynb) (chạy trên Kaggle). Không có tệp này thì backend không build được hàm pháp y, phần còn lại không phụ thuộc vào nó.
+- `models/forensics/model.onnx` (khoảng 105 MB, SHA-256 `7880e102aa00ff707ea748c39457393c57cdcc5eb7b260e0b713ca832c0c17ac`): mô hình pháp y. **Tệp này không nằm trong gói mã nguồn vì giới hạn 100 MB của cuộc thi.** Tải về từ [thư mục Google Drive](https://drive.google.com/drive/folders/1xIjggz-aGFh7z4qwOJppm7smf4GEd6ze?usp=drive_link) rồi đặt vào `models/forensics/model.onnx` trước khi build hàm pháp y (`aws/lambda/Dockerfile` đọc tệp này). Hoặc dựng lại bằng notebook [`notebooks/04b-forensics-training-v2.ipynb`](notebooks/04b-forensics-training-v2.ipynb) (chạy trên Kaggle). Phần còn lại của hệ thống không phụ thuộc vào tệp này, và bản đã triển khai tại soibill-ai.pages.dev đã có sẵn mô hình.
 - [`.env`](.env) và mật khẩu tài khoản: tạo từ [`.env.example`](.env.example) và [`scripts/make-officer-account.py`](scripts/make-officer-account.py).
 
 ### E. Tạo dữ liệu và đo lại
@@ -152,7 +152,7 @@ Những thứ đội **không tự viết** mà dùng sẵn:
 | Amazon Nova Canvas (Bedrock) | Sinh ảnh bill sửa kiểu F2 cho bộ dữ liệu, chạy một lần khi dựng dữ liệu, không dùng lúc chạy thật |
 | TruFor | Chỉ dùng làm mốc so sánh (tái lập AUC 0,755, công bố 0,751); không nằm trong sản phẩm |
 
-**Tài sản đội tự tạo ra:** bộ SoiBill-VN (bill giả lập, nhãn, sổ giả lập), ba thương hiệu giả, tám ảnh bill mẫu trong [`frontend/public/demo/`](frontend/public/demo/), logo và biểu tượng trong [`frontend/public/`](frontend/public/) và [`docs/brand/`](docs/brand/), mô hình pháp y đã tinh chỉnh [`models/forensics/model.onnx`](models/forensics/model.onnx).
+**Tài sản đội tự tạo ra:** bộ SoiBill-VN (bill giả lập, nhãn, sổ giả lập), ba thương hiệu giả, tám ảnh bill mẫu trong [`frontend/public/demo/`](frontend/public/demo/), logo và biểu tượng trong [`frontend/public/`](frontend/public/) và [`docs/brand/`](docs/brand/), mô hình pháp y đã tinh chỉnh `models/forensics/model.onnx` (tải riêng, xem mục chạy thử).
 
 ## Thư viện mã nguồn mở
 
