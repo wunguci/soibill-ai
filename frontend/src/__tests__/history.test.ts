@@ -104,7 +104,7 @@ describe("history", () => {
     const r = makeResult({ verdict: "NOT_FOUND", verdict_vi: "Chưa thấy tiền" });
     r.ledger = { ...r.ledger, status: "not_found", reason: "TXN_ID_ABSENT_FROM_LEDGER", matched_on: [], matched_count: 0, compared_count: 0 };
     const e = entryFromResult(r, null);
-    expect(e.title).toBe("Chưa thấy trong sổ");
+    expect(e.title).toBe("Không thấy giao dịch này trong sổ");
     expect(e.tone).toBe("warn");
   });
 

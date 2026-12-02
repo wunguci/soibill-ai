@@ -41,7 +41,7 @@ describe("wording", () => {
 
   it("has every state title", () => {
     expect(Object.values(vi.status)).toEqual(expect.arrayContaining([
-      "Khớp sổ", "Số tiền trên bill không khớp sổ", "Chưa thấy trong sổ", "Chưa đối chiếu được", "Chưa đọc được bill",
+      "Khớp sổ", "Số tiền trên bill không khớp sổ", "Không thấy giao dịch này trong sổ", "Chưa đối chiếu được", "Chưa đọc được bill",
       "Có nhiều giao dịch giống nhau trong sổ", "Sổ có dòng gần giống nhưng chưa đủ để xác nhận",
     ]));
   });

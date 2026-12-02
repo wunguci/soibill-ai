@@ -32,7 +32,7 @@ describe("deriveStatus: five states from verdict, ledger.status and flags", () =
     const r = makeResult({ verdict: "NOT_FOUND", verdict_vi: "Chưa thấy tiền, đừng giao hàng", ledger: ledger("not_found") });
     const s = deriveStatus(r);
     expect(s.key).toBe("not_in_ledger");
-    expect(s.title).toBe("Chưa thấy trong sổ");
+    expect(s.title).toBe("Không thấy giao dịch này trong sổ");
     expect(s.tone).toBe("warn");
   });
 
@@ -57,12 +57,12 @@ describe("deriveStatus: five states from verdict, ledger.status and flags", () =
     expect(s.showVerdictChip).toBe(false);
   });
 
-  it("several similar ledger rows have their own state, not 'Chưa thấy trong sổ'", () => {
+  it("several similar ledger rows have their own state, not 'Không thấy giao dịch này trong sổ'", () => {
     const r = makeResult({ verdict: "NOT_FOUND", verdict_vi: "Chưa thấy tiền, đừng giao hàng", ledger: ledger("ambiguous") });
     const s = deriveStatus(r);
     expect(s.key).toBe("ambiguous");
     expect(s.title).toBe("Có nhiều giao dịch giống nhau trong sổ");
-    expect(s.title).not.toBe("Chưa thấy trong sổ");
+    expect(s.title).not.toBe("Không thấy giao dịch này trong sổ");
     expect(s.tone).toBe("warn");
   });
 
@@ -116,5 +116,15 @@ describe("risk and image wording", () => {
 
   it("formats seconds with a comma", () => {
     expect(secondsText(4234)).toBe("4,2 giây");
+  });
+});
+
+import { verdictLabel } from "../lib/status";
+
+describe("verdictLabel", () => {
+  it("adds the word chỉnh to the old label of a tampered verdict and leaves every other label alone", () => {
+    expect(verdictLabel({ verdict: "TAMPERED_SUSPECTED", verdict_vi: "Ảnh có dấu hiệu sửa" })).toBe("Ảnh có dấu hiệu chỉnh sửa");
+    expect(verdictLabel({ verdict: "TAMPERED_SUSPECTED", verdict_vi: "Ảnh có dấu hiệu chỉnh sửa" })).toBe("Ảnh có dấu hiệu chỉnh sửa");
+    expect(verdictLabel({ verdict: "NOT_FOUND", verdict_vi: "Chưa thấy tiền, đừng giao hàng" })).toBe("Chưa thấy tiền, đừng giao hàng");
   });
 });

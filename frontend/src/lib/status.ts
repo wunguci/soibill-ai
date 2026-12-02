@@ -49,7 +49,13 @@ export function deriveStatus(r: CheckResult): DisplayStatus {
   else if (key === "not_reconciled") tone = "neutral";
   else tone = "warn";
 
-  return { key, title, tone, showVerdictChip: title !== r.verdict_vi };
+  return { key, title, tone, showVerdictChip: title !== verdictLabel(r) };
+}
+
+/** The verdict label as shown. Results stored before 02/12 carry "Ảnh có dấu hiệu sửa"; it is shown with the word "chỉnh"
+ * so old and new results read the same. Every other label is shown as returned. */
+export function verdictLabel(r: { verdict: string; verdict_vi: string }): string {
+  return r.verdict === "TAMPERED_SUSPECTED" && r.verdict_vi === "Ảnh có dấu hiệu sửa" ? "Ảnh có dấu hiệu chỉnh sửa" : r.verdict_vi;
 }
 
 /** "Cao (ước lượng)"; the decimal risk is never shown. */

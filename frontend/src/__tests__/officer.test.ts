@@ -128,7 +128,7 @@ describe("short labels for the table", () => {
   });
   it("uses a few words for the known verdicts and the full text for the rest", () => {
     expect(verdictShort({ verdict: "NOT_FOUND", verdict_vi: "x" })).toBe("Chưa thấy tiền");
-    expect(verdictShort({ verdict: "TAMPERED_SUSPECTED", verdict_vi: "x" })).toBe("Nghi sửa");
+    expect(verdictShort({ verdict: "TAMPERED_SUSPECTED", verdict_vi: "x" })).toBe("Nghi chỉnh sửa");
     expect(verdictShort({ verdict: "SOMETHING", verdict_vi: "Câu đầy đủ" })).toBe("Câu đầy đủ");
   });
 });

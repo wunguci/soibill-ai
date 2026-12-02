@@ -26,7 +26,7 @@ def test_verdict_labels_and_severity_order():
     assert Verdict.RECEIVED.severity < Verdict.NOT_FOUND.severity < Verdict.TAMPERED_SUSPECTED.severity
     assert Verdict.RECEIVED.verdict_vi == "Đã nhận tiền"
     assert Verdict.NOT_FOUND.verdict_vi == "Chưa thấy tiền, đừng giao hàng"
-    assert Verdict.TAMPERED_SUSPECTED.verdict_vi == "Ảnh có dấu hiệu sửa"
+    assert Verdict.TAMPERED_SUSPECTED.verdict_vi == "Ảnh có dấu hiệu chỉnh sửa"
     assert set(VERDICT_VI) == {v.value for v in Verdict}
 
 

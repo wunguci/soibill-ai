@@ -3,7 +3,7 @@ import type { CheckResult } from "../types/check";
 import { vi } from "../i18n/vi";
 import { amountInWords, formatVnd, parseAmount } from "../lib/amount";
 import { meterSegments } from "../lib/evidence";
-import { deriveStatus, forensicsText, reducedConfidenceNote, riskText, type StatusKey } from "../lib/status";
+import { deriveStatus, forensicsText, reducedConfidenceNote, riskText, type StatusKey, verdictLabel } from "../lib/status";
 import { Evidence, type ForensicsControl } from "./Evidence";
 import { FieldsTable, LayersDetails } from "./EvidenceTable";
 import { CheckIcon, ClockIcon, InfoIcon, QuestionIcon, ReceiptIcon, RetakeIcon, StopIcon, WarnIcon, ZoomIcon } from "./Icons";
@@ -60,7 +60,7 @@ export function ResultCard({ result, imageUrl, forensics }: { result: CheckResul
         {status.showVerdictChip ? (
           <span className="chip">
             <span className="sr-only">{vi.result.verdict}: </span>
-            {result.verdict_vi}
+            {verdictLabel(result)}
           </span>
         ) : null}
         <p>{result.explanation_vi}</p>

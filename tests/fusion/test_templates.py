@@ -29,7 +29,7 @@ from .strategies import evidence_sets, light_evidence_sets
 CONTRADICT = {
     "RECEIVED": ("chưa thấy tiền", "đừng giao hàng", "chưa nhận được tiền", "chưa xác nhận",
                  "chưa đọc được", "khác với"),
-    "NOT_FOUND": ("đã nhận tiền", "tiền đã về", "ảnh có dấu hiệu sửa", "ảnh đã bị sửa", "khớp.",
+    "NOT_FOUND": ("đã nhận tiền", "tiền đã về", "ảnh có dấu hiệu sửa", "ảnh có dấu hiệu chỉnh sửa", "ảnh đã bị sửa", "khớp.",
                   "khác với giao dịch", "bất thường"),
     "TAMPERED_SUSPECTED": ("đã nhận tiền", "tiền đã về", "chưa liên kết sổ", "chưa đọc được số tiền",
                            "chưa thấy khoản thanh toán khớp", "khớp."),

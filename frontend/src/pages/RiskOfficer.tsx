@@ -20,7 +20,7 @@ import {
   DECISION_LABEL, FILTER_LABEL, FILTER_ORDER, consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, fieldValue, forensicsKind, nextOpenId, pageOf, PAGE_SIZE, progress, shortId, sortRows, toCsv, verdictShort,
   visibleRows, DEFAULT_SORT, type Filter, type Sort, type SortKey,
 } from "../lib/officer";
-import { riskText } from "../lib/status";
+import { riskText, verdictLabel } from "../lib/status";
 import { officerSession, setOfficerSession, type OfficerSession } from "../state/officerSession";
 
 type Section = "queue" | "report";
@@ -193,7 +193,7 @@ function Detail({
       forensics_state: data.forensics_state,
       forensics_above: data.forensics.image_above_threshold,
     })],
-    [<ScaleIcon size={15} key="v" />, "Kết luận", `${data.verdict_vi}. Mức rủi ro ${riskText(data.risk_level)}. Luật cứng: ${hard.length ? hard.join(", ") : "không áp dụng"}`],
+    [<ScaleIcon size={15} key="v" />, "Kết luận", `${verdictLabel(data)}. Mức rủi ro ${riskText(data.risk_level)}. Luật cứng: ${hard.length ? hard.join(", ") : "không áp dụng"}`],
   ];
 
   return (
@@ -202,7 +202,7 @@ function Detail({
         <span className="of-id">{data.check_id}</span>
         <span className="of-soft">{shortTime(data.created_at)}</span>
       </div>
-      <h2>{data.verdict_vi}</h2>
+      <h2>{verdictLabel(data)}</h2>
       <p className="of-soft">Cửa hàng (mã rút gọn): <span className="of-mono">{sellerRef ?? "không có"}</span></p>
 
       {data.forensics.image_url ? (
@@ -398,7 +398,7 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                     <td className="c-template">{consistencyLabel(r)}</td>
                     <td className="c-forensics"><span className={`of-forensics of-forensics-${forensicsKind(r)}`}>{forensicsLabel(r)}</span></td>
                     <td>
-                      <span className={`of-verdict of-verdict-${r.verdict}`} title={r.verdict_vi}>{verdictShort(r)}</span>
+                      <span className={`of-verdict of-verdict-${r.verdict}`} title={verdictLabel(r)}>{verdictShort(r)}</span>
                     </td>
                     <td>
                       <span className={`of-handling of-handling-${r.decision ?? "open"}`}>{r.decision ? HANDLING_LABEL[r.decision] : "Chưa xử lý"}</span>

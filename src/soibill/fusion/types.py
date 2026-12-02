@@ -30,7 +30,7 @@ class Verdict(str, Enum):
 VERDICT_VI = {
     "RECEIVED": "Đã nhận tiền",
     "NOT_FOUND": "Chưa thấy tiền, đừng giao hàng",
-    "TAMPERED_SUSPECTED": "Ảnh có dấu hiệu sửa",
+    "TAMPERED_SUSPECTED": "Ảnh có dấu hiệu chỉnh sửa",
 }
 VERDICT_SEVERITY = {"RECEIVED": 0, "NOT_FOUND": 1, "TAMPERED_SUSPECTED": 2}
 VERDICTS = tuple(VERDICT_SEVERITY)

@@ -6,7 +6,7 @@
 |---|---|---|
 | `RECEIVED` | Đã nhận tiền | Có giao dịch khớp trong sổ |
 | `NOT_FOUND` | Chưa thấy tiền, đừng giao hàng | Không có giao dịch khớp, hoặc chưa đối chiếu được |
-| `TAMPERED_SUSPECTED` | Ảnh có dấu hiệu sửa | Mã giao dịch khớp nhưng số tiền (hoặc trường khác) lệch với sổ |
+| `TAMPERED_SUSPECTED` | Ảnh có dấu hiệu chỉnh sửa | Mã giao dịch khớp nhưng số tiền (hoặc trường khác) lệch với sổ |
 
 - **Sản phẩm đang chạy:** https://soibill-ai.pages.dev (trang người bán và bảng chuyên viên rủi ro, cùng địa chỉ; bảng chuyên viên ở nút "Bảng chuyên viên" góc trên bên phải).
 - **Tài khoản dùng thử:** ghi trong *Tài liệu hướng dẫn sử dụng* (PDF) nộp cùng bài. Trang người bán không cần đăng nhập. Bảng chuyên viên cần tên đăng nhập và mật khẩu; mật khẩu không được lưu trong kho mã.
@@ -23,7 +23,7 @@ flowchart LR
     D --> E
     E --> F["Đã nhận tiền"]
     E --> G["Chưa thấy tiền"]
-    E --> H["Ảnh có dấu hiệu sửa"]
+    E --> H["Ảnh có dấu hiệu chỉnh sửa"]
     B -.-> P["5. Pháp y ảnh<br/>theo yêu cầu"]
     P -.->|"chỉ là bằng chứng,<br/>không đổi kết luận"| E
 ```

@@ -123,7 +123,7 @@ def test_no_ledger_never_received_and_high_risk_keeps_tampered_label():
     ev = h.evidence(ledger_=h.ledger("no_ledger", matched_on=("amount_vnd", "txn_id")),
                     forensics=h.forensics_ok(0.9), layer_status=LayerStatus(ledger="SKIPPED_NO_SELLER", forensics="OK"))
     r = _run(ev, state="DONE", model=StubModel(0.9))
-    assert r["verdict"] == "TAMPERED_SUSPECTED" and r["verdict_vi"] == "Ảnh có dấu hiệu sửa"
+    assert r["verdict"] == "TAMPERED_SUSPECTED" and r["verdict_vi"] == "Ảnh có dấu hiệu chỉnh sửa"
 
 
 def test_verdict_label_rule():
@@ -133,8 +133,8 @@ def test_verdict_label_rule():
     assert verdict_label("NOT_FOUND", "not_found") == "Chưa thấy tiền, đừng giao hàng"
     assert verdict_label("NOT_FOUND", "not_found", "TXN_ID_ABSENT_FROM_LEDGER") == "Chưa thấy tiền, đừng giao hàng"
     assert verdict_label("NOT_FOUND", "ambiguous", "MULTIPLE_CANDIDATES") == "Chưa thấy tiền, đừng giao hàng"
-    assert verdict_label("TAMPERED_SUSPECTED", "no_ledger") == "Ảnh có dấu hiệu sửa"
-    assert verdict_label("TAMPERED_SUSPECTED", "unavailable", "LEDGER_ERROR") == "Ảnh có dấu hiệu sửa"
+    assert verdict_label("TAMPERED_SUSPECTED", "no_ledger") == "Ảnh có dấu hiệu chỉnh sửa"
+    assert verdict_label("TAMPERED_SUSPECTED", "unavailable", "LEDGER_ERROR") == "Ảnh có dấu hiệu chỉnh sửa"
 
 
 def test_unavailable_and_not_consulted_ledgers_show_not_reconciled():

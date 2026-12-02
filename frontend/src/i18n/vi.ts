@@ -6,7 +6,7 @@ export const vi = {
   simulated: "Dữ liệu giả lập",
   store: { demoName: "Cửa hàng vải Cô Hạnh" },
   ledgerBar: {
-    linkedDemo: "Đã liên kết sổ Ví Mẫu (giả lập)",
+    linkedDemo: "Đã liên kết sổ giao dịch của Ví Mẫu (giả lập)",
     unlinked: "Chưa liên kết sổ. Bill sẽ không được đối chiếu với sổ.",
     custom: (id: string) => `Đã nhập mã cửa hàng: ${id}`,
   },
@@ -54,7 +54,7 @@ export const vi = {
     matched: "Khớp sổ",
     ledger_mismatch: "Số tiền trên bill không khớp sổ",
     ledger_mismatch_other: "Thông tin trên bill không khớp sổ",
-    not_in_ledger: "Chưa thấy trong sổ",
+    not_in_ledger: "Không thấy giao dịch này trong sổ",
     not_reconciled: "Chưa đối chiếu được",
     ambiguous: "Có nhiều giao dịch giống nhau trong sổ",
     match_incomplete: "Sổ có dòng gần giống nhưng chưa đủ để xác nhận",
@@ -97,7 +97,7 @@ export const vi = {
   },
   why: {
     title: "Vì sao chỉ có ảnh thì chưa đủ?",
-    body: "Một bill dựng lại có thể không có dấu vết chỉnh sửa nào. Chỉ sổ giao dịch mới cho biết tiền đã về hay chưa.",
+    body: "Mã giao dịch trên ảnh chưa chắc là tiền đã về: có giao dịch thành công, có giao dịch không thành công, và ảnh thì ai cũng sửa được. Nên SoiBill tra mã đó trong sổ giao dịch, tức lịch sử các khoản tiền đã thật sự vào ví hoặc tài khoản của cửa hàng. Không thấy thì kết luận là Chưa thấy tiền.",
   },
   evidence: {
     ledger: {
@@ -111,7 +111,7 @@ export const vi = {
       unreadable: "Chưa đọc được bill",
       matchedBody: (n: number, total: number) => `${n} trên ${total} trường so sánh được khớp với sổ`,
       mismatchBody: (names: string) => `Không khớp với sổ ở: ${names}`,
-      notInLedgerBody: "Sổ không có giao dịch khớp mã, số tiền hay người gửi của bill này",
+      notInLedgerBody: "Lịch sử nhận tiền của cửa hàng (sổ giao dịch) không có giao dịch nào khớp mã, số tiền hay người gửi của bill này",
       notReconciledBody: "Chưa tra được sổ nên chưa biết tiền đã về hay chưa",
       ambiguousBody: "Sổ có nhiều giao dịch cùng giống bill này",
       incompleteBody: "Sổ có dòng gần giống nhưng chưa đủ trường khớp để xác nhận",

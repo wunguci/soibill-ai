@@ -4,6 +4,7 @@ import type { Decision, QueueRow } from "../api/officerApi";
 import { formatVnd, parseAmount } from "./amount";
 import { formatDateTime } from "./datetime";
 import { shortTime } from "./history";
+import { verdictLabel } from "./status";
 
 export type Filter = "all" | "open" | "edited" | "not_found" | "no_ledger";
 
@@ -82,7 +83,7 @@ export function toCsv(rows: readonly QueueRow[]): string {
   const head = ["Mã lượt soi", "Thời gian", "Cửa hàng (mã rút gọn)", "Số tiền", "Đối soát", "Nhất quán mẫu", "Pháp y", "Kết luận", "Xử lý", "Người xử lý"];
   const body = rows.map((r) => [
     r.check_id, shortTime(r.created_at), r.seller_ref ?? "", r.amount_vnd === null ? "" : formatVnd(r.amount_vnd),
-    ledgerLabel(r.ledger_status, r.ledger_mismatched), consistencyLabel(r), forensicsLabel(r), r.verdict_vi,
+    ledgerLabel(r.ledger_status, r.ledger_mismatched), consistencyLabel(r), forensicsLabel(r), verdictLabel(r),
     r.decision ? DECISION_LABEL[r.decision] : "Chưa xử lý", r.decided_by ?? "",
   ]);
   return [head, ...body].map((line) => line.map(cell).join(",")).join("\n") + "\n";
@@ -156,12 +157,12 @@ export function shortId(id: string): string {
 const VERDICT_SHORT: Record<string, string> = {
   RECEIVED: "Đã nhận tiền",
   NOT_FOUND: "Chưa thấy tiền",
-  TAMPERED_SUSPECTED: "Nghi sửa",
+  TAMPERED_SUSPECTED: "Nghi chỉnh sửa",
 };
 
 /** The verdict in few words for a narrow column. The full sentence stays in the tooltip and the detail. */
 export function verdictShort(row: Pick<QueueRow, "verdict" | "verdict_vi">): string {
-  return VERDICT_SHORT[row.verdict] ?? row.verdict_vi;
+  return VERDICT_SHORT[row.verdict] ?? verdictLabel(row);
 }
 
 /** A field value for the detail panel: an amount with dots, a time as "22:44:00 · 28/11/2026", anything else as is. */
