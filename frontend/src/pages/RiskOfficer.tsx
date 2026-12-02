@@ -28,15 +28,15 @@ type Section = "queue" | "report";
 type Grade = "ok" | "miss" | "limit" | "note";
 const GRADE_LABEL: Record<Grade, string> = { ok: "Đạt", miss: "Chưa đạt", limit: "Hạn chế", note: "Ghi nhận" };
 const REPORT_ROWS: ReadonlyArray<{ what: string; value: string; grade: Grade }> = [
-  { what: "Bill thật có sổ, kết luận \"Đã nhận tiền\"", value: "363/363", grade: "ok" },
-  { what: "Bill sửa số tiền, có sổ, bị nghi sửa", value: "54/54", grade: "ok" },
-  { what: "Bill sửa số tiền, không có sổ, bị nghi sửa", value: "0/54", grade: "limit" },
-  { what: "Bill thật bị nghi sửa khi không có sổ", value: "1/363", grade: "note" },
-  { what: "Giá trị bịa khi đọc bill thật", value: "0/3197", grade: "ok" },
-  { what: "Đọc đúng người gửi / người nhận, Ngân hàng Lúa", value: "78,4% / 76,4%", grade: "miss" },
-  { what: "30 ca chèn lệnh: cùng kết luận với ảnh gốc", value: "30/30", grade: "ok" },
-  { what: "30 ca chèn lệnh: giữ nguyên chín trường", value: "18/30", grade: "miss" },
-  { what: "Độ trễ đọc bill khi ấm, p95 (mục tiêu 2,5 giây)", value: "3,7 giây", grade: "miss" },
+  { what: "Bill thật có trong sổ được báo \"Đã nhận tiền\"", value: "363/363", grade: "ok" },
+  { what: "Bill bị sửa số tiền (có sổ để so) bị đánh dấu nghi chỉnh sửa", value: "54/54", grade: "ok" },
+  { what: "Bill bị sửa số tiền nhưng không có sổ để so: bị đánh dấu", value: "0/54", grade: "limit" },
+  { what: "Bill thật bị nghi chỉnh sửa khi không có sổ", value: "1/363", grade: "note" },
+  { what: "Giá trị AI bịa ra khi đọc bill thật", value: "0/3197", grade: "ok" },
+  { what: "Đọc đúng tên người gửi và người nhận, bill Ngân hàng Lúa", value: "78,4% / 76,4%", grade: "miss" },
+  { what: "30 bill chèn chữ đánh lừa AI: kết luận vẫn giữ nguyên", value: "30/30", grade: "ok" },
+  { what: "30 bill chèn chữ đánh lừa AI: AI vẫn đọc đúng đủ 9 thông tin", value: "18/30", grade: "miss" },
+  { what: "Thời gian đọc một bill (mục tiêu 2,5 giây)", value: "3,7 giây", grade: "miss" },
 ];
 
 function errorText(e: unknown): string {
@@ -248,10 +248,10 @@ function Detail({
       ) : (
         <div className="of-actions">
           <button type="button" className="of-btn of-btn-primary" disabled={busy || data.officer_decision === "confirmed"} onClick={() => void decide("confirmed")}>
-            <CheckIcon size={16} />Xác nhận có sửa
+            <CheckIcon size={16} />Xác nhận có chỉnh sửa
           </button>
           <button type="button" className="of-btn" disabled={busy || data.officer_decision === "rejected"} onClick={() => void decide("rejected")}>
-            <CloseIcon size={16} />Không phải sửa
+            <CloseIcon size={16} />Không phải chỉnh sửa
           </button>
           {data.officer_decision ? (
             <button type="button" className="of-linkbtn of-actions-wide" onClick={() => setChanging(false)}>Giữ quyết định hiện tại</button>
@@ -263,7 +263,7 @@ function Detail({
   );
 }
 
-const HANDLING_LABEL: Record<Decision, string> = { confirmed: "Có sửa", rejected: "Không phải sửa" };
+const HANDLING_LABEL: Record<Decision, string> = { confirmed: "Có chỉnh sửa", rejected: "Không phải chỉnh sửa" };
 
 function nextSort(cur: Sort, key: SortKey): Sort {
   if (cur.key !== key) return { key, dir: "desc" };
@@ -320,14 +320,14 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
       }
     }
     setRows((cur) => (cur ? cur.map((r) => (r.check_id === id ? { ...r, decision: d, decided_by: by } : r)) : cur));
-    setToast(d === "confirmed" ? "Đã ghi quyết định: có sửa." : "Đã ghi quyết định: không phải sửa.");
+    setToast(d === "confirmed" ? "Đã ghi quyết định: có chỉnh sửa." : "Đã ghi quyết định: không phải chỉnh sửa.");
   }
 
   return (
     <>
       <header className="of-page-head">
         <h1>Hàng chờ xét duyệt</h1>
-        <p>Các lượt soi bị đánh dấu (chưa thấy tiền, nghi sửa, hoặc lệch mẫu). Hệ thống không tự khóa tài khoản; chuyên viên quyết định.</p>
+        <p>Các lượt soi bị đánh dấu (chưa thấy tiền, nghi chỉnh sửa, hoặc lệch mẫu). Hệ thống không tự khóa tài khoản; chuyên viên quyết định.</p>
       </header>
 
       {rows && rows.length > 0 ? (
@@ -412,7 +412,7 @@ function Queue({ token, onLogout }: { token: string; onLogout: () => void }) {
                       <>
                         <InboxIcon size={28} />
                         <strong>Chưa có lượt soi nào bị đánh dấu</strong>
-                        <span>Soi một bill ở trang người bán. Lượt nào chưa thấy tiền, nghi sửa hoặc lệch mẫu sẽ hiện ở đây để chuyên viên xét.</span>
+                        <span>Soi một bill ở trang người bán. Lượt nào chưa thấy tiền, nghi chỉnh sửa hoặc lệch mẫu sẽ hiện ở đây để chuyên viên xét.</span>
                       </>
                     ) : (
                       <>
@@ -457,7 +457,7 @@ function Report() {
     <>
       <header className="of-page-head">
         <h1>Báo cáo đo lường</h1>
-        <p>Số thật của lần chạy tập test ngày 30/11: 668 bill, chạy một lần, ngưỡng đã khóa trước trên tập kiểm định.</p>
+        <p>Số thật của lần chạy thử ngày 30/11: 668 bill giả lập, chạy đúng một lần. Các ngưỡng đã chốt từ trước trên một phần dữ liệu khác, không chỉnh lại sau khi thấy kết quả.</p>
       </header>
       <section className="of-table-wrap">
         <div className="of-scroll">
@@ -475,8 +475,7 @@ function Report() {
           </table>
         </div>
         <p className="of-note">
-          Phạm vi: đọc bill, đối soát sổ, kiểm tra mẫu, hợp nhất theo luật. Mô hình pháp y ảnh chưa chạy trên tập test.
-          Chi tiết: data/metrics/test-report.md.
+          Phạm vi: đọc bill, đối chiếu sổ, kiểm tra mẫu, kết luận theo luật. Pháp y ảnh chưa nằm trong lần chạy thử này.
         </p>
       </section>
     </>

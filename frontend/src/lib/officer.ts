@@ -11,15 +11,15 @@ export type Filter = "all" | "open" | "edited" | "not_found" | "no_ledger";
 export const FILTER_LABEL: Record<Filter, string> = {
   all: "Tất cả",
   open: "Chưa xử lý",
-  edited: "Dấu hiệu sửa",
+  edited: "Dấu hiệu chỉnh sửa",
   not_found: "Chưa thấy tiền",
   no_ledger: "Không có sổ",
 };
 export const FILTER_ORDER: Filter[] = ["all", "open", "edited", "not_found", "no_ledger"];
 
 export const DECISION_LABEL: Record<Decision, string> = {
-  confirmed: "Đã xác nhận có sửa",
-  rejected: "Đã xác nhận không phải sửa",
+  confirmed: "Đã xác nhận có chỉnh sửa",
+  rejected: "Đã xác nhận không phải chỉnh sửa",
 };
 
 export function ledgerLabel(status: string | null, mismatched: string[] = []): string {
