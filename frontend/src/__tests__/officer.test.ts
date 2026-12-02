@@ -132,3 +132,17 @@ describe("short labels for the table", () => {
     expect(verdictShort({ verdict: "SOMETHING", verdict_vi: "Câu đầy đủ" })).toBe("Câu đầy đủ");
   });
 });
+
+import { fieldValue } from "../lib/officer";
+
+describe("fieldValue", () => {
+  it("shows an amount with dots and a time in the reading order, and a dash when empty", () => {
+    expect(fieldValue("amount_vnd", "132000")).toBe("132.000 đ");
+    expect(fieldValue("amount_vnd", "1.250.000 đ")).toBe("1.250.000 đ");
+    expect(fieldValue("amount_vnd", "khong co")).toBe("khong co");
+    expect(fieldValue("datetime", "2026-11-28T22:44:00+07:00")).toBe("22:44:00 · 28/11/2026");
+    expect(fieldValue("txn_id", "VM26112851136")).toBe("VM26112851136");
+    expect(fieldValue("txn_id", null)).toBe("—");
+    expect(fieldValue("txn_id", "")).toBe("—");
+  });
+});

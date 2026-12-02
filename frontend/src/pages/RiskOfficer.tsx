@@ -17,7 +17,7 @@ import { vi } from "../i18n/vi";
 import { formatVnd } from "../lib/amount";
 import { shortTime } from "../lib/history";
 import {
-  DECISION_LABEL, FILTER_LABEL, FILTER_ORDER, consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, forensicsKind, nextOpenId, pageOf, PAGE_SIZE, progress, shortId, sortRows, toCsv, verdictShort,
+  DECISION_LABEL, FILTER_LABEL, FILTER_ORDER, consistencyLabel, countByFilter, forensicsLabel, ledgerLabel, fieldValue, forensicsKind, nextOpenId, pageOf, PAGE_SIZE, progress, shortId, sortRows, toCsv, verdictShort,
   visibleRows, DEFAULT_SORT, type Filter, type Sort, type SortKey,
 } from "../lib/officer";
 import { riskText } from "../lib/status";
@@ -224,19 +224,18 @@ function Detail({
       </dl>
 
       <h3 className="h-icon"><ListChecksIcon size={14} />Từng trường so với sổ</h3>
-      <table className="of-fields">
-        <thead><tr><th scope="col">Trường</th><th scope="col">Trên ảnh</th><th scope="col">Trong sổ</th><th scope="col">So sánh</th></tr></thead>
-        <tbody>
-          {data.fields.map((f) => (
-            <tr key={f.name} data-check={f.ledger_check}>
-              <th scope="row">{vi.fieldNames[f.name] ?? f.name}</th>
-              <td>{f.value ?? "—"}</td>
-              <td>{f.ledger_value ?? "—"}</td>
-              <td>{vi.ledgerCheck[f.ledger_check] ?? f.ledger_check}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ul className="of-fields">
+        {data.fields.map((f) => (
+          <li key={f.name} data-check={f.ledger_check}>
+            <span className="fname">{vi.fieldNames[f.name] ?? f.name}</span>
+            <span className="fstate">{vi.ledgerCheck[f.ledger_check] ?? f.ledger_check}</span>
+            <span className="fvals">
+              <span><small>Trên ảnh</small>{fieldValue(f.name, f.value)}</span>
+              <span><small>Trong sổ</small>{fieldValue(f.name, f.ledger_value)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
 
       <h3 className="h-icon"><GavelIcon size={14} />Quyết định</h3>
       <p className={data.officer_decision ? "of-decided" : "of-soft"} role="status">

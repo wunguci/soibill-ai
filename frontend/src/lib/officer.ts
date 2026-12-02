@@ -1,7 +1,8 @@
 // Officer console helpers: filters, search, labels and CSV export over the rows the API returns.
 // Nothing here is sample data; the queue comes from the stored checks (GET /officer/queue).
 import type { Decision, QueueRow } from "../api/officerApi";
-import { formatVnd } from "./amount";
+import { formatVnd, parseAmount } from "./amount";
+import { formatDateTime } from "./datetime";
 import { shortTime } from "./history";
 
 export type Filter = "all" | "open" | "edited" | "not_found" | "no_ledger";
@@ -161,4 +162,15 @@ const VERDICT_SHORT: Record<string, string> = {
 /** The verdict in few words for a narrow column. The full sentence stays in the tooltip and the detail. */
 export function verdictShort(row: Pick<QueueRow, "verdict" | "verdict_vi">): string {
   return VERDICT_SHORT[row.verdict] ?? row.verdict_vi;
+}
+
+/** A field value for the detail panel: an amount with dots, a time as "22:44:00 · 28/11/2026", anything else as is. */
+export function fieldValue(name: string, value: string | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "—";
+  if (name === "amount_vnd") {
+    const n = parseAmount(value);
+    return n === null ? value : formatVnd(n);
+  }
+  if (name === "datetime") return formatDateTime(value);
+  return value;
 }
