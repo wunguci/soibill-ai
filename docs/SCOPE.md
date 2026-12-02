@@ -131,4 +131,5 @@ Khác với kế hoạch vì môi trường: đọc bill dùng Amazon Nova 2 Lit
 | Quản lý tài khoản chuyên viên | Cần Cognito hoặc JWT (sandbox cấm tạo IAM) để tự đăng ký, đặt lại mật khẩu, khóa sau nhiều lần sai, phân quyền và nhật ký đầy đủ; hiện chỉ có tài khoản tạo bằng script và ghi người quyết định. |
 | Radar bill tương tự | Cần nhiều lượt soi thật để gom cụm có ý nghĩa; với dữ liệu giả lập thì kết quả không nói lên điều gì. |
 | Xác thực người bán | `seller_id` hiện do trình duyệt gửi lên và chưa gắn với tài khoản, nên ai cũng có thể chọn sổ để đối chiếu; vì vậy bản demo chỉ dùng sổ giả lập. |
+| Quán có nhân viên và ca làm | Hướng phát triển, chưa làm: chủ quán thêm nhân viên bằng mã mời, nhân viên quét ảnh bill trong mini-app, chủ chia ca và xem tổng tiền theo ca (chỉ cộng bill khớp sổ). Cần tài khoản người bán, phân quyền, và quyền truy cập sổ giao dịch thật. Slide trình bày có giao diện minh họa, không phải sản phẩm đang chạy. |
 | Kết nối sổ ví hoặc ngân hàng thật | Cần thỏa thuận và API của ví hoặc ngân hàng, cùng yêu cầu về dữ liệu cá nhân; ngoài khả năng của một bản demo trên tài khoản sandbox. |

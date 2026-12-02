@@ -179,6 +179,14 @@ Danh sách phiên bản đầy đủ: [`pyproject.toml`](pyproject.toml), [`aws/
 - **Claude Code** (Anthropic): hỗ trợ viết và sửa mã, kiểm thử, giao diện và tài liệu; mọi thay đổi được người trong đội xem lại, chạy kiểm thử và đưa vào kho mã.
 - **Amazon Nova Canvas** (Bedrock): sinh ảnh bill sửa cho bộ dữ liệu (xem trên).
 
+## Hướng phát triển
+
+Chưa có trong sản phẩm; nằm ở phần "Hướng phát triển" của slide trình bày, kèm giao diện minh họa.
+
+- **Quán có nhân viên.** Nhiều quán nhỏ vẫn nhờ khách chụp màn hình "chuyển khoản thành công". Quán thuê nhân viên bán thời gian thì ảnh nằm trong máy từng người: chủ không thấy, cuối ca lệch tiền thì người làm thêm chịu thiệt (quan sát của nhóm, chưa có số liệu).
+- **Cách làm đề xuất:** chủ quán tạo quán và thêm nhân viên bằng mã mời; nhân viên quét ảnh bill ngay tại quầy trong mini-app và nhận kết quả tại chỗ; chủ quán chia ca và xem tổng tiền theo ca. Tổng chỉ cộng các bill ra "Đã nhận tiền" (khớp sổ); bill "chưa thấy tiền" hoặc "nghi sửa" nằm ở danh sách riêng, để biết vì sao ca bị hụt. Nhân viên chỉ thấy kết quả của ca mình và không thấy số tài khoản của chủ.
+- **Điều kiện:** cần được cấp quyền truy cập sổ giao dịch của người bán (qua ví hoặc ngân hàng), cùng tài khoản và phân quyền người dùng.
+
 ## Giới hạn đã biết
 
 Đầy đủ ở [`docs/SCOPE.md`](docs/SCOPE.md). Những điểm quan trọng nhất:
